@@ -65,7 +65,7 @@ SPACED: dict[str, dict] = {
 
 # What a spaced case must print: a shell that splits the name can still end with exit code 0.
 EXPECTED = {
-    ("find-text", "*"): "mot ici",
+    ("find-text", "*"): r"c\.log",
     ("biggest-files", "*"): "300000",
     ("disk-usage", "pwsh"): "0[.,][1-9]",
 }

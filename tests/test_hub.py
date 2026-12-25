@@ -320,6 +320,18 @@ ADDRESS = [
     ("cmd", "https://example.com/?a=1&b=2", '"https://example.com/?a=1&b=2"'),
     ("bash", "https://example.com/?$top=5&b=2", "'https://example.com/?$top=5&b=2'"),
     ("pwsh", "https://example.com/?$top=5&b=2", "'https://example.com/?$top=5&b=2'"),
+    ("bash", "https://example.com/a%20b", "https://example.com/a%20b"),
+    ("bash", "https://example.com/?x=$HOME", "'https://example.com/?x=$HOME'"),
+    ("pwsh", "https://example.com/?x=$env:X", "'https://example.com/?x=$env:X'"),
+    ("zsh", "https://example.com/?a=1", "'https://example.com/?a=1'"),
+    # what a pasted address may hold stays text
+    ("bash", "https://example.com/`id`", "'https://example.com/`id`'"),
+    ("bash", "https://example.com/'a';id;'", "'https://example.com/'\\''a'\\'';id;'\\'''"),
+    ("bash", 'https://example.com/"$(id)"', "'https://example.com/\"$(id)\"'"),
+    ("bash", r"https://example.com/?a\&b&id", r"'https://example.com/?a\&b&id'"),
+    ("cmd", 'https://example.com/"&ver&"', '"https://example.com/%22&ver&%22"'),
+    *[("pwsh", f"https://example.com/{q};Get-Date;{q}", f"'https://example.com/{q}{q};Get-Date;{q}{q}'")
+      for q in "'\u2018\u2019\u201a\u201b"],
 ]
 AS_TYPED = [
     ("bash", '"a b"'), ("bash", r"a\ b.txt"), ("bash", r"fichier\(1\).txt"), ("bash", r"http://h/?a=1\&b=2"),
@@ -333,6 +345,18 @@ AS_TYPED = [
                          PLAIN + TRAILING_BACKSLASH + ADDRESS + [(s, v, v) for s, v in AS_TYPED])
 def test_quoted_only_when_the_shell_needs_it(shell, value, expected):
     assert quoted(value, shell) == expected
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows PowerShell only")
+def test_powershell_reads_a_hostile_address_as_text(tmp_path):
+    addresses = [f"https://example.com/{q};'RAN';{q}$HOME`n" for q in "'\u2018\u2019\u201a\u201b"]
+    script = tmp_path / "try.ps1"
+    out = tmp_path / "out.txt"
+    rows = ", ".join(quoted(a, "pwsh") for a in addresses)
+    script.write_text(f"[IO.File]::WriteAllLines('{out}', [string[]]@({rows}))\n", encoding="utf-8-sig")
+    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
+                   check=True, timeout=120, stdin=subprocess.DEVNULL)
+    assert out.read_text(encoding="utf-8").splitlines() == addresses
 
 
 def test_render_quotes_marked_parameters_only(hub_home):

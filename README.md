@@ -74,7 +74,8 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche.
   restent telles quelles.
 - `quote: true` sur un paramètre (un chemin, une adresse) met sa valeur entre guillemets quand le shell la
   couperait : un espace, un `&`. Une valeur déjà écrite pour le shell (guillemets, échappement, expression)
-  reste telle quelle. Le paramètre reçoit donc un seul chemin ; pour en donner deux, écris leurs guillemets :
+  reste telle quelle ; une adresse, souvent collée d'ailleurs, est toujours prise comme du texte, `$` compris.
+  Le paramètre reçoit donc un seul chemin ; pour en donner deux, écris leurs guillemets :
   `"a.log" "b.log"`. À ne pas mettre sur un paramètre qui attend plusieurs mots, comme la commande d'un alias.
   Dans une écriture PowerShell, un paramètre suivi de texte se met entre guillemets dans la recette :
   `"{{path}}\*.log"`.

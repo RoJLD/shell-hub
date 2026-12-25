@@ -46,6 +46,7 @@ PARAM = re.compile(r"\{\{([a-z_][a-z0-9_]*)\}\}")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _POSIX = ("bash", "zsh", "fish")
 _ADDRESS = re.compile(r"[a-z][a-z0-9+.-]*://", re.IGNORECASE)
+_PLAIN_ADDRESS = re.compile(r"[A-Za-z0-9._~:/%+@=-]+")  # an address no shell reads as anything else
 _WRAPPED = re.compile(r'"[^"]*"')
 
 
@@ -79,19 +80,37 @@ def _inside_quotes(before: str, shell: str) -> bool:
     return bool(quote)
 
 
+def _quoted_address(value: str, family: str) -> str:
+    """An address as plain text: it is often pasted from elsewhere, so nothing in it may reach the shell.
+
+    Only an address whose special characters are all escaped already is left as typed.
+    """
+    escape = {"posix": r"\\.", "cmd": r"\^."}.get(family)
+    if _PLAIN_ADDRESS.fullmatch(value):
+        return value
+    left = re.sub(escape, "", value) if escape else value
+    if left != value and _PLAIN_ADDRESS.fullmatch(left.replace("?", "")):
+        return value
+    if family == "posix":
+        return "'" + value.replace("'", "'\\''") + "'"
+    if family == "pwsh":  # PowerShell closes a single-quoted text on the typographic quotes too
+        return "'" + re.sub("(['\u2018-\u201b])", r"\1\1", value) + "'"
+    return '"' + value.replace('"', "%22") + '"'
+
+
 def quoted(value: str, shell: str) -> str:
     """One path or address as one word for this shell.
 
     Unchanged when it is already one word, or when it already holds the shell's own quotes, escapes or expression.
     A path gets double quotes, so that `$HOME` or `$env:TEMP` keeps its meaning, and loses the backslash that
-    ends it, which would escape the closing quote. An address gets single quotes where the shell has them: a `$`
-    in it is part of the address.
+    ends it, which would escape the closing quote. An address is always plain text: a `$` or a quote in it is part
+    of the address.
     """
     family = _family(shell)
+    if _ADDRESS.match(value):
+        return _quoted_address(value, family)
     if _AS_TYPED[family].search(value) or not _SPLITS[family].search(value):
         return value
-    if _ADDRESS.match(value) and family != "cmd":
-        return "'" + value.replace("'", "'\\''" if family == "posix" else "''") + "'"
     shorter = value.rstrip("\\")
     if shorter and not shorter.endswith(":"):  # C:\ keeps its backslash: without it, it is another folder
         value = shorter
