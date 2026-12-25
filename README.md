@@ -47,6 +47,7 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche.
 | `hub add <id> "<intention>" --bash "…" --pwsh "…" -p nom=défaut -t étiquette` | Ajoute une recette dans `local.yaml` |
 | `hub verify <id>` | Note que la recette marche dans le shell courant |
 | `hub check` | Valide le dossier de recettes |
+| `hub doctor` | Dit ce que la machine et le shell offrent au hub, sans rien changer |
 | `hub missing --shell cmd` | Liste les recettes sans écriture pour un shell |
 | `hub translate <id> --to cmd` | Demande à un modèle l'écriture pour un autre shell, puis te demande de confirmer |
 | `hub history --shell pwsh` | Liste les commandes les plus tapées de l'historique, sans rien écrire |
@@ -104,12 +105,15 @@ signalée par `hub check`. `hub history` écarte ces lignes avant de compter. Le
 
 ## État
 
-- La suite `pytest` tourne en CI sous Linux, Windows et macOS.
-- Testé à la main sous Linux avec bash : la liaison Ctrl+G et 20 des écritures bash de départ.
-- Pas encore testé à la main : Ctrl+G dans PowerShell, Git Bash et zsh, et l'appel réel d'un
-  modèle par `hub translate` (les tests utilisent un faux traducteur). Les 37 recettes de départ
-  sont donc toutes marquées non vérifiées.
-- Sous Git Bash, Python pour Windows peut ne pas voir le terminal de mintty ; à vérifier sur place.
+- La CI tourne sous Linux, Windows et macOS : la suite `pytest`, puis 22 des 37 recettes de départ
+  exécutées pour de bon dans bash, Git Bash, Windows PowerShell 5.1, PowerShell 7 et cmd
+  (`tests/smoke_seeds.py`). Ces 22 recettes sont marquées vérifiées ; `hub init --refresh` les
+  apporte à un dossier déjà initialisé.
+- Les 15 autres ne tournent pas en CI : elles tuent un processus, ou demandent un réseau, un
+  service ou un terminal. Elles restent non vérifiées.
+- Pas encore vu à la main : Ctrl+G dans PowerShell, Git Bash, WSL et zsh, et l'appel réel d'un
+  modèle par `hub translate`. `hub doctor` dit ce que la machine et le shell offrent au hub.
+- Sous WSL, `hub` s'installe à part, dans le Python de la distribution.
 
 ## Tests
 

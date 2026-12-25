@@ -53,3 +53,5 @@
 - {from: wi-install-for-others, to: adr-2026-12-25-the-hub-is-for-its-owner-alone-until-j4, type: decided_by}
 - {from: wi-translate-with-a-real-model, to: ms-j1-command-memory, type: part_of}
 - {from: wi-translate-with-a-real-model, to: wi-translate-by-model, type: depends_on}
+- {from: wi-verify-seeds-ci-cannot-run, to: ms-j1-command-memory, type: part_of}
+- {from: wi-hub-doctor, to: ms-j1-command-memory, type: part_of}

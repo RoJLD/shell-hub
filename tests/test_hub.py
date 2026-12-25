@@ -264,3 +264,19 @@ def test_doctor_reports_without_changing(hub_home, capsys, monkeypatch):
     out = capsys.readouterr().out
     assert "37 recipes" in out and "for cmd" in out and "ollama run some-model" in out
     assert "stdin and stderr are used" in out
+
+
+def test_init_refresh_rewrites_seeds_only(hub_home):
+    seed = hub_home / "recipes" / "git.yaml"
+    mine = hub_home / "recipes" / "local.yaml"
+    seed.write_text("[]\n", encoding="utf-8")
+    mine.write_text("[]\n", encoding="utf-8")
+    assert main(["init", "--refresh"]) == 0
+    assert "git-log-graph" in seed.read_text(encoding="utf-8")
+    assert mine.read_text(encoding="utf-8") == "[]\n"
+
+
+def test_seeds_verified_marks_match_the_smoke_run(hub_home):
+    recipes = load()
+    assert by_id(recipes, "list-hidden").verified == ["bash", "pwsh", "cmd"]
+    assert by_id(recipes, "kill-pid").verified == []

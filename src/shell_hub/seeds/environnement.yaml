@@ -13,6 +13,10 @@
     pwsh: $env:{{name}} = "{{value}}"
     cmd: set {{name}}={{value}}
     fish: set -gx {{name}} "{{value}}"
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: env-get
   intent: Lire une variable d'environnement
   tags:
@@ -25,6 +29,10 @@
     bash: printenv {{name}}
     pwsh: $env:{{name}}
     cmd: echo %{{name}}%
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: env-list
   intent: Lister les variables d'environnement, triées
   tags:
@@ -34,6 +42,10 @@
     bash: env | sort
     pwsh: 'Get-ChildItem Env: | Sort-Object Name'
     cmd: set
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: path-show
   intent: Afficher le PATH, une entrée par ligne
   tags:
@@ -44,6 +56,10 @@
     bash: echo "$PATH" | tr ':' '\n'
     pwsh: $env:Path -split ';'
     cmd: echo %PATH:;=&echo.%
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: alias-create
   intent: Créer un alias pour la session
   tags:
@@ -60,6 +76,10 @@
     bash: alias {{name}}='{{command}}'
     pwsh: function {{name}} { {{command}} @args }
     cmd: doskey {{name}}={{command}} $*
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: reload-profile
   intent: Recharger le fichier de profil du shell
   tags:

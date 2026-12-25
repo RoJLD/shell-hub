@@ -28,8 +28,12 @@
    props: {priority: P1}}
 - {id: wi-verify-ctrl-g-on-windows, type: WorkItem, status: todo, title: "See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL",
    props: {priority: P0}}
-- {id: wi-verify-seed-spellings, type: WorkItem, status: todo, title: "Run the PowerShell and cmd spellings of the seeds on Windows and mark them verified",
-   props: {priority: P1}}
+- {id: wi-verify-seed-spellings, type: WorkItem, status: done, title: "Run the seeds for real in CI (bash, Git Bash, PowerShell 5.1 and 7, cmd) and mark verified the 22 that pass",
+   props: {priority: P1, done: "2026-12-25"}}
+- {id: wi-verify-seeds-ci-cannot-run, type: WorkItem, status: todo, title: "See by hand the 15 seeds CI does not run: they kill, need a network, a daemon or a terminal",
+   props: {priority: P2}}
+- {id: wi-hub-doctor, type: WorkItem, status: done, title: "hub doctor: what a machine and a shell give the hub, for the Git Bash and WSL trials",
+   props: {priority: P2, done: "2026-12-25"}}
 - {id: wi-recipes-from-history, type: WorkItem, status: todo, title: "From 37 to 60 recipes with the owner's most typed commands (hub history)",
    props: {priority: P1}}
 - {id: wi-private-recipe-store, type: WorkItem, status: todo, title: "Keep the owner's recipes in a private git repo, apart from the public code",

@@ -329,7 +329,7 @@ def cmd_init(args: argparse.Namespace) -> int:
         if not seed.name.endswith(".yaml"):
             continue
         dest = target / seed.name
-        if dest.exists():
+        if dest.exists() and not args.refresh:
             kept += 1
             continue
         dest.write_text(seed.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
@@ -382,6 +382,9 @@ def build_parser() -> argparse.ArgumentParser:
     shells = sorted(FALLBACK)
 
     p = sub.add_parser("init", help="write the seed recipes into the store (never overwrites)")
+    p.add_argument("--refresh", action="store_true",
+                   help="write the seed files again from this version; your other files are left alone, "
+                        "your edits to the seed files are lost")
     p.set_defaults(run=cmd_init)
 
     p = sub.add_parser("find", help="search recipes; prints each match with this shell's spelling")

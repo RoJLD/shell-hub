@@ -11,6 +11,10 @@
     bash: ls -la {{path}}
     pwsh: Get-ChildItem -Force {{path}}
     cmd: dir /a {{path}}
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: find-text
   intent: Chercher un texte dans tous les fichiers d'un dossier
   tags:
@@ -27,6 +31,10 @@
     bash: grep -rn "{{text}}" {{path}}
     pwsh: Get-ChildItem {{path}} -Recurse -File | Select-String "{{text}}"
     cmd: findstr /s /n /c:"{{text}}" {{path}}\*
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: find-file
   intent: Trouver des fichiers par leur nom
   tags:
@@ -43,6 +51,10 @@
     bash: find {{path}} -name "{{pattern}}"
     pwsh: Get-ChildItem {{path}} -Recurse -Filter "{{pattern}}"
     cmd: dir /s /b "{{path}}\{{pattern}}"
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: count-lines
   intent: Compter les lignes d'un fichier
   tags:
@@ -55,6 +67,10 @@
     bash: wc -l {{file}}
     pwsh: (Get-Content {{file}}).Count
     cmd: find /c /v "" {{file}}
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: tail-follow
   intent: Suivre un journal en direct
   tags:
@@ -85,6 +101,9 @@
     bash: du -sh {{path}}
     pwsh: '"{0:N1} Mo" -f ((Get-ChildItem {{path}} -Recurse -File -Force | Measure-Object Length -Sum).Sum
       / 1MB)'
+  verified:
+  - bash
+  - pwsh
 - id: biggest-files
   intent: Lister les plus gros fichiers d'un dossier
   tags:
@@ -102,6 +121,9 @@
     bash: find {{path}} -type f -printf '%s\t%p\n' | sort -nr | head -n {{count}}
     pwsh: Get-ChildItem {{path}} -Recurse -File | Sort-Object Length -Descending | Select-Object -First
       {{count}} Length, FullName
+  verified:
+  - bash
+  - pwsh
   notes: La variante bash demande GNU find (Linux, Git Bash, WSL), pas celui de macOS.
 - id: json-field
   intent: Lire un champ d'un fichier JSON
@@ -116,6 +138,9 @@
   variants:
     bash: jq '.{{field}}' {{file}}
     pwsh: (Get-Content {{file}} -Raw | ConvertFrom-Json).{{field}}
+  verified:
+  - bash
+  - pwsh
 - id: extract-archive
   intent: Extraire une archive dans un dossier
   tags:
@@ -133,6 +158,10 @@
     bash: tar -xf {{archive}} -C {{dest}}
     cmd: tar -xf {{archive}} -C {{dest}}
     pwsh: Expand-Archive {{archive}} -DestinationPath {{dest}}
+  verified:
+  - bash
+  - pwsh
+  - cmd
   notes: Expand-Archive ne lit que les .zip ; pour un .tar.gz dans PowerShell, tar.exe fonctionne aussi.
 - id: file-hash
   intent: Calculer l'empreinte SHA-256 d'un fichier
@@ -147,3 +176,7 @@
     bash: sha256sum {{file}}
     pwsh: Get-FileHash {{file}} -Algorithm SHA256
     cmd: certutil -hashfile {{file}} SHA256
+  verified:
+  - bash
+  - pwsh
+  - cmd

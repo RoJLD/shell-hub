@@ -5,6 +5,10 @@
   - annuler
   variants:
     any: git reset --soft HEAD~1
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: git-branches-recent
   intent: Lister les branches, les plus récentes d'abord
   tags:
@@ -12,6 +16,10 @@
   - branches
   variants:
     any: git branch --sort=-committerdate
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: git-log-graph
   intent: Voir l'historique en graphe compact
   tags:
@@ -24,6 +32,10 @@
       help: Nombre de commits
   variants:
     any: git log --oneline --graph --decorate -n {{count}}
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: git-search-history
   intent: Trouver les commits qui ont ajouté ou retiré un texte
   tags:
@@ -35,6 +47,10 @@
       help: Texte cherché
   variants:
     any: git log -S "{{text}}" --oneline
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: git-stash-all
   intent: Mettre de côté tous les changements, fichiers non suivis compris
   tags:
@@ -46,6 +62,10 @@
       help: Libellé
   variants:
     any: git stash push -u -m "{{message}}"
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: git-clean-merged
   intent: Supprimer les branches locales déjà fusionnées
   tags:
@@ -60,4 +80,7 @@
     bash: git branch --merged {{main}} | grep -vE '^\*|^\+| {{main}}$' | xargs -r git branch -d
     pwsh: git branch --merged {{main}} | Where-Object { $_ -notmatch '^\*|^\+| {{main}}$' } | ForEach-Object
       { git branch -d $_.Trim() }
+  verified:
+  - bash
+  - pwsh
   danger: true

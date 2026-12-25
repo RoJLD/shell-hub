@@ -6,6 +6,10 @@
     bash: ps aux
     pwsh: Get-Process | Sort-Object CPU -Descending
     cmd: tasklist
+  verified:
+  - bash
+  - pwsh
+  - cmd
 - id: kill-pid
   intent: Tuer un processus par son numéro
   tags:
@@ -48,3 +52,7 @@
     bash: command -v {{program}}
     pwsh: (Get-Command {{program}}).Source
     cmd: where {{program}}
+  verified:
+  - bash
+  - pwsh
+  - cmd
