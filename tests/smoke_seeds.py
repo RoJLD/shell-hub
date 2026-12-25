@@ -134,7 +134,12 @@ def main() -> int:
                     script = Path(tmp) / f"case{suffix}"
                     script.write_text(script_text(shell, command), encoding="utf-8", newline="")
                     try:
-                        done = subprocess.run([*argv, str(script)], cwd=root, env=env, capture_output=True,
+                        run_env = env
+                        if runner == "powershell":
+                            # Started under PowerShell 7, Windows PowerShell 5.1 would inherit a module path
+                            # that makes it load 7's modules; without it, it builds its own.
+                            run_env = {k: v for k, v in env.items() if k.upper() != "PSMODULEPATH"}
+                        done = subprocess.run([*argv, str(script)], cwd=root, env=run_env, capture_output=True,
                                               text=True, encoding="utf-8", errors="replace", timeout=120,
                                               stdin=subprocess.DEVNULL)
                         output = (done.stdout + done.stderr).strip()
