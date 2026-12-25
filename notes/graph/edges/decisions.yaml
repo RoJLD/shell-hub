@@ -1,0 +1,6 @@
+# Decision premises: what a choice rests on, and what would reopen it.
+- {from: spec-shell-hub-vision, to: asm-shell-hub-daily-use, type: rests_on, props: {kind: measure, since: "2026-12-25"}}
+- {from: spec-shell-hub-vision, to: asm-shell-hub-gap-stays-open, type: rests_on, props: {kind: technology, since: "2026-12-25"}}
+- {from: spec-shell-hub-vision, to: asm-shell-hub-beside-the-brain, type: rests_on, props: {kind: people, since: "2026-12-25"}}
+- {from: ms-j3-session-kernel, to: asm-shell-hub-conpty-sessions, type: rests_on, props: {kind: technology, since: "2026-12-25"}}
+- {from: ms-j2-wave-and-brain, to: wi-measure-one-month, type: revisit_when, props: {kind: item, when: done, then: "stop the project if G1 does not hold"}}
