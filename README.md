@@ -72,6 +72,12 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche.
   shells ; zsh et fish retombent sur `bash` quand ils n'ont pas leur propre écriture.
 - `{{nom}}` est un paramètre. Les autres accolades (bloc PowerShell, gabarit `{{.Names}}` de Docker)
   restent telles quelles.
+- `quote: true` sur un paramètre (un chemin, une adresse) met sa valeur entre guillemets quand le shell la
+  couperait : un espace, un `&`. Une valeur déjà écrite pour le shell (guillemets, échappement, expression)
+  reste telle quelle. Le paramètre reçoit donc un seul chemin ; pour en donner deux, écris leurs guillemets :
+  `"a.log" "b.log"`. À ne pas mettre sur un paramètre qui attend plusieurs mots, comme la commande d'un alias.
+  Dans une écriture PowerShell, un paramètre suivi de texte se met entre guillemets dans la recette :
+  `"{{path}}\*.log"`.
 - `verified` liste les shells où quelqu'un a vu la commande marcher. Une recette non vérifiée
   l'annonce au moment du choix.
 - `danger: true` marque une commande qui supprime ou écrase.
@@ -107,8 +113,9 @@ signalée par `hub check`. `hub history` écarte ces lignes avant de compter. Le
 
 - La CI tourne sous Linux, Windows et macOS : la suite `pytest`, puis 22 des 37 recettes de départ
   exécutées pour de bon dans bash, Git Bash, Windows PowerShell 5.1, PowerShell 7 et cmd
-  (`tests/smoke_seeds.py`). Ces 22 recettes sont marquées vérifiées ; `hub init --refresh` les
-  apporte à un dossier déjà initialisé.
+  (`tests/smoke_seeds.py`). Ces 22 recettes sont marquées vérifiées.
+- Après une mise à jour de `hub`, `hub init --refresh` apporte les recettes de départ corrigées à un
+  dossier déjà initialisé. Un fichier de départ qui diffère est gardé à côté, en `.bak`.
 - Les 15 autres ne tournent pas en CI : elles tuent un processus, ou demandent un réseau, un
   service ou un terminal. Elles restent non vérifiées.
 - Pas encore vu à la main : Ctrl+G dans PowerShell, Git Bash, WSL et zsh, et l'appel réel d'un

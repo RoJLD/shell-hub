@@ -116,18 +116,21 @@ def _choose_list(ranked: list[Recipe], shell: str, tty: _Tty, limit: int = 15) -
 
 def cmd_pick(args: argparse.Namespace) -> int:
     shell = args.shell or detect_shell()
+    # The PowerShell binding passes the line through the environment: Windows PowerShell 5.1 breaks an argument
+    # that holds double quotes.
+    query = args.query if args.query is not None else os.environ.get("HUB_QUERY", "")
     recipes = [r for r in _load_checked() if r.variant_for(shell)]
-    ranked = rank(args.query or "", recipes, shell, usage.counts())
+    ranked = rank(query, recipes, shell, usage.counts())
     tty = _Tty()
     try:
         if not ranked:
-            tty.say(f"hub: nothing matches « {args.query} » for {shell}")
+            tty.say(f"hub: nothing matches « {query} » for {shell}")
             return 1
         use_fzf = shutil.which("fzf") and not os.environ.get("HUB_NO_FZF") and not os.environ.get("HUB_NO_TTY")
         if use_fzf:
             # fzf does its own matching: give it every recipe, the best first.
             rest = [r for r in rank("", recipes, shell, usage.counts()) if r not in ranked]
-            chosen = _choose_fzf(ranked + rest, shell, args.query or "")
+            chosen = _choose_fzf(ranked + rest, shell, query)
         else:
             chosen = _choose_list(ranked, shell, tty)
         if chosen is None:
@@ -150,6 +153,8 @@ def cmd_pick(args: argparse.Namespace) -> int:
             tty.say("hub: this command deletes or overwrites: read it before you press Enter")
         if shell not in chosen.verified:
             tty.say(f"hub: not yet verified in {shell} (`hub verify {chosen.id} --shell {shell}` once it works)")
+            if chosen.notes:
+                tty.say(f"hub: {chosen.notes}")
         print(chosen.render(shell, values))
         usage.record(chosen.id, shell)
         return 0
@@ -321,10 +326,20 @@ def cmd_check(args: argparse.Namespace) -> int:
     return 1 if found else 0
 
 
+def _free_backup(path: Path) -> Path:
+    """The first free name beside a file: git.yaml.bak, then git.yaml.bak2, and so on."""
+    number = 1
+    while True:
+        backup = path.with_name(f"{path.name}.bak{number if number > 1 else ''}")
+        if not backup.exists():
+            return backup
+        number += 1
+
+
 def cmd_init(args: argparse.Namespace) -> int:
     target = store_dir()
     target.mkdir(parents=True, exist_ok=True)
-    copied = kept = 0
+    copied = kept = saved = 0
     for seed in sorted(resources.files("shell_hub").joinpath("seeds").iterdir(), key=lambda p: p.name):
         if not seed.name.endswith(".yaml"):
             continue
@@ -332,9 +347,22 @@ def cmd_init(args: argparse.Namespace) -> int:
         if dest.exists() and not args.refresh:
             kept += 1
             continue
-        dest.write_text(seed.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+        text = seed.read_text(encoding="utf-8")
+        try:
+            # Compared as bytes: a file saved in another encoding is kept like any other, not decoded.
+            if dest.exists() and dest.read_bytes().replace(b"\r\n", b"\n") != text.encode("utf-8"):
+                backup = _free_backup(dest)
+                dest.replace(backup)
+                saved += 1
+                print(f"{dest.name}: the file that was there is kept as {backup.name}")
+            dest.write_text(text, encoding="utf-8", newline="\n")
+        except OSError as exc:
+            raise StoreError(f"{dest}: {exc}") from exc
         copied += 1
     print(f"{target}: {copied} seed files written, {kept} already there and left as they are")
+    if saved:
+        print("if you had changed one, its .bak holds your version: copy your recipes to local.yaml, each under "
+              "an id of its own")
     print(f"keep it in git:   git -C \"{hub_home()}\" init")
     print("PowerShell:       add to $PROFILE:   Invoke-Expression (& hub shell-init pwsh | Out-String)")
     print("bash (Git Bash, WSL): add to ~/.bashrc:  eval \"$(hub shell-init bash)\"")
@@ -384,7 +412,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("init", help="write the seed recipes into the store (never overwrites)")
     p.add_argument("--refresh", action="store_true",
                    help="write the seed files again from this version; your other files are left alone, "
-                        "your edits to the seed files are lost")
+                        "a seed file that differs is kept beside it as .bak")
     p.set_defaults(run=cmd_init)
 
     p = sub.add_parser("find", help="search recipes; prints each match with this shell's spelling")
@@ -401,7 +429,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("pick", help="choose a recipe and print its command (used by the Ctrl+G binding)")
     p.add_argument("--shell", choices=shells)
-    p.add_argument("--query", default="")
+    p.add_argument("--query", help="what to search (default: $HUB_QUERY)")
     p.set_defaults(run=cmd_pick)
 
     p = sub.add_parser("add", help="add a recipe to the store")

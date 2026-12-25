@@ -1,4 +1,6 @@
 import io
+import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -280,3 +282,140 @@ def test_seeds_verified_marks_match_the_smoke_run(hub_home):
     recipes = load()
     assert by_id(recipes, "list-hidden").verified == ["bash", "pwsh", "cmd"]
     assert by_id(recipes, "kill-pid").verified == []
+
+
+# --- values with spaces, quotes and accents ----------------------------------
+
+from shell_hub.store import quoted
+
+
+PLAIN = [
+    ("pwsh", r"C:\Temp\a.log", r"C:\Temp\a.log"),
+    ("pwsh", r"un dossier\été.txt", r'"un dossier\été.txt"'),
+    ("pwsh", r"$env:TEMP\a b.txt", r'"$env:TEMP\a b.txt"'),
+    ("pwsh", "a,b.txt", '"a,b.txt"'),
+    ("pwsh", "l\u2019ete.txt", '"l\u2019ete.txt"'),
+    ("pwsh", r"{abc}\c.log", r'"{abc}\c.log"'),
+    ("pwsh", "#n.txt", '"#n.txt"'),
+    ("cmd", "a b.txt", '"a b.txt"'),
+    ("bash", "a b.txt", '"a b.txt"'),
+    ("bash", "l'été.txt", '"l\'été.txt"'),
+    ("bash", "l'été d'hiver.txt", '"l\'été d\'hiver.txt"'),
+    ("bash", "~/a b.txt", '~/"a b.txt"'),
+    ("bash", "~/a.txt", "~/a.txt"),
+    ("bash", "*.log", "*.log"),
+    ("bash", "*.{log,txt}", "*.{log,txt}"),
+    ("bash", "#n.txt", '"#n.txt"'),
+    ("bash", r"C:\Temp\a.log", r'"C:\Temp\a.log"'),
+]
+TRAILING_BACKSLASH = [
+    ("cmd", "un dossier\\", '"un dossier"'),
+    ("pwsh", "un dossier\\", '"un dossier"'),
+    ("bash", "C:\\un dossier\\", '"C:\\un dossier"'),
+    ("bash", "C:\\\\w\\\\x\\\\", '"C:\\\\w\\\\x"'),
+    ("bash", "C:\\", '"C:\\\\"'),
+    ("bash", r"\\serveur\part", r'"\\\\serveur\part"'),
+]
+ADDRESS = [
+    ("cmd", "https://example.com/?a=1&b=2", '"https://example.com/?a=1&b=2"'),
+    ("bash", "https://example.com/?$top=5&b=2", "'https://example.com/?$top=5&b=2'"),
+    ("pwsh", "https://example.com/?$top=5&b=2", "'https://example.com/?$top=5&b=2'"),
+]
+AS_TYPED = [
+    ("bash", '"a b"'), ("bash", r"a\ b.txt"), ("bash", r"fichier\(1\).txt"), ("bash", r"http://h/?a=1\&b=2"),
+    ("bash", "'un dossier'/*.log"), ("bash", "`pwd`/x"),
+    ("pwsh", "'a b.txt'"), ("pwsh", "un` dossier"), ("pwsh", "(Get-Location)"), ("pwsh", "(Join-Path $PWD x)"),
+    ("cmd", "http://h/?a=1^&b=2"),
+]
+
+
+@pytest.mark.parametrize("shell, value, expected",
+                         PLAIN + TRAILING_BACKSLASH + ADDRESS + [(s, v, v) for s, v in AS_TYPED])
+def test_quoted_only_when_the_shell_needs_it(shell, value, expected):
+    assert quoted(value, shell) == expected
+
+
+def test_render_quotes_marked_parameters_only(hub_home):
+    recipes = load()
+    count = by_id(recipes, "count-lines")
+    assert count.render("pwsh", {"file": "a b.txt"}) == '(Get-Content "a b.txt").Count'
+    assert count.render("cmd", {"file": "a b.txt"}) == 'find /c /v "" "a b.txt"'
+    # already between quotes in the spelling: left as it is
+    for typed in ("a b", '"a b"'):
+        assert by_id(recipes, "find-file").render("cmd", {"path": typed}) == 'dir /s /b "a b\\*.log"'
+    # not marked: an alias takes several words
+    assert by_id(recipes, "alias-create").render("pwsh") == "function gs { git status @args }"
+
+
+def test_every_path_or_address_of_the_seeds_is_marked(hub_home):
+    for recipe in load():
+        for name, spec in recipe.params.items():
+            assert bool(spec.get("quote")) == (name in ("path", "file", "archive", "dest", "url")), (recipe.id, name)
+
+
+def test_pick_reads_its_query_from_the_environment(hub_home, monkeypatch, capsys):
+    monkeypatch.setenv("HUB_QUERY", 'git log -S "deux mots"')
+    monkeypatch.setattr("sys.stdin", io.StringIO("\n"))
+    assert main(["pick", "--shell", "pwsh"]) == 1
+    assert '« git log -S "deux mots" »' in capsys.readouterr().err
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n\n"))
+    assert main(["pick", "--shell", "pwsh", "--query=port"]) == 0
+    assert "Get-NetTCPConnection" in capsys.readouterr().out
+
+
+def test_pick_shows_the_note_of_an_unverified_recipe(hub_home, monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n\n"))
+    assert main(["pick", "--shell", "bash", "--query=port"]) == 0
+    assert "Git Bash n'a pas ss" in capsys.readouterr().err
+
+
+def test_refresh_keeps_a_copy_of_an_edited_seed_file(hub_home, capsys):
+    recipes = hub_home / "recipes"
+    seed = recipes / "git.yaml"
+    original = seed.read_text(encoding="utf-8")
+    for edited in ("# one\n", "# two\n"):
+        seed.write_text(edited, encoding="utf-8")
+        assert main(["init", "--refresh"]) == 0
+        assert seed.read_text(encoding="utf-8") == original
+    assert (recipes / "git.yaml.bak").read_text(encoding="utf-8") == "# one\n"
+    assert (recipes / "git.yaml.bak2").read_text(encoding="utf-8") == "# two\n"
+    assert len(list(recipes.glob("*.bak*"))) == 2  # an untouched seed file leaves no copy
+    assert problems(load()) == []
+
+
+def test_refresh_replaces_a_file_in_another_encoding(hub_home):
+    recipes = hub_home / "recipes"
+    (recipes / "git.yaml").write_bytes("- intent: été\n".encode("latin-1"))
+    assert main(["init", "--refresh"]) == 0
+    assert (recipes / "git.yaml.bak").read_bytes() == "- intent: été\n".encode("latin-1")
+    assert problems(load()) == []
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows PowerShell only")
+@pytest.mark.parametrize("line", ['git log -S "deux mots"', 'cd "C:\\Program Files\\"', "qui écoute"])
+def test_powershell_binding_keeps_quotes_and_accents(tmp_path, line):
+    """The binding itself, in Windows PowerShell on code page 850, with a stand-in for the editor and for hub."""
+    fake = tmp_path / "fake_hub.py"
+    fake.write_text("import os, sys\nsys.stdout.reconfigure(encoding='utf-8')\nprint('[' + os.environ['HUB_QUERY'] + ']')\n",
+                    encoding="utf-8")
+    (tmp_path / "hub.cmd").write_text(f'@"{sys.executable}" "{fake}" %*\n', encoding="utf-8")
+    source = (Path(translate.__file__).parent / "shell" / "hub.ps1").read_text(encoding="utf-8")
+    source = source.replace("[Microsoft.PowerShell.PSConsoleReadLine]", "[FakeEditor]")
+    source = source[:source.index("Set-PSReadLineKeyHandler")]
+    script = tmp_path / "try.ps1"
+    out = tmp_path / "out.txt"
+    script.write_text(
+        "Add-Type 'public class FakeEditor { public static string Line; public static string Got;"
+        " public static void GetBufferState(ref string l, ref int c) { l = Line; }"
+        " public static void RevertLine() {} public static void InvokePrompt() { Got = \"none\"; }"
+        " public static void Insert(string s) { Got = s; } }'\n"
+        + source.replace("$cursor = $null", "$cursor = 0")
+        + f"\n$env:PATH = '{tmp_path};' + $env:PATH\n"
+        "[Console]::OutputEncoding = [System.Text.Encoding]::GetEncoding(850)\n"
+        f"[FakeEditor]::Line = '{line}'\nInvoke-HubPick\n"
+        f"[IO.File]::WriteAllText('{out}', [FakeEditor]::Got + '|' + [Console]::OutputEncoding.CodePage"
+        " + '|' + $env:HUB_QUERY)\n", encoding="utf-8-sig")
+    done = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
+                          capture_output=True, timeout=120, stdin=subprocess.DEVNULL)
+    assert out.is_file(), done.stderr.decode("cp850", "replace")
+    assert out.read_text(encoding="utf-8") == f"[{line}]|850|"

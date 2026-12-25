@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -46,6 +47,27 @@ CASES: dict[str, dict] = {
     "git-stash-all": {},
     "git-clean-merged": {},
     "git-undo-last-commit": {},
+}
+
+# The same recipes on a folder and files whose names hold spaces; run first, before a case moves the files.
+SPACED: dict[str, dict] = {
+    "list-hidden": {"path": "un dossier"},
+    "find-text": {"text": "mot", "path": "un dossier"},
+    "find-file": {"path": "un dossier"},
+    "count-lines": {"file": "a b.log"},
+    "disk-usage": {"path": "un dossier"},
+    "biggest-files": {"path": "un dossier", "count": "3"},
+    "json-field": {"file": "f g.json", "field": "name"},
+    "extract-archive": {"archive": "a r.tar", "dest": "un dossier",
+                        "pwsh": {"archive": "a r.zip", "dest": "un dossier"}},
+    "file-hash": {"file": "a b.log"},
+}
+
+# What a spaced case must print: a shell that splits the name can still end with exit code 0.
+EXPECTED = {
+    ("find-text", "*"): "mot ici",
+    ("biggest-files", "*"): "300000",
+    ("disk-usage", "pwsh"): "0[.,][1-9]",
 }
 
 # (recipe id, runner) pairs that cannot pass, with the reason.
@@ -87,6 +109,11 @@ def sandbox(root: Path) -> None:
     with zipfile.ZipFile(root / "ar.zip", "w") as archive:
         archive.write(root / "a.log", "a.log")
     (root / "out").mkdir()
+    (root / "un dossier").mkdir()
+    shutil.copy(root / "a.log", root / "un dossier" / "c.log")
+    (root / "un dossier" / "big.bin").write_bytes(b"0" * 300000)
+    for name, spaced in (("a.log", "a b.log"), ("f.json", "f g.json"), ("ar.tar", "a r.tar"), ("ar.zip", "a r.zip")):
+        shutil.copy(root / name, root / spaced)
     git(root, "init", "-q", "-b", "main")
     git(root, "add", "a.log")
     git(root, "commit", "-q", "-m", "one")
@@ -115,7 +142,8 @@ def main() -> int:
             root = Path(tmp) / "box"
             root.mkdir()
             sandbox(root)
-            for recipe_id, values in CASES.items():
+            cases = [(i, v, True) for i, v in SPACED.items()] + [(i, v, False) for i, v in CASES.items()]
+            for recipe_id, values, spaced in cases:
                 recipe = recipes[recipe_id]
                 found = recipe.variant_for(shell)
                 row = {"runner": runner, "shell": shell, "id": recipe_id, "key": found[0] if found else None}
@@ -139,11 +167,18 @@ def main() -> int:
                             # Started under PowerShell 7, Windows PowerShell 5.1 would inherit a module path
                             # that makes it load 7's modules; without it, it builds its own.
                             run_env = {k: v for k, v in env.items() if k.upper() != "PSMODULEPATH"}
+                        if runner == "cmd":
+                            # Started from Git Bash, cmd would find GNU find before its own.
+                            system = str(Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32")
+                            run_env = {k: v for k, v in env.items() if k.upper() != "PATH"}
+                            run_env["PATH"] = system + os.pathsep + os.environ["PATH"]
                         done = subprocess.run([*argv, str(script)], cwd=root, env=run_env, capture_output=True,
                                               text=True, encoding="utf-8", errors="replace", timeout=120,
                                               stdin=subprocess.DEVNULL)
                         output = (done.stdout + done.stderr).strip()
-                        row.update(state="ok" if done.returncode == 0 else "FAIL", rc=done.returncode,
+                        wanted = EXPECTED.get((recipe_id, "*")) or EXPECTED.get((recipe_id, shell))
+                        good = done.returncode == 0 and (not spaced or not wanted or re.search(wanted, output))
+                        row.update(state="ok" if good else "FAIL", rc=done.returncode,
                                    command=command, output=output[-400:])
                     except subprocess.TimeoutExpired:
                         row.update(state="FAIL", rc=None, command=command, output="timeout after 120 s")
