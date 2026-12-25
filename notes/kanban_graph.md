@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-28 work items: doing 1, todo 24, done 3. Startable now: 14. Cannot proceed: 10.
+29 work items: todo 25, done 4. Startable now: 15. Cannot proceed: 10.
 
 ## Startable now
 
@@ -17,6 +17,7 @@
 - [ ] wi-recipes-by-project — Rank recipes by project from the current git repo (ms-j2-wave-and-brain)
 - [ ] wi-several-machines — One view over several machines (ms-j5-opening)
 - [ ] wi-ssh-and-tmux — SSH sessions, attached to tmux or Zellij when the server has them (ms-j4-cockpit-and-agents)
+- [ ] wi-translate-with-a-real-model — Run hub translate against a real model (claude -p, ollama, the Claude API) and record what it gets wrong (ms-j1-command-memory)
 - [ ] wi-verify-ctrl-g-on-windows — See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL (ms-j1-command-memory)
 - [ ] wi-verify-seed-spellings — Run the PowerShell and cmd spellings of the seeds on Windows and mark them verified (ms-j1-command-memory)
 - [ ] wi-wave-palette — Open the picker from Wave Terminal through its wsh command (ms-j2-wave-and-brain)
@@ -24,17 +25,18 @@
 ## ms-j1-command-memory — J1 Command memory (to 2027-01-31) [pending]
 
 Trigger: G1: over 30 days, hub stats shows at least one pick a day on average and 20 recipes added; otherwise the project stops
-Items: 9 (doing 1, done 3, todo 5). Critical path: wi-private-recipe-store → wi-recipes-from-history.
+Items: 10 (done 4, todo 6). Critical path: wi-private-recipe-store → wi-recipes-from-history.
 
-- [ ] wi-translate-by-model — hub translate: a model proposes a spelling for another shell, a person confirms  ← doing
 - [ ] wi-measure-one-month — Measure 30 days of use with hub stats and decide G1  ← blocked by wi-verify-ctrl-g-on-windows [todo]
 - [ ] wi-private-recipe-store — Keep the owner's recipes in a private git repo, apart from the public code  ← startable
 - [ ] wi-recipes-from-history — From 37 to 60 recipes with the owner's most typed commands (hub history)  ← blocked by wi-private-recipe-store [todo]
+- [ ] wi-translate-with-a-real-model — Run hub translate against a real model (claude -p, ollama, the Claude API) and record what it gets wrong  ← startable
 - [ ] wi-verify-ctrl-g-on-windows — See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL  ← startable
 - [ ] wi-verify-seed-spellings — Run the PowerShell and cmd spellings of the seeds on Windows and mark them verified  ← startable
 - [x] wi-ci-three-systems — CI: the tests on Linux, Windows and macOS
 - [x] wi-hub-cli-and-recipe-format — The hub command and the recipe format: find, show, pick, add, verify, check
 - [x] wi-seed-recipes — 37 seed recipes spelled for bash, PowerShell and cmd
+- [x] wi-translate-by-model — hub translate: a model proposes a spelling for another shell, a person confirms
 
 ## ms-j2-wave-and-brain — J2 Wave and Brain (February and March 2027) [pending]
 

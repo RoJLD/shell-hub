@@ -22,8 +22,10 @@
    props: {priority: P1, done: "2026-12-25"}}
 - {id: wi-ci-three-systems, type: WorkItem, status: done, title: "CI: the tests on Linux, Windows and macOS",
    props: {priority: P1, done: "2026-12-25"}}
-- {id: wi-translate-by-model, type: WorkItem, status: doing, title: "hub translate: a model proposes a spelling for another shell, a person confirms",
-   props: {priority: P1, open: "merge the translate branch into main, or open a pull request?"}}
+- {id: wi-translate-by-model, type: WorkItem, status: done, title: "hub translate: a model proposes a spelling for another shell, a person confirms",
+   props: {priority: P1, done: "2026-12-25"}}
+- {id: wi-translate-with-a-real-model, type: WorkItem, status: todo, title: "Run hub translate against a real model (claude -p, ollama, the Claude API) and record what it gets wrong",
+   props: {priority: P1}}
 - {id: wi-verify-ctrl-g-on-windows, type: WorkItem, status: todo, title: "See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL",
    props: {priority: P0}}
 - {id: wi-verify-seed-spellings, type: WorkItem, status: todo, title: "Run the PowerShell and cmd spellings of the seeds on Windows and mark them verified",

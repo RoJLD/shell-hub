@@ -51,3 +51,5 @@
 - {from: wi-wave-palette, to: adr-2026-12-25-wave-terminal-is-the-window-on-windows, type: decided_by}
 - {from: wi-private-recipe-store, to: adr-2026-12-25-public-code-private-recipes, type: decided_by}
 - {from: wi-install-for-others, to: adr-2026-12-25-the-hub-is-for-its-owner-alone-until-j4, type: decided_by}
+- {from: wi-translate-with-a-real-model, to: ms-j1-command-memory, type: part_of}
+- {from: wi-translate-with-a-real-model, to: wi-translate-by-model, type: depends_on}
