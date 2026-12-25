@@ -22,12 +22,18 @@ function Invoke-HubPick {
         $env:HUB_QUERY = $query
         [Console]::OutputEncoding = $encoding
     }
-    if ($code -eq 0 -and $picked) {
+    $ok = ($code -eq 0 -and $picked)
+    # The picker wrote below the prompt. PSReadLine still believes the prompt is where it was,
+    # so draw a new prompt where the cursor now is before touching the line.
+    try {
+        [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt($null, [Console]::CursorTop)
+    }
+    catch {
+        [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+    }
+    if ($ok) {
         [Microsoft.PowerShell.PSConsoleReadLine]::RevertLine()
         [Microsoft.PowerShell.PSConsoleReadLine]::Insert(($picked -join "`n"))
-    }
-    else {
-        [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
     }
 }
 Set-PSReadLineKeyHandler -Chord 'Ctrl+g' -BriefDescription 'HubPick' -Description 'Pick a shell-hub recipe' -ScriptBlock { Invoke-HubPick }

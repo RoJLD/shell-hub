@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "shell-hub"
-version = "0.2.0"
+dynamic = ["version"]
 description = "One memory of favourite commands for every shell: an intent, its spelling per shell, in git."
 requires-python = ">=3.10"
 dependencies = ["PyYAML>=6"]
@@ -15,6 +15,9 @@ anthropic = ["anthropic>=1.0"]
 
 [project.scripts]
 hub = "shell_hub.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "shell_hub.__version__"}
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -104,7 +104,8 @@ def test_pick_prints_only_the_command(hub_home, monkeypatch, capsys):
     assert main(["pick", "--shell", "cmd", "--query=port ecoute"]) == 0
     out = capsys.readouterr()
     assert out.out == "netstat -ano | findstr LISTENING | findstr :3000\n"
-    assert "not yet verified in cmd" in out.err
+    assert "nobody has checked this one in cmd yet" in out.err
+    assert "[" in out.err and "]" in out.err
     assert usage.counts() == {"port-listen": 1}
 
 
