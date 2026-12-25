@@ -1,0 +1,57 @@
+- id: port-listen
+  intent: Voir qui écoute sur un port
+  tags:
+  - réseau
+  - port
+  params:
+    port:
+      default: '8080'
+      help: Numéro du port
+  variants:
+    bash: ss -ltnp | grep ':{{port}} '
+    pwsh: Get-NetTCPConnection -LocalPort {{port}} -State Listen | Select-Object LocalAddress, LocalPort,
+      OwningProcess
+    cmd: netstat -ano | findstr LISTENING | findstr :{{port}}
+  notes: 'Git Bash n''a pas ss : y utiliser la variante cmd (netstat).'
+- id: download
+  intent: Télécharger un fichier
+  tags:
+  - réseau
+  - télécharger
+  - curl
+  params:
+    url:
+      help: Adresse
+    file:
+      help: Fichier de sortie
+  variants:
+    bash: curl -fL -o {{file}} {{url}}
+    cmd: curl -fL -o {{file}} {{url}}
+    pwsh: Invoke-WebRequest {{url}} -OutFile {{file}}
+- id: dns-lookup
+  intent: Résoudre un nom de domaine
+  tags:
+  - réseau
+  - dns
+  params:
+    host:
+      help: Nom de domaine
+  variants:
+    bash: dig +short {{host}}
+    pwsh: Resolve-DnsName {{host}}
+    cmd: nslookup {{host}}
+  notes: 'Git Bash n''a pas dig : y utiliser nslookup.'
+- id: http-headers
+  intent: Voir les en-têtes de réponse d'une adresse
+  tags:
+  - réseau
+  - http
+  - curl
+  params:
+    url:
+      help: Adresse
+  variants:
+    bash: curl -sI {{url}}
+    cmd: curl -sI {{url}}
+    pwsh: curl.exe -sI {{url}}
+  notes: 'Dans Windows PowerShell 5.1, « curl » est un alias de Invoke-WebRequest : d''où curl.exe.'

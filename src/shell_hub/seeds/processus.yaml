@@ -1,0 +1,50 @@
+- id: ps-list
+  intent: Lister les processus
+  tags:
+  - processus
+  variants:
+    bash: ps aux
+    pwsh: Get-Process | Sort-Object CPU -Descending
+    cmd: tasklist
+- id: kill-pid
+  intent: Tuer un processus par son numéro
+  tags:
+  - processus
+  - tuer
+  - kill
+  params:
+    pid:
+      help: Numéro du processus
+  variants:
+    bash: kill -9 {{pid}}
+    pwsh: Stop-Process -Id {{pid}} -Force
+    cmd: taskkill /PID {{pid}} /F
+  danger: true
+- id: kill-name
+  intent: Tuer les processus d'un programme par son nom
+  tags:
+  - processus
+  - tuer
+  - kill
+  params:
+    name:
+      help: Nom du programme, sans .exe
+  variants:
+    bash: pkill -f {{name}}
+    pwsh: Stop-Process -Name {{name}} -Force
+    cmd: taskkill /IM {{name}}.exe /F
+  danger: true
+- id: which
+  intent: Localiser le programme lancé par une commande
+  tags:
+  - processus
+  - chemin
+  - path
+  params:
+    program:
+      default: git
+      help: Nom de la commande
+  variants:
+    bash: command -v {{program}}
+    pwsh: (Get-Command {{program}}).Source
+    cmd: where {{program}}

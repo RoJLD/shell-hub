@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shell-hub"
+version = "0.1.0"
+description = "One memory of favourite commands for every shell: an intent, its spelling per shell, in git."
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+hub = "shell_hub.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+shell_hub = ["seeds/*.yaml", "shell/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

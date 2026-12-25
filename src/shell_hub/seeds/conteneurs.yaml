@@ -1,0 +1,71 @@
+- id: docker-ps
+  intent: Lister les conteneurs avec leur état et leurs ports
+  tags:
+  - docker
+  - conteneurs
+  variants:
+    any: docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+- id: docker-logs
+  intent: Suivre les journaux d'un conteneur
+  tags:
+  - docker
+  - conteneurs
+  - journal
+  - log
+  params:
+    container:
+      help: Nom du conteneur
+    lines:
+      default: '100'
+      help: Lignes affichées au départ
+  variants:
+    any: docker logs -f --tail {{lines}} {{container}}
+- id: docker-shell
+  intent: Ouvrir un shell dans un conteneur
+  tags:
+  - docker
+  - conteneurs
+  - shell
+  params:
+    container:
+      help: Nom du conteneur
+  variants:
+    any: docker exec -it {{container}} sh
+- id: kubectl-context
+  intent: Voir le contexte Kubernetes courant
+  tags:
+  - kubernetes
+  - kubectl
+  variants:
+    any: kubectl config current-context
+- id: kubectl-pods
+  intent: Lister les pods de tous les espaces de noms
+  tags:
+  - kubernetes
+  - kubectl
+  - pods
+  variants:
+    any: kubectl get pods -A
+- id: kubectl-logs
+  intent: Suivre les journaux d'un pod
+  tags:
+  - kubernetes
+  - kubectl
+  - journal
+  - log
+  params:
+    pod:
+      help: Nom du pod
+    namespace:
+      default: default
+      help: Espace de noms
+  variants:
+    any: kubectl logs -f {{pod}} -n {{namespace}}
+- id: wsl-list
+  intent: Lister les distributions WSL et leur état
+  tags:
+  - wsl
+  - windows
+  variants:
+    pwsh: wsl -l -v
+    cmd: wsl -l -v

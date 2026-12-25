@@ -1,0 +1,63 @@
+- id: git-undo-last-commit
+  intent: Annuler le dernier commit en gardant les changements
+  tags:
+  - git
+  - annuler
+  variants:
+    any: git reset --soft HEAD~1
+- id: git-branches-recent
+  intent: Lister les branches, les plus récentes d'abord
+  tags:
+  - git
+  - branches
+  variants:
+    any: git branch --sort=-committerdate
+- id: git-log-graph
+  intent: Voir l'historique en graphe compact
+  tags:
+  - git
+  - historique
+  - log
+  params:
+    count:
+      default: '30'
+      help: Nombre de commits
+  variants:
+    any: git log --oneline --graph --decorate -n {{count}}
+- id: git-search-history
+  intent: Trouver les commits qui ont ajouté ou retiré un texte
+  tags:
+  - git
+  - historique
+  - chercher
+  params:
+    text:
+      help: Texte cherché
+  variants:
+    any: git log -S "{{text}}" --oneline
+- id: git-stash-all
+  intent: Mettre de côté tous les changements, fichiers non suivis compris
+  tags:
+  - git
+  - stash
+  params:
+    message:
+      default: en cours
+      help: Libellé
+  variants:
+    any: git stash push -u -m "{{message}}"
+- id: git-clean-merged
+  intent: Supprimer les branches locales déjà fusionnées
+  tags:
+  - git
+  - branches
+  - nettoyer
+  params:
+    main:
+      default: main
+      help: Branche principale
+  variants:
+    bash: git branch --merged {{main}} | grep -vE '^\*|^\+| {{main}}$' | xargs -r git branch -d
+    pwsh: git branch --merged {{main}} | Where-Object { $_ -notmatch '^\*|^\+| {{main}}$' } | ForEach-Object
+      { git branch -d $_.Trim() }
+  danger: true

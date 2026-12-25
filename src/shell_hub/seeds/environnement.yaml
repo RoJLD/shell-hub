@@ -1,0 +1,72 @@
+- id: env-set
+  intent: Définir une variable d'environnement pour la session
+  tags:
+  - environnement
+  - variable
+  params:
+    name:
+      help: Nom de la variable
+    value:
+      help: Valeur
+  variants:
+    bash: export {{name}}="{{value}}"
+    pwsh: $env:{{name}} = "{{value}}"
+    cmd: set {{name}}={{value}}
+    fish: set -gx {{name}} "{{value}}"
+- id: env-get
+  intent: Lire une variable d'environnement
+  tags:
+  - environnement
+  - variable
+  params:
+    name:
+      help: Nom de la variable
+  variants:
+    bash: printenv {{name}}
+    pwsh: $env:{{name}}
+    cmd: echo %{{name}}%
+- id: env-list
+  intent: Lister les variables d'environnement, triées
+  tags:
+  - environnement
+  - variable
+  variants:
+    bash: env | sort
+    pwsh: 'Get-ChildItem Env: | Sort-Object Name'
+    cmd: set
+- id: path-show
+  intent: Afficher le PATH, une entrée par ligne
+  tags:
+  - environnement
+  - path
+  - chemin
+  variants:
+    bash: echo "$PATH" | tr ':' '\n'
+    pwsh: $env:Path -split ';'
+    cmd: echo %PATH:;=&echo.%
+- id: alias-create
+  intent: Créer un alias pour la session
+  tags:
+  - environnement
+  - alias
+  params:
+    name:
+      default: gs
+      help: Nom de l'alias
+    command:
+      default: git status
+      help: Commande
+  variants:
+    bash: alias {{name}}='{{command}}'
+    pwsh: function {{name}} { {{command}} @args }
+    cmd: doskey {{name}}={{command}} $*
+- id: reload-profile
+  intent: Recharger le fichier de profil du shell
+  tags:
+  - environnement
+  - profil
+  variants:
+    bash: source ~/.bashrc
+    zsh: source ~/.zshrc
+    fish: source ~/.config/fish/config.fish
+    pwsh: . $PROFILE
