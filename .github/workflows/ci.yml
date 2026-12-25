@@ -33,3 +33,5 @@ jobs:
           hub init
           hub check
           hub show port-listen --shell pwsh -p port=3000
+      - name: Run the seed recipes in every shell of this system
+        run: python tests/smoke_seeds.py
