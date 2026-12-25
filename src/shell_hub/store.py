@@ -87,27 +87,28 @@ def _encode(match: re.Match) -> str:
     return "".join(f"%{byte:02X}" for byte in match.group(0).encode("utf-8", "replace"))
 
 
-def _quoted_address(value: str, family: str) -> str:
-    """An address as plain text: it is often pasted from elsewhere, so nothing in it may reach the shell.
+def _quoted_address(value: str, shell: str) -> str:
+    r"""An address as plain text: it is often pasted from elsewhere, so nothing in it may reach the shell.
 
     What could close a quote in one shell or another (quotes, backslash, backtick, space) has no place in an address:
-    it is percent-encoded, so one pair of quotes is enough everywhere. Only an address whose special characters are
-    all escaped already is left as typed.
+    it is percent-encoded, so one pair of quotes is enough everywhere. The escapes a person typed before a special
+    character (`\&`, `^&`) are taken off first: the quotes do their work.
     """
-    if family == "cmd":
-        # Nothing keeps cmd from replacing %NAME%, quotes included.
+    if shell in _POSIX:
+        value = re.sub(r"\\([&|;()<>?*$#=!{}\[\]])", r"\1", value)
+    elif shell == "cmd":
+        value = re.sub(r"\^([&|<>()^])", r"\1", value)
+    value = _NOT_IN_ADDRESS.sub(_encode, value)
+    if shell == "cmd":
+        # Nothing keeps cmd from replacing %NAME%, quotes included; looked for in the text cmd will read.
         known = {name.upper() for name in os.environ} | _CMD_NAMES
         for name in _CMD_VARIABLE.findall(value):
             if name.upper() in known:
                 raise StoreError(f"cmd would replace %{name}% in this address: use another shell")
     if _PLAIN_ADDRESS.fullmatch(value):
         return value
-    escape = {"posix": r"\\.", "cmd": r"\^."}.get(family)
-    left = re.sub(escape, "", value) if escape else value
-    if left != value and _PLAIN_ADDRESS.fullmatch(left.replace("?", "")):
-        return value
-    quote = '"' if family == "cmd" else "'"
-    return quote + _NOT_IN_ADDRESS.sub(_encode, value) + quote
+    quote = "'" if shell in _POSIX or shell == "pwsh" else '"'
+    return quote + value + quote
 
 
 def quoted(value: str, shell: str) -> str:
@@ -120,7 +121,7 @@ def quoted(value: str, shell: str) -> str:
     """
     family = _family(shell)
     if _ADDRESS.match(value):
-        return _quoted_address(value, family)
+        return _quoted_address(value, shell)
     if _AS_TYPED[family].search(value) or not _SPLITS[family].search(value):
         return value
     shorter = value.rstrip("\\")

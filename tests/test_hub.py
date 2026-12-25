@@ -324,10 +324,15 @@ ADDRESS = [
     ("bash", "https://example.com/?x=$HOME", "'https://example.com/?x=$HOME'"),
     ("pwsh", "https://example.com/?x=$env:X", "'https://example.com/?x=$env:X'"),
     ("zsh", "https://example.com/?a=1", "'https://example.com/?a=1'"),
+    # escapes typed by hand give way to the quotes
+    ("bash", r"http://h/?a=1\&b=2", "'http://h/?a=1&b=2'"),
+    ("cmd", "http://h/?a=1^&b=2", '"http://h/?a=1&b=2"'),
     # what a pasted address may hold stays text
-    ("bash", "https://example.com/`id`", "'https://example.com/%60id%60'"),
+    ("cmd", "https://h/a^ -o^ x", '"https://h/a^%20-o^%20x"'),
+    ("nu", "https://h/^;ls", '"https://h/^;ls"'),
+    ("bash", "https://example.com/`id`", "https://example.com/%60id%60"),
     ("bash", 'https://example.com/"$(id)"', "'https://example.com/%22$(id)%22'"),
-    ("bash", r"https://example.com/?a\&b&id", "'https://example.com/?a%5C&b&id'"),
+    ("bash", r"https://example.com/?a\&b&id", "'https://example.com/?a&b&id'"),
     ("cmd", 'https://example.com/"&ver&"', '"https://example.com/%22&ver&%22"'),
     ("cmd", "https://example.com/a%20b%20c&d", '"https://example.com/a%20b%20c&d"'),
     *[(shell, r"https://example.com/\';id;'", "'https://example.com/%5C%27;id;%27'")
@@ -337,10 +342,10 @@ ADDRESS = [
                       ("\u201b", "%E2%80%9B"))],
 ]
 AS_TYPED = [
-    ("bash", '"a b"'), ("bash", r"a\ b.txt"), ("bash", r"fichier\(1\).txt"), ("bash", r"http://h/?a=1\&b=2"),
+    ("bash", '"a b"'), ("bash", r"a\ b.txt"), ("bash", r"fichier\(1\).txt"),
     ("bash", "'un dossier'/*.log"), ("bash", "`pwd`/x"),
     ("pwsh", "'a b.txt'"), ("pwsh", "un` dossier"), ("pwsh", "(Get-Location)"), ("pwsh", "(Join-Path $PWD x)"),
-    ("cmd", "http://h/?a=1^&b=2"),
+    ("cmd", "a^&b.txt"),
 ]
 
 
@@ -352,7 +357,7 @@ def test_quoted_only_when_the_shell_needs_it(shell, value, expected):
 
 @pytest.mark.parametrize("address", [
     "https://example.com/%HUB_TRIAL%", "https://example.com/%hub_trial:~0,1%", "https://example.com/%DATE%?a&b",
-    "https://example.com/%20%CMDCMDLINE:~-1%",
+    "https://example.com/%20%CMDCMDLINE:~-1%", 'https://example.com/%HUB_TRIAL"', "https://example.com/%HUB_TRIAL'x",
 ])
 def test_cmd_refuses_an_address_it_would_change(monkeypatch, address):
     monkeypatch.setenv("HUB_TRIAL", "secret")
