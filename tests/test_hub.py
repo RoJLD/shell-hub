@@ -249,3 +249,10 @@ def test_anthropic_translator_request_shape(hub_home, monkeypatch):
     assert translate.propose(by_id(load(), "tail-follow"), "cmd") == "more +{{lines}} {{file}}"
     assert seen["model"] == "claude-opus-5-6" and seen["fallbacks"] == "default"
     assert "thinking" not in seen and seen["output_config"] == {"effort": "low"}
+
+
+def test_translate_says_it_is_waiting(hub_home, tmp_path, capsys):
+    with_ = fake_translator(tmp_path, "type {{file}} & rem {{lines}}")
+    assert main(["translate", "tail-follow", "--to", "cmd", "--with", with_, "--dry-run"]) == 0
+    err = capsys.readouterr().err
+    assert "hub: asking" in err and "up to 180 seconds" in err

@@ -18,12 +18,14 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 
 from .secrets import looks_secret
 from .store import PARAM, Recipe, StoreError
 
 MODEL = "claude-opus-5-6"
 NONE = "NONE"
+TIMEOUT = 180
 
 SHELL_NAMES = {
     "bash": "bash (GNU tools; also Git Bash and WSL)",
@@ -126,9 +128,9 @@ def _via_command(spec: str, prompt: str) -> str:
         raise StoreError(f"translator not found on PATH: {argv[0]}")
     try:
         done = subprocess.run([program, *argv[1:]], input=prompt, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=180)
+                              encoding="utf-8", errors="replace", timeout=TIMEOUT)
     except subprocess.TimeoutExpired as exc:
-        raise StoreError(f"the translator gave no answer in 180 seconds: {spec}") from exc
+        raise StoreError(f"the translator gave no answer in {TIMEOUT} seconds: {spec}") from exc
     except OSError as exc:
         raise StoreError(f"the translator could not be started: {exc}") from exc
     if done.returncode != 0:
@@ -159,5 +161,7 @@ def propose(recipe: Recipe, target: str, translator: str | None = None) -> str:
     """The model's proposal for this shell, cleaned; not yet checked."""
     translator = translator or default_translator()
     prompt = build_prompt(recipe, target)
+    wait = "" if translator == "anthropic" else f", up to {TIMEOUT} seconds"
+    print(f"hub: asking {translator} for the {target} spelling of {recipe.id}{wait}...", file=sys.stderr, flush=True)
     answer = _via_anthropic(prompt) if translator == "anthropic" else _via_command(translator, prompt)
     return clean(answer)

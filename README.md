@@ -16,6 +16,12 @@ pip install .
 hub init
 ```
 
+Pour mettre à jour sans toucher aux autres paquets de la machine :
+
+```
+python -m pip install --upgrade --no-deps git+https://github.com/RoJLD/shell-hub
+```
+
 `hub init` écrit les recettes de départ dans `~/.hub/recipes` (ou `$HUB_HOME/recipes`) sans jamais
 écraser un fichier présent. Pour garder le dossier dans git : `git -C ~/.hub init`.
 
