@@ -103,8 +103,9 @@ def _choose_fzf(ranked: list[Recipe], shell: str, query: str) -> Recipe | None:
 
 def _choose_list(ranked: list[Recipe], shell: str, tty: _Tty, limit: int = 15) -> Recipe | None:
     shown = ranked[:limit]
+    tty.say()  # leave the prompt line, where the search is still typed
     for i, r in enumerate(shown, 1):
-        tty.say(f"{i:>3}  {r.intent}")
+        tty.say(f"{i:>3}  {r.intent}  [{r.id}]")
         tty.say(f"     {_one_line(r.variant_for(shell)[1])}")
     if len(ranked) > limit:
         tty.say(f"     … {len(ranked) - limit} more: type more words to narrow")
@@ -149,7 +150,8 @@ def cmd_pick(args: argparse.Namespace) -> int:
         if chosen.danger:
             tty.say("hub: this command deletes or overwrites: read it before you press Enter")
         if shell not in chosen.verified:
-            tty.say(f"hub: not yet verified in {shell} (`hub verify {chosen.id} --shell {shell}` once it works)")
+            tty.say(f"hub: note: nobody has checked this one in {shell} yet. "
+                    f"If it works: hub verify {chosen.id} --shell {shell}")
         print(chosen.render(shell, values))
         usage.record(chosen.id, shell)
         return 0

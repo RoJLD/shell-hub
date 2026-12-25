@@ -3,6 +3,13 @@
 The version lives in `src/shell_hub/__init__.py` and goes up with every change merged into `main` that a user
 can see, so that `hub --version` tells which one is installed.
 
+## 0.3.1 (2026-12-25)
+
+- PowerShell: after Ctrl+G the chosen command is drawn on a new prompt under the list. It used to be drawn on
+  the old prompt line, over the top of the list.
+- The list starts on its own line and shows the name of each recipe.
+- The note about a spelling nobody has checked yet no longer reads like an error.
+
 ## 0.3.0 (2026-12-25)
 
 - `hub doctor`: what this machine and shell give the hub.
