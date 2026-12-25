@@ -325,13 +325,16 @@ ADDRESS = [
     ("pwsh", "https://example.com/?x=$env:X", "'https://example.com/?x=$env:X'"),
     ("zsh", "https://example.com/?a=1", "'https://example.com/?a=1'"),
     # what a pasted address may hold stays text
-    ("bash", "https://example.com/`id`", "'https://example.com/`id`'"),
-    ("bash", "https://example.com/'a';id;'", "'https://example.com/'\\''a'\\'';id;'\\'''"),
-    ("bash", 'https://example.com/"$(id)"', "'https://example.com/\"$(id)\"'"),
-    ("bash", r"https://example.com/?a\&b&id", r"'https://example.com/?a\&b&id'"),
+    ("bash", "https://example.com/`id`", "'https://example.com/%60id%60'"),
+    ("bash", 'https://example.com/"$(id)"', "'https://example.com/%22$(id)%22'"),
+    ("bash", r"https://example.com/?a\&b&id", "'https://example.com/?a%5C&b&id'"),
     ("cmd", 'https://example.com/"&ver&"', '"https://example.com/%22&ver&%22"'),
-    *[("pwsh", f"https://example.com/{q};Get-Date;{q}", f"'https://example.com/{q}{q};Get-Date;{q}{q}'")
-      for q in "'\u2018\u2019\u201a\u201b"],
+    ("cmd", "https://example.com/a%20b%20c&d", '"https://example.com/a%20b%20c&d"'),
+    *[(shell, r"https://example.com/\';id;'", "'https://example.com/%5C%27;id;%27'")
+      for shell in ("bash", "zsh", "fish", "pwsh")],
+    *[("pwsh", f"https://example.com/{q};Get-Date;{q}", f"'https://example.com/{code};Get-Date;{code}'")
+      for q, code in (("'", "%27"), ('"', "%22"), ("\u2018", "%E2%80%98"), ("\u2019", "%E2%80%99"),
+                      ("\u201b", "%E2%80%9B"))],
 ]
 AS_TYPED = [
     ("bash", '"a b"'), ("bash", r"a\ b.txt"), ("bash", r"fichier\(1\).txt"), ("bash", r"http://h/?a=1\&b=2"),
@@ -347,16 +350,31 @@ def test_quoted_only_when_the_shell_needs_it(shell, value, expected):
     assert quoted(value, shell) == expected
 
 
+@pytest.mark.parametrize("address", [
+    "https://example.com/%HUB_TRIAL%", "https://example.com/%hub_trial:~0,1%", "https://example.com/%DATE%?a&b",
+    "https://example.com/%20%CMDCMDLINE:~-1%",
+])
+def test_cmd_refuses_an_address_it_would_change(monkeypatch, address):
+    monkeypatch.setenv("HUB_TRIAL", "secret")
+    with pytest.raises(StoreError, match="cmd would replace"):
+        quoted(address, "cmd")
+    assert quoted(address, "bash")
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows PowerShell only")
-def test_powershell_reads_a_hostile_address_as_text(tmp_path):
-    addresses = [f"https://example.com/{q};'RAN';{q}$HOME`n" for q in "'\u2018\u2019\u201a\u201b"]
+def test_a_program_started_by_powershell_gets_one_address(tmp_path):
+    """Quoted for PowerShell, passed on to a real program: one argument, nothing run, nothing replaced."""
+    show = tmp_path / "show.py"
+    show.write_text("import sys\nprint(len(sys.argv) - 1, sys.argv[1])\n", encoding="utf-8")
     script = tmp_path / "try.ps1"
-    out = tmp_path / "out.txt"
-    rows = ", ".join(quoted(a, "pwsh") for a in addresses)
-    script.write_text(f"[IO.File]::WriteAllLines('{out}', [string[]]@({rows}))\n", encoding="utf-8-sig")
-    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
-                   check=True, timeout=120, stdin=subprocess.DEVNULL)
-    assert out.read_text(encoding="utf-8").splitlines() == addresses
+    lines = [f"& '{sys.executable}' '{show}' " + quoted(f"https://example.com/{q} -o x;'RAN';{q}$HOME", "pwsh")
+             for q in "'\"\u2018\u2019\u201b"]
+    script.write_text("\n".join(lines) + "\n", encoding="utf-8-sig")
+    done = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
+                          check=True, timeout=120, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    rows = done.stdout.splitlines()
+    assert len(rows) == 5
+    assert all(r.startswith("1 https://example.com/%") and r.endswith("$HOME") for r in rows)
 
 
 def test_render_quotes_marked_parameters_only(hub_home):

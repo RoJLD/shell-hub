@@ -48,6 +48,9 @@ _POSIX = ("bash", "zsh", "fish")
 _ADDRESS = re.compile(r"[a-z][a-z0-9+.-]*://", re.IGNORECASE)
 _PLAIN_ADDRESS = re.compile(r"[A-Za-z0-9._~:/%+@=-]+")  # an address no shell reads as anything else
 _WRAPPED = re.compile(r'"[^"]*"')
+_NOT_IN_ADDRESS = re.compile("[\\s\\x00-\\x1f\"'`\\\\\u2018-\u201e]+")
+_CMD_VARIABLE = re.compile(r"(?=%([^%:]+)[%:])")
+_CMD_NAMES = {"CD", "DATE", "TIME", "RANDOM", "ERRORLEVEL", "CMDEXTVERSION", "CMDCMDLINE", "HIGHESTNUMANODENUMBER"}
 
 
 def _family(shell: str) -> str:
@@ -80,22 +83,31 @@ def _inside_quotes(before: str, shell: str) -> bool:
     return bool(quote)
 
 
+def _encode(match: re.Match) -> str:
+    return "".join(f"%{byte:02X}" for byte in match.group(0).encode("utf-8", "replace"))
+
+
 def _quoted_address(value: str, family: str) -> str:
     """An address as plain text: it is often pasted from elsewhere, so nothing in it may reach the shell.
 
-    Only an address whose special characters are all escaped already is left as typed.
+    What could close a quote in one shell or another (quotes, backslash, backtick, space) has no place in an address:
+    it is percent-encoded, so one pair of quotes is enough everywhere. Only an address whose special characters are
+    all escaped already is left as typed.
     """
-    escape = {"posix": r"\\.", "cmd": r"\^."}.get(family)
+    if family == "cmd":
+        # Nothing keeps cmd from replacing %NAME%, quotes included.
+        known = {name.upper() for name in os.environ} | _CMD_NAMES
+        for name in _CMD_VARIABLE.findall(value):
+            if name.upper() in known:
+                raise StoreError(f"cmd would replace %{name}% in this address: use another shell")
     if _PLAIN_ADDRESS.fullmatch(value):
         return value
+    escape = {"posix": r"\\.", "cmd": r"\^."}.get(family)
     left = re.sub(escape, "", value) if escape else value
     if left != value and _PLAIN_ADDRESS.fullmatch(left.replace("?", "")):
         return value
-    if family == "posix":
-        return "'" + value.replace("'", "'\\''") + "'"
-    if family == "pwsh":  # PowerShell closes a single-quoted text on the typographic quotes too
-        return "'" + re.sub("(['\u2018-\u201b])", r"\1\1", value) + "'"
-    return '"' + value.replace('"', "%22") + '"'
+    quote = '"' if family == "cmd" else "'"
+    return quote + _NOT_IN_ADDRESS.sub(_encode, value) + quote
 
 
 def quoted(value: str, shell: str) -> str:
