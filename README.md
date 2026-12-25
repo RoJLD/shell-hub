@@ -41,6 +41,8 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche.
 | `hub add <id> "<intention>" --bash "…" --pwsh "…" -p nom=défaut -t étiquette` | Ajoute une recette dans `local.yaml` |
 | `hub verify <id>` | Note que la recette marche dans le shell courant |
 | `hub check` | Valide le dossier de recettes |
+| `hub missing --shell cmd` | Liste les recettes sans écriture pour un shell |
+| `hub translate <id> --to cmd` | Demande à un modèle l'écriture pour un autre shell, puis te demande de confirmer |
 | `hub history --shell pwsh` | Liste les commandes les plus tapées de l'historique, sans rien écrire |
 | `hub stats` | Compte les choix par jour, pour savoir si l'outil sert |
 
@@ -67,6 +69,27 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche.
   l'annonce au moment du choix.
 - `danger: true` marque une commande qui supprime ou écrase.
 
+## Traduire une recette
+
+`hub translate tail-follow --to cmd` envoie l'intention et les écritures connues à un modèle,
+affiche sa proposition et demande une confirmation. Rien n'est enregistré sans un « y », et une
+écriture enregistrée reste non vérifiée jusqu'à `hub verify`. Une proposition est refusée d'office
+si elle perd un paramètre, en invente un, ressemble à un secret, ou si le modèle répond qu'il
+n'existe pas d'équivalent fidèle. `--dry-run` imprime la proposition sans rien écrire.
+
+Le traducteur se choisit avec `--with` ou la variable `HUB_TRANSLATOR` :
+
+| Valeur | Ce qui est appelé |
+| --- | --- |
+| `anthropic` | L'API Claude par le SDK officiel : `pip install "shell-hub[anthropic]"`, puis `ant auth login` ou `ANTHROPIC_API_KEY` ([CLI ant](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). Modèle `claude-opus-5-6`, modifiable par `HUB_MODEL`. |
+| `ollama run <modèle>` | Un modèle local, sans compte ni réseau |
+| `claude -p` | Claude Code en mode non interactif |
+| toute autre commande | Elle reçoit la demande sur son entrée et répond sur sa sortie |
+
+Sans réglage, `hub` prend `anthropic` si le SDK est installé, sinon `claude -p` s'il est présent.
+Avec `anthropic`, le repli automatique vers un autre modèle en cas de refus est activé, et
+`claude-opus-5-6` demande une conservation des données de 30 jours côté compte.
+
 ## Secrets
 
 Une écriture qui ressemble à un secret (jeton, mot de passe, clé) est refusée par `hub add` et
@@ -75,10 +98,11 @@ signalée par `hub check`. `hub history` écarte ces lignes avant de compter. Le
 
 ## État
 
-- Testé sous Linux avec bash : la suite `pytest`, la liaison Ctrl+G de bash et 20 des écritures
-  bash de départ.
-- Pas encore testé : PowerShell, cmd, Git Bash et zsh. Les 37 recettes de départ sont donc toutes
-  marquées non vérifiées.
+- La suite `pytest` tourne en CI sous Linux, Windows et macOS.
+- Testé à la main sous Linux avec bash : la liaison Ctrl+G et 20 des écritures bash de départ.
+- Pas encore testé à la main : Ctrl+G dans PowerShell, Git Bash et zsh, et l'appel réel d'un
+  modèle par `hub translate` (les tests utilisent un faux traducteur). Les 37 recettes de départ
+  sont donc toutes marquées non vérifiées.
 - Sous Git Bash, Python pour Windows peut ne pas voir le terminal de mintty ; à vérifier sur place.
 
 ## Tests

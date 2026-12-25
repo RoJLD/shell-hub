@@ -23,6 +23,8 @@ def _match(token: str, text: str) -> float:
     if not text:
         return 0.0
     words = text.replace("-", " ").replace("_", " ").split()
+    if token in words:
+        return 1.2
     if any(w.startswith(token) for w in words):
         return 1.0
     if token in text:
