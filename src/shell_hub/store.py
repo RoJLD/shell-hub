@@ -66,8 +66,12 @@ _SPLITS = {
 }
 # What shows that the person already wrote the value for the shell: quotes, escapes, an expression.
 _AS_TYPED = {
-    "posix": re.compile(r"""["]|(^|[/=])'[^']*'($|/)|\\[\s&|;()<>'`]|`[^`]*`"""),
-    "pwsh": re.compile(r"""["]|^'.*'$|`[\s&|;()<>',`]|^\(.*\)$"""),
+    # `\[`, `\#`, `\*` are escapes in a POSIX path, and only a separator and a name after a drive or a server.
+    "posix": re.compile(r"""["]|(^|[/=])'[^']*'($|[/\s*?\[{.])|\\[\s&|;()<>'`]|`[^`]*`|^[<>]\(.*\)$"""
+                        r"""|^(?![A-Za-z]:\\|\\\\).*\\[\[\]{}*?#!=~$]"""),
+    # `(Get-Item x).FullName` is an expression, `(copie 1).txt` is a file.
+    "pwsh": re.compile(r"""["]|^'.*'$|`[\s&|;()<>',`]|^@?\(.*\)$|[\\/]'[^']*'($|[\\/])"""
+                       r"""|^\(((Get|Join|Resolve|Split)-\w+|\$\w).*\)\.\w+$""", re.IGNORECASE),
     "cmd": re.compile(r"""["]|\^[&|<>()^]"""),
 }
 

@@ -308,6 +308,10 @@ PLAIN = [
     ("bash", "*.{log,txt}", "*.{log,txt}"),
     ("bash", "#n.txt", '"#n.txt"'),
     ("bash", r"C:\Temp\a.log", r'"C:\Temp\a.log"'),
+    ("bash", r"C:\Temp\[x]", r'"C:\Temp\[x]"'),
+    ("bash", r"\\serveur\#x", r'"\\\\serveur\#x"'),
+    ("bash", "src tests", '"src tests"'),  # one path: several are written between quotes, each its own
+    ("pwsh", "(copie 1).txt", '"(copie 1).txt"'),
 ]
 TRAILING_BACKSLASH = [
     ("cmd", "un dossier\\", '"un dossier"'),
@@ -347,6 +351,10 @@ AS_TYPED = [
     ("bash", "'un dossier'/*.log"), ("bash", "`pwd`/x"),
     ("pwsh", "'a b.txt'"), ("pwsh", "un` dossier"), ("pwsh", "(Get-Location)"), ("pwsh", "(Join-Path $PWD x)"),
     ("cmd", "a^&b.txt"),
+    ("bash", r"file\[1\].txt"), ("bash", r"photo\#1.jpg"), ("bash", r"a\*b"), ("bash", "'a b.txt' 'c d.txt'"),
+    ("bash", "'My Docs'*.log"), ("bash", "<(ls)"),
+    ("pwsh", "(Get-Item x).FullName"), ("pwsh", "($f).FullName"), ("pwsh", "@('a.txt','b.txt')"),
+    ("pwsh", r"$env:USERPROFILE\'My Docs'"), ("pwsh", "'a b','c d'"),
 ]
 
 

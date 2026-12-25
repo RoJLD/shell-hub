@@ -7,6 +7,8 @@ can see, so that `hub --version` tells which one is installed.
 
 - Windows: accents, quotes and spaces typed at Ctrl+G or in a parameter reach the command intact. A recipe marks
   a path or an address with `quote: true`, and the value is quoted for the shell in use.
+- Such a value is one path or one address: `src tests` is now a single name. For several, quote each one yourself
+  (`"src" "tests"`). In an address, `$NAME` stays text and is no longer replaced by the variable.
 - A recipe's note is shown when it is picked in a shell where nobody has checked it.
 - `hub init --refresh` keeps a copy (`.bak`, `.bak2`...) of a seed file you had changed.
 
