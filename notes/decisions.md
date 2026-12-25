@@ -1,0 +1,69 @@
+# Decisions (ADR log)
+
+Append-only: one dated entry per decision, never rewritten; a reversal is a new entry titled
+`REVERSAL: <original title>`. `research_graph sync --write` gives each `## YYYY-MM-DD — Title` heading an ADR node
+(`adr-<date>-<slug>`), and `research_graph check` fails while a heading has no node or an empty body.
+
+## 2026-12-25 — Keep the work state in this graph
+
+**Context.** The first prototype was written before the project had a thesis, milestones or items; the owner asked
+for the framing to come first and to live in the Brain's format.
+
+**Decision.** The spec, the milestones and the work items live in `notes/graph`; the board and the roadmap are
+generated from it (`research_graph kanban --write`) and never edited by hand.
+
+**Why.** One source that a person and a script can both read, in the format the owner's other projects use.
+
+**Revisit if.** The graph is no longer read before work starts.
+
+## 2026-12-25 — Build a hub beside existing terminals, not a terminal
+
+**Context.** Three shapes were weighed: a full terminal emulator, a block workspace built on an existing engine, and
+a hub of shells. Warp opened its client in April 2026, Wave Terminal is Apache-2.0 with blocks, durable SSH and AI,
+and Ghostty leads on speed: the emulator and workspace ground is taken, for free.
+
+**Decision.** shell-hub is a hub: a command memory and a session kernel usable from any terminal. It never draws
+characters.
+
+**Why.** What none of the three offers is a command memory across shells and a view of every session linked to the
+work in progress. The hub is small, different, and useful from its first week.
+
+**Revisit if.** Warp or Wave ship a cross-shell command memory kept in git, or the picker is called less than once a
+day after a month of use.
+
+## 2026-12-25 — Wave Terminal is the window on Windows
+
+**Context.** The owner works on Windows with PowerShell, Git Bash and WSL. Ghostty dropped its Windows roadmap for
+the application (release notes of 1.4.0). Warp is the most finished but ties AI and sync to an account, and its
+client is AGPL beside a proprietary service.
+
+**Decision.** Wave Terminal is the window the hub is built beside, and the first it integrates with (J2).
+
+**Why.** Apache-2.0, the owner's own model keys or a local model, Git Bash and WSL2 detected, and a `wsh` command
+the hub can call.
+
+**Revisit if.** Wave's weight (Electron) or its bugs make it unpleasant in daily use, or Windows Terminal gains what
+the hub needs from a window.
+
+## 2026-12-25 — Public code, private recipes
+
+**Context.** The owner made the repo public for free CI on three systems; the code holds nothing private. A person's
+recipes, history and usage log can hold host names, paths and habits.
+
+**Decision.** The code and the seed recipes live in the public repo. The owner's own recipes, the usage log and
+anything read from a history stay in a private store (`~/.hub`), never in this repo.
+
+**Why.** Free CI on Windows is what tells whether the code holds there; a public repo must not carry a person's
+commands.
+
+**Revisit if.** The repo goes private, or the seeds and a person's recipes need one shared history.
+
+## 2026-12-25 — The hub is for its owner alone until J4
+
+**Context.** Opening to other users means install paths, documentation and support that slow the first milestones.
+
+**Decision.** Until J4 is reached, the hub is built and judged on one person's daily use. Other users come with J5.
+
+**Why.** The thesis is tested by one person's use; a second user does not make that test faster.
+
+**Revisit if.** Another user of the Brain asks for it before J4.

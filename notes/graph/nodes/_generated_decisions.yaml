@@ -1,0 +1,6 @@
+# Auto-generated SDR/ADR coverage stubs (research_graph sync). Curate freely.
+- {id: adr-2026-12-25-keep-the-work-state-in-this-graph, type: ADR, title: "Keep the work state in this graph", status: active, anchor: "notes/decisions.md#2026-12-25-keep-the-work-state-in-this-graph"}
+- {id: adr-2026-12-25-build-a-hub-beside-existing-terminals-not-a-term, type: ADR, title: "Build a hub beside existing terminals, not a terminal", status: active, anchor: "notes/decisions.md#2026-12-25-build-a-hub-beside-existing-terminals-not-a-term"}
+- {id: adr-2026-12-25-wave-terminal-is-the-window-on-windows, type: ADR, title: "Wave Terminal is the window on Windows", status: active, anchor: "notes/decisions.md#2026-12-25-wave-terminal-is-the-window-on-windows"}
+- {id: adr-2026-12-25-public-code-private-recipes, type: ADR, title: "Public code, private recipes", status: active, anchor: "notes/decisions.md#2026-12-25-public-code-private-recipes"}
+- {id: adr-2026-12-25-the-hub-is-for-its-owner-alone-until-j4, type: ADR, title: "The hub is for its owner alone until J4", status: active, anchor: "notes/decisions.md#2026-12-25-the-hub-is-for-its-owner-alone-until-j4"}

@@ -87,3 +87,10 @@ signalée par `hub check`. `hub history` écarte ces lignes avant de compter. Le
 pip install -e ".[dev]"
 pytest
 ```
+
+## Cadrage et suivi
+
+La thèse, la vision et les jalons sont dans `docs/specs/2026-12-25-shell-hub-vision.md`. Les jalons,
+les items, les décisions et les hypothèses vivent dans `notes/graph` et `notes/decisions.md`, au
+format du Brain (`research_graph`). Le tableau `notes/kanban_graph.md` et la feuille de route
+`notes/roadmap_graph.md` sont générés : `research_graph --store notes/graph --repo-root . kanban --write`.

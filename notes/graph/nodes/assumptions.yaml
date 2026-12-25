@@ -1,0 +1,13 @@
+# Assumptions: what the thesis and the decisions rest on, with the status last judged.
+- {id: asm-shell-hub-daily-use, type: Assumption, status: unknown, title: "The picker is used at least once a day",
+   props: {statement: "Over 30 days of real use, hub stats shows at least one pick a day on average", class: judgement,
+           kind: measure, review_by: "2027-01-31"}}
+- {id: asm-shell-hub-gap-stays-open, type: Assumption, status: holds, title: "No terminal offers a cross-shell command memory kept in git",
+   props: {statement: "Neither Warp, Wave Terminal nor Ghostty keeps one intent with a spelling per shell, in git, without an account",
+           class: judgement, kind: technology, evaluated: "2026-12-25", review_by: "2027-03-31"}}
+- {id: asm-shell-hub-conpty-sessions, type: Assumption, status: unknown, title: "A session can outlive its window on Windows",
+   props: {statement: "A local service holding a ConPTY keeps a PowerShell, Git Bash or WSL session alive after its window closes",
+           class: judgement, kind: technology, review_by: "2027-03-31"}}
+- {id: asm-shell-hub-beside-the-brain, type: Assumption, status: unknown, title: "The hub fits beside the Brain's road to 1.0",
+   props: {statement: "Each milestone of the hub fits in a fixed budget without delaying the Brain's 1.0",
+           class: judgement, kind: people, review_by: "2027-01-31"}}
