@@ -19,8 +19,12 @@ hub init
 Pour mettre à jour sans toucher aux autres paquets de la machine :
 
 ```
-python -m pip install --upgrade --no-deps git+https://github.com/RoJLD/shell-hub
+python -m pip install --force-reinstall --no-deps git+https://github.com/RoJLD/shell-hub
+hub --version
 ```
+
+`--force-reinstall` remplace le paquet même si le numéro de version n'a pas changé, et `--no-deps`
+laisse PyYAML et le reste en place.
 
 `hub init` écrit les recettes de départ dans `~/.hub/recipes` (ou `$HUB_HOME/recipes`) sans jamais
 écraser un fichier présent. Pour garder le dossier dans git : `git -C ~/.hub init`.
