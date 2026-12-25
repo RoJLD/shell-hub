@@ -79,7 +79,7 @@ def test_problems_are_reported():
     "export GITHUB_TOKEN=ghp_abcdefghijklmnopqrstuvwxyz0123456789",
     '$env:API_KEY = "abcd1234efgh"',
     "curl -H 'Authorization: Bearer abcdefghijklmnopqrstuvwxyz' https://example.com",
-    "git clone https://robin:hunter2pass@example.com/repo.git",
+    "git clone https://alice:hunter2pass@example.com/repo.git",
     "mysql --password=hunter2 -u root",
 ])
 def test_secrets_are_seen(line):
