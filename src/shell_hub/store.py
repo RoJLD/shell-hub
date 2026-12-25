@@ -15,7 +15,8 @@ shell:
       verified: [bash]
 
 `{{name}}` is a parameter. Anything else between braces (a PowerShell script
-block, a Go template such as `{{.Names}}`) is left as written.
+block, a Go template such as `{{.Names}}`) is left as written. A parameter
+marked `quote: true` (a path, an address) gets quotes when its value needs them.
 """
 
 from __future__ import annotations
@@ -43,6 +44,104 @@ FALLBACK = {
 
 PARAM = re.compile(r"\{\{([a-z_][a-z0-9_]*)\}\}")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+_POSIX = ("bash", "zsh", "fish")
+_ADDRESS = re.compile(r"[a-z][a-z0-9+.-]*://", re.IGNORECASE)
+_PLAIN_ADDRESS = re.compile(r"[A-Za-z0-9._~:/%+@=-]+")  # an address no shell reads as anything else
+_WRAPPED = re.compile(r'"[^"]*"')
+_NOT_IN_ADDRESS = re.compile("[\\s\\x00-\\x1f\"'`\\\\\u2018-\u201e]+")
+_CMD_VARIABLE = re.compile(r"(?=%([^%:]+)[%:])")
+_CMD_NAMES = {"CD", "DATE", "TIME", "RANDOM", "ERRORLEVEL", "CMDEXTVERSION", "CMDCMDLINE", "HIGHESTNUMANODENUMBER"}
+
+
+def _family(shell: str) -> str:
+    return "posix" if shell in _POSIX else shell if shell == "pwsh" else "cmd"
+
+
+# What each family reads as more than one plain word. A comma makes a list outside POSIX shells; inside them
+# `*.{a,b}` is wanted, and a backslash is lost. PowerShell takes the typographic quotes for quotes.
+_SPLITS = {
+    "posix": re.compile(r"[\s&|;()<>'`\\]|^#"),
+    "pwsh": re.compile("[\\s&|;()<>'`,{}\u2018-\u201e]|^[#@]"),
+    "cmd": re.compile(r"[\s&|;()<>',`]"),
+}
+# What shows that the person already wrote the value for the shell: quotes, escapes, an expression.
+_AS_TYPED = {
+    # `\[`, `\#`, `\*` are escapes in a POSIX path, and only a separator and a name after a drive or a server.
+    "posix": re.compile(r"""["]|(^|[/=])'[^']*'($|[/\s*?\[{.])|\\[\s&|;()<>'`]|`[^`]*`|^[<>]\(.*\)$"""
+                        r"""|^(?![A-Za-z]:\\|\\\\).*\\[\[\]{}*?#!=~$]"""),
+    # `(Get-Item x).FullName` is an expression, `(copie 1).txt` is a file.
+    "pwsh": re.compile(r"""["]|^'.*'$|`[\s&|;()<>',`]|^@?\(.*\)$|[\\/]'[^']*'($|[\\/])"""
+                       r"""|^\(((Get|Join|Resolve|Split)-\w+|\$\w).*\)\.\w+$""", re.IGNORECASE),
+    "cmd": re.compile(r"""["]|\^[&|<>()^]"""),
+}
+
+
+def _inside_quotes(before: str, shell: str) -> bool:
+    """True when the text before a parameter leaves a quote open."""
+    quote = ""
+    for char in before:
+        if quote:
+            quote = "" if char == quote else quote
+        elif char == '"' or (char == "'" and _family(shell) != "cmd"):
+            quote = char
+    return bool(quote)
+
+
+def _encode(match: re.Match) -> str:
+    return "".join(f"%{byte:02X}" for byte in match.group(0).encode("utf-8", "replace"))
+
+
+def _quoted_address(value: str, shell: str) -> str:
+    r"""An address as plain text: it is often pasted from elsewhere, so nothing in it may reach the shell.
+
+    What could close a quote in one shell or another (quotes, backslash, backtick, space) has no place in an address:
+    it is percent-encoded, so one pair of quotes is enough everywhere. The escapes a person typed before a special
+    character (`\&`, `^&`) are taken off first: the quotes do their work.
+    """
+    if shell in _POSIX:
+        value = re.sub(r"\\([&|;()<>?*$#=!{}\[\]])", r"\1", value)
+    elif shell == "cmd":
+        value = re.sub(r"\^([&|<>()^])", r"\1", value)
+    value = _NOT_IN_ADDRESS.sub(_encode, value)
+    if shell == "cmd":
+        # Nothing keeps cmd from replacing %NAME%, quotes included; looked for in the text cmd will read.
+        known = {name.upper() for name in os.environ} | _CMD_NAMES
+        for name in _CMD_VARIABLE.findall(value):
+            if name.upper() in known:
+                raise StoreError(f"cmd would replace %{name}% in this address: use another shell")
+    if _PLAIN_ADDRESS.fullmatch(value):
+        return value
+    quote = "'" if shell in _POSIX or shell == "pwsh" else '"'
+    return quote + value + quote
+
+
+def quoted(value: str, shell: str) -> str:
+    """One path or address as one word for this shell.
+
+    Unchanged when it is already one word, or when it already holds the shell's own quotes, escapes or expression.
+    A path gets double quotes, so that `$HOME` or `$env:TEMP` keeps its meaning, and loses the backslash that
+    ends it, which would escape the closing quote. An address is always plain text: a `$` or a quote in it is part
+    of the address.
+    """
+    family = _family(shell)
+    if _ADDRESS.match(value):
+        return _quoted_address(value, shell)
+    if _AS_TYPED[family].search(value) or not _SPLITS[family].search(value):
+        return value
+    shorter = value.rstrip("\\")
+    if shorter and not shorter.endswith(":"):  # C:\ keeps its backslash: without it, it is another folder
+        value = shorter
+    if family == "posix":
+        home = "~/" if value.startswith("~/") else ""
+        rest = value[len(home):].replace("`", "\\`")
+        if re.match(r"\\\\[^\\]", rest):  # \\server\share: between double quotes a pair of backslashes is one
+            rest = "\\\\" + rest
+        if (len(rest) - len(rest.rstrip("\\"))) % 2:
+            rest += "\\"
+        return f'{home}"{rest}"'
+    if family == "pwsh":
+        value = re.sub("([`\u201c-\u201e])", r"`\1", value)
+    return f'"{value}"'
 
 
 class StoreError(Exception):
@@ -77,12 +176,16 @@ class Recipe:
 
         def fill(match: re.Match) -> str:
             name = match.group(1)
-            if name in values:
-                return values[name]
-            default = (self.params.get(name) or {}).get("default")
-            if default is None:
+            spec = self.params.get(name) or {}
+            value = values.get(name, spec.get("default"))
+            if value is None:
                 raise StoreError(f"{self.id}: parameter {name} has no value")
-            return str(default)
+            value = str(value)
+            if not spec.get("quote"):
+                return value
+            if _inside_quotes(match.string[:match.start()], shell):
+                return value[1:-1] if _WRAPPED.fullmatch(value) else value
+            return quoted(value, shell)
 
         return PARAM.sub(fill, found[1])
 

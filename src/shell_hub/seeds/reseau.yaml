@@ -22,8 +22,10 @@
   params:
     url:
       help: Adresse
+      quote: true
     file:
       help: Fichier de sortie
+      quote: true
   variants:
     bash: curl -fL -o {{file}} {{url}}
     cmd: curl -fL -o {{file}} {{url}}
@@ -50,6 +52,7 @@
   params:
     url:
       help: Adresse
+      quote: true
   variants:
     bash: curl -sI {{url}}
     cmd: curl -sI {{url}}

@@ -7,6 +7,7 @@
     path:
       default: .
       help: Dossier
+      quote: true
   variants:
     bash: ls -la {{path}}
     pwsh: Get-ChildItem -Force {{path}}
@@ -27,6 +28,7 @@
     path:
       default: .
       help: Dossier
+      quote: true
   variants:
     bash: grep -rn "{{text}}" {{path}}
     pwsh: Get-ChildItem {{path}} -Recurse -File | Select-String "{{text}}"
@@ -47,6 +49,7 @@
     path:
       default: .
       help: Dossier
+      quote: true
   variants:
     bash: find {{path}} -name "{{pattern}}"
     pwsh: Get-ChildItem {{path}} -Recurse -Filter "{{pattern}}"
@@ -63,6 +66,7 @@
   params:
     file:
       help: Fichier
+      quote: true
   variants:
     bash: wc -l {{file}}
     pwsh: (Get-Content {{file}}).Count
@@ -81,6 +85,7 @@
   params:
     file:
       help: Fichier journal
+      quote: true
     lines:
       default: '20'
       help: Lignes affichées au départ
@@ -97,6 +102,7 @@
     path:
       default: .
       help: Dossier
+      quote: true
   variants:
     bash: du -sh {{path}}
     pwsh: '"{0:N1} Mo" -f ((Get-ChildItem {{path}} -Recurse -File -Force | Measure-Object Length -Sum).Sum
@@ -114,6 +120,7 @@
     path:
       default: .
       help: Dossier
+      quote: true
     count:
       default: '20'
       help: Nombre de fichiers
@@ -133,6 +140,7 @@
   params:
     file:
       help: Fichier JSON
+      quote: true
     field:
       help: Nom du champ
   variants:
@@ -151,9 +159,11 @@
   params:
     archive:
       help: Archive
+      quote: true
     dest:
       default: .
       help: Dossier de destination
+      quote: true
   variants:
     bash: tar -xf {{archive}} -C {{dest}}
     cmd: tar -xf {{archive}} -C {{dest}}
@@ -172,6 +182,7 @@
   params:
     file:
       help: Fichier
+      quote: true
   variants:
     bash: sha256sum {{file}}
     pwsh: Get-FileHash {{file}} -Algorithm SHA256

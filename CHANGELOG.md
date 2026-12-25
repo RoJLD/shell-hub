@@ -3,6 +3,15 @@
 The version lives in `src/shell_hub/__init__.py` and goes up with every change merged into `main` that a user
 can see, so that `hub --version` tells which one is installed.
 
+## 0.3.2 (2026-12-25)
+
+- Windows: accents, quotes and spaces typed at Ctrl+G or in a parameter reach the command intact. A recipe marks
+  a path or an address with `quote: true`, and the value is quoted for the shell in use.
+- Such a value is one path or one address: `src tests` is now a single name. For several, quote each one yourself
+  (`"src" "tests"`). In an address, `$NAME` stays text and is no longer replaced by the variable.
+- A recipe's note is shown when it is picked in a shell where nobody has checked it.
+- `hub init --refresh` keeps a copy (`.bak`, `.bak2`...) of a seed file you had changed.
+
 ## 0.3.1 (2026-12-25)
 
 - PowerShell: after Ctrl+G the chosen command is drawn on a new prompt under the list. It used to be drawn on
