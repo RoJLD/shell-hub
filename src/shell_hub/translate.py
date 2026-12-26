@@ -9,6 +9,8 @@ Two kinds of translator:
   "shell-hub[anthropic]"`), credentials from the environment.
 - any other value: a command that reads the prompt on stdin and writes the
   answer on stdout, such as `claude -p` or `ollama run <model>`.
+
+`hub ask` and `hub explain` put their own questions to the same translators, through `ask_model`.
 """
 
 from __future__ import annotations
@@ -20,6 +22,7 @@ import shutil
 import subprocess
 import sys
 
+from . import refused
 from .secrets import looks_secret
 from .store import PARAM, Recipe, StoreError
 
@@ -36,14 +39,18 @@ SHELL_NAMES = {
     "nu": "Nushell",
 }
 
+# What a local reasoning model writes before its answer.
+_THINKING = re.compile(r"\A\s*(<think>.*?</think>|Thinking\.\.\.\n.*?\n\.\.\.done thinking\.)", re.DOTALL)
 _FENCE = re.compile(r"^```[\w-]*\n(.*?)\n```$", re.DOTALL)
 
 
 def build_prompt(recipe: Recipe, target: str) -> str:
-    known = "\n".join(f"[{shell}]\n{command}" for shell, command in recipe.variants.items())
+    known = "\n".join(f"[{shell}]\n{command}" for shell, command in recipe.variants.items() if command.strip())
+    name = SHELL_NAMES.get(target, target)
+    turned_down = refused_text(refused.commands(recipe.id, target))
     params = ", ".join("{{" + name + "}}" for name in recipe.params) or "none"
     return (
-        f"Translate a shell command to {SHELL_NAMES.get(target, target)}.\n\n"
+        f"Translate a shell command to {name}.\n\n"
         f"What the command is for: {recipe.intent}\n\n"
         f"Known spellings:\n{known}\n\n"
         f"Parameters: {params}. A parameter is written between double braces. Keep every parameter "
@@ -51,14 +58,25 @@ def build_prompt(recipe: Recipe, target: str) -> str:
         "Answer with the command alone: no explanation, no code fence, no prompt sign. Use only what "
         "ships with the shell or the operating system, unless the known spellings already rely on a "
         "program such as git or docker. The command must do the same thing, not more: never add a "
-        f"deletion or an overwrite. If {target} has no faithful equivalent, answer with the single "
-        f"word {NONE}."
+        f"deletion or an overwrite. A longer command is fine. Only when nothing in {target} can do this, "
+        f"answer with the single word {NONE}.\n\n"
+        "For example, wc -l {{file}} in bash is (Get-Content {{file}}).Count in PowerShell and "
+        "find /c /v \"\" {{file}} in cmd."
+        f"{turned_down}\n\nThe {name} command:"
     )
+
+
+def refused_text(commands: list[str]) -> str:
+    """The part of a question that keeps a model from giving again what a person refused."""
+    if not commands:
+        return ""
+    return ("\n\nA person refused these answers. Do not give one of them again, find another way:\n"
+            + "\n".join(commands[-10:]))
 
 
 def clean(answer: str) -> str:
     """The command out of a model's answer: fences and surrounding blank space removed."""
-    text = answer.strip()
+    text = _THINKING.sub("", answer).strip()
     fenced = _FENCE.match(text)
     if fenced:
         text = fenced.group(1).strip()
@@ -72,8 +90,6 @@ def check(recipe: Recipe, target: str, proposal: str) -> list[str]:
     if not proposal or proposal.upper() == NONE:
         return [f"the model found no faithful equivalent in {target}"]
     out = []
-    if looks_secret(proposal):
-        out.append("the proposal looks like it holds a secret")
     used = set(PARAM.findall(proposal))
     unknown = sorted(used - set(recipe.params))
     if unknown:
@@ -111,10 +127,19 @@ def _via_anthropic(prompt: str) -> str:
     except anthropic.APIConnectionError as exc:
         raise StoreError("the Claude API could not be reached") from exc
     if response.stop_reason == "refusal":
-        raise StoreError("the model declined to translate this command")
+        raise StoreError("the model declined to answer")
     if response.stop_reason == "max_tokens":
         raise StoreError("the model's answer was cut off")
     return "".join(block.text for block in response.content if block.type == "text")
+
+
+_ESCAPES = re.compile(r"\x1b(\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(\x07|\x1b\\)|.)")
+_CONTROL = re.compile("[\x00-\x08\x0b-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
+
+
+def printable(text: str) -> str:
+    """Text safe to print: no terminal escape, no control character, no invisible mark."""
+    return _CONTROL.sub("", _ESCAPES.sub("", text.replace("\r\n", "\n")))
 
 
 def _via_command(spec: str, prompt: str) -> str:
@@ -134,7 +159,8 @@ def _via_command(spec: str, prompt: str) -> str:
     except OSError as exc:
         raise StoreError(f"the translator could not be started: {exc}") from exc
     if done.returncode != 0:
-        detail = (done.stderr or done.stdout).strip().splitlines()[-1:] or ["no output"]
+        # `ollama run` draws its waiting sign on stderr, before the error
+        detail = (printable(done.stderr) or printable(done.stdout)).strip().splitlines()[-1:] or ["no output"]
         raise StoreError(f"the translator failed ({done.returncode}): {detail[0]}")
     return done.stdout
 
@@ -157,11 +183,17 @@ def default_translator() -> str:
     )
 
 
-def propose(recipe: Recipe, target: str, translator: str | None = None) -> str:
+def ask_model(prompt: str, translator: str, what: str = "") -> str:
+    """The model's raw answer. `what` is said on stderr while the person waits."""
+    if looks_secret(prompt):
+        raise StoreError("the question looks like it holds a secret: nothing was sent")
+    if what:
+        wait = "" if translator == "anthropic" else f", up to {TIMEOUT} seconds"
+        print(f"hub: asking {translator} {what}{wait}...", file=sys.stderr, flush=True)
+    return _via_anthropic(prompt) if translator == "anthropic" else _via_command(translator, prompt)
+
+
+def propose(recipe: Recipe, target: str, translator: str | None = None, quiet: bool = False) -> str:
     """The model's proposal for this shell, cleaned; not yet checked."""
-    translator = translator or default_translator()
-    prompt = build_prompt(recipe, target)
-    wait = "" if translator == "anthropic" else f", up to {TIMEOUT} seconds"
-    print(f"hub: asking {translator} for the {target} spelling of {recipe.id}{wait}...", file=sys.stderr, flush=True)
-    answer = _via_anthropic(prompt) if translator == "anthropic" else _via_command(translator, prompt)
-    return clean(answer)
+    what = "" if quiet else f"for the {target} spelling of {recipe.id}"
+    return clean(ask_model(build_prompt(recipe, target), translator or default_translator(), what))
