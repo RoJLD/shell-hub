@@ -22,8 +22,8 @@ outil `hub` de GitHub. Pour voir lequel passe en premier : `Get-Command hub -All
 dans bash et zsh, `where hub` dans cmd.
 
 **Une correction annoncée n'est pas là.** Compare `hub --version` avec le [journal](../CHANGELOG.md), réinstalle
-avec `--force-reinstall --no-deps` ([commande complète](../README.md#installer)), puis lance `hub init --refresh`
-pour les recettes de départ.
+avec `--force-reinstall --no-deps` ([commande complète](../README.md#installer)). Les recettes de départ suivent le
+paquet ; si tu viens de la version 0.3 ou d'avant, lance `hub init` une fois pour retirer leurs anciennes copies.
 
 ## Ctrl+G
 
@@ -96,10 +96,11 @@ Ouvre ensuite un nouveau terminal.
 
 ## Encodage
 
-**Une trace Python finit par `UnicodeDecodeError`.** Un fichier de recettes n'est pas en UTF-8. Dans Windows
+**`not a UTF-8 file: save it again as UTF-8`.** Le fichier de recettes nommé dans le message n'est pas en UTF-8. Dans Windows
 PowerShell 5.1, `>` et `Out-File` écrivent en UTF-16, et `Set-Content` dans la page de code de Windows
 ([détail](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_character_encoding)).
-Ouvre le dernier fichier modifié et enregistre-le en UTF-8, avec ou sans BOM.
+Ouvre-le dans un éditeur et enregistre-le en UTF-8, avec ou sans BOM. Pour un export, `hub export -o fichier.yaml`
+évite le problème.
 
 **Les accents sont faux quand PowerShell capture la sortie.** `hub` écrit en UTF-8, mais `$x = hub show …` ou
 `hub find … | …` décode avec la page de code de la console. Avant la commande, ou dans le profil :
@@ -146,11 +147,16 @@ permanent avec `setx` : il vaudrait aussi pour PowerShell et Git Bash.
 
 ## Recettes
 
-**Une recette existe mais Ctrl+G ne la propose pas.** Elle n'a pas d'écriture pour ce shell : `hub missing` la
-liste, et `hub find --all` la trouve.
+**Une recette existe mais elle n'est pas proposée.** `hub find --all` la trouve si elle n'a pas d'écriture pour ce
+shell ou si son programme n'est pas installé. Si `hub find --all` ne la trouve pas non plus, tu l'as peut-être
+cachée : `hub rm --undo <id>` la remet.
+
+**Une recette de départ corrigée ne change pas chez toi.** Tu en as une version dans ton magasin, et elle passe
+devant. `hub rm <id>` supprime la tienne et remet celle du paquet.
 
 **Le hub refuse tout à cause d'un fichier.** Le message nomme le fichier et la ligne. C'est souvent une écriture
 qui contient `: ` ou commence par `{` : voir [les pièges de YAML](ecrire-une-recette.md#les-pièges-de-yaml).
 
-**J'ai perdu mes changements dans un fichier de départ.** `hub init --refresh` garde l'ancienne version à côté, en
-`.bak`. Copie tes recettes dans `local.yaml`, avec un `id` à elles.
+**Des fichiers `.bak` sont apparus dans `~/.hub/recipes`.** `hub init` retire les copies des recettes de départ
+faites par une ancienne version et garde le fichier d'origine en `.bak`. Ce que tu avais changé ou vérifié reste en
+place. Tu peux supprimer les `.bak` une fois que tu as vérifié.

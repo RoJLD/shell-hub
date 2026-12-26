@@ -1,20 +1,32 @@
 # Écrire une recette
 
-Une recette est une intention avec une écriture par shell. Elle vit dans un fichier YAML du dossier
-`~/.hub/recipes` (ou `$HUB_HOME/recipes`). Le hub lit tous les fichiers `.yaml` de ce dossier et de ses
-sous-dossiers ; chaque fichier contient une liste de recettes.
+Une recette est une intention avec une écriture par shell. Les tiennes vivent dans des fichiers YAML du dossier
+`~/.hub/recipes` (ou `$HUB_HOME/recipes`), ton magasin. Le hub en lit tous les fichiers `.yaml`, sous-dossiers
+compris.
 
-Mets tes recettes dans `local.yaml` ou dans un fichier à toi. Les fichiers de départ (`git.yaml`,
-`reseau.yaml`…) sont réécrits par `hub init --refresh`.
+Il lit aussi des recettes qu'il ne modifie jamais. Quand un `id` existe à plusieurs endroits, le premier gagne :
+
+1. ton magasin ;
+2. les magasins d'équipe : chaque dossier de `~/.hub/team/`, puis ceux de `HUB_TEAM_STORES` ;
+3. les recettes de départ, dans le paquet installé.
+
+`hub edit <id>` ouvre une recette dans ton éditeur. Si elle vient d'une équipe ou des recettes de départ, ta
+version est enregistrée dans ton magasin et passe devant. `hub rm <id>` supprime une recette à toi et cache les
+autres ; `hub rm --undo <id>` remontre une recette cachée.
 
 ## La plus courte
 
 ```yaml
+format: 2
+recipes:
 - id: git-last
   intent: Voir le dernier commit
   variants:
     any: git show --stat HEAD
 ```
+
+Les exemples suivants ne montrent que la liste, sans les deux premières lignes. Un fichier sans elles est lu aussi,
+et le hub les ajoute la prochaine fois qu'il l'écrit.
 
 `id`, `intent` et au moins une écriture suffisent. La même recette depuis le terminal :
 
@@ -22,9 +34,10 @@ Mets tes recettes dans `local.yaml` ou dans un fichier à toi. Les fichiers de d
 hub add git-last "Voir le dernier commit" --any "git show --stat HEAD"
 ```
 
-`hub add` écrit dans `local.yaml` ; `--file travail` écrit dans `travail.yaml`. Il ne connaît ni `help` ni
-`quote` : ouvre le fichier pour les ajouter. `hub add`, `hub verify` et `hub translate` réécrivent le
-fichier entier, et les commentaires YAML qu'il contenait sont perdus.
+`hub add` écrit dans `local.yaml` ; `--file travail` écrit dans `travail.yaml`. `--last` prend la dernière commande
+tapée au lieu de te la faire réécrire. Le texte `help` d'un paramètre s'ajoute ensuite avec `hub edit`.
+
+Toute commande qui modifie une recette réécrit son fichier entier : les commentaires YAML sont perdus.
 
 ## Une recette complète
 
@@ -46,10 +59,13 @@ fichier entier, et les commentaires YAML qu'il contenait sont perdus.
 
 | Champ | Obligatoire | Contenu |
 | --- | --- | --- |
-| `id` | oui | Lettres minuscules sans accent, chiffres et tirets. Unique dans tout le dossier. |
+| `id` | oui | Lettres minuscules sans accent, chiffres et tirets. Unique dans ton magasin. |
 | `intent` | oui | Ce que la personne veut faire, en une phrase. C'est ce que la recherche lit en premier. |
 | `variants` | oui | Une écriture par shell. |
 | `tags` | non | Des mots de plus pour la recherche : synonymes, nom de l'outil. |
+| `aliases` | non | D'autres noms acceptés à la place de l'`id`. |
+| `see_also` | non | Les `id` de recettes voisines. |
+| `needs` | non | Les programmes que la commande appelle : voir [Les programmes nécessaires](#les-programmes-nécessaires). |
 | `params` | si une écriture en utilise | Un bloc par paramètre. |
 | `verified` | non | Les shells où quelqu'un a vu la commande marcher. `hub verify` le remplit. |
 | `danger` | non | `true` si la commande supprime ou écrase. Le choix le rappelle avant de poser la commande. |
@@ -75,6 +91,37 @@ Les clés possibles sont `any`, `bash`, `zsh`, `fish`, `pwsh`, `cmd` et `nu`. Ch
 doit marcher dans Windows PowerShell 5.1 et dans PowerShell 7 : `&&`, par exemple, n'existe pas dans la 5.1.
 Un shell sans écriture ne propose pas la recette ; `hub missing --shell cmd` donne la liste de ces trous.
 
+Une écriture peut ne valoir que pour un système : `bash@linux`, `bash@macos`, `bash@windows` (Git Bash). Elle passe
+avant l'écriture simple du même shell. Laissée vide, elle dit que la recette n'existe pas sur ce système.
+
+```yaml
+- id: file-size
+  intent: Voir la taille d'un fichier en octets
+  params:
+    file: {help: Fichier, quote: true}
+  variants:
+    bash: stat -c %s {{file}}
+    bash@macos: stat -f %z {{file}}
+    pwsh: (Get-Item {{file}}).Length
+```
+
+## Les programmes nécessaires
+
+`needs` nomme les programmes que la commande appelle. `hub find` met de côté une recette dont le programme n'est pas
+installé, et `--all` la montre quand même. Donne une liste si elle vaut pour toutes les écritures, ou une liste par
+écriture :
+
+```yaml
+- id: json-pretty
+  intent: Afficher un fichier JSON mis en forme
+  needs: {bash: jq}
+  params:
+    file: {help: Fichier JSON, quote: true}
+  variants:
+    bash: jq . {{file}}
+    pwsh: Get-Content -Raw {{file}} | ConvertFrom-Json | ConvertTo-Json -Depth 20
+```
+
 ## Les paramètres
 
 Un paramètre s'écrit `{{nom}}`, sans espace, en minuscules, chiffres et `_`, et commence par une lettre ou `_`.
@@ -86,6 +133,11 @@ paramètre utilisé doit être déclaré dans `params`, et un paramètre déclar
 | `default` | Valeur prise quand on répond par Entrée. Sans elle, une réponse est exigée. |
 | `help` | Texte affiché à côté du nom quand le hub pose la question. |
 | `quote` | `true` pour un chemin ou une adresse : la valeur est mise entre guillemets si le shell la couperait. |
+| `choices` | Les seules valeurs acceptées : `[debug, info, error]`. |
+| `choices_from` | Une commande, sans tube ni variable, dont chaque ligne est une valeur à proposer. |
+
+`choices` et `choices_from` s'excluent. Pour l'instant, Ctrl+G ne montre pas encore ces valeurs : une valeur hors de
+`choices` est seulement refusée. `hub add` prend `--choices`, `--choices-from` et `--quote`.
 
 Mets entre guillemets une valeur par défaut que YAML pourrait changer : `default: "no"` et non `default: no`,
 que YAML lit comme « faux ».
@@ -140,5 +192,13 @@ détection repose sur des motifs connus et peut en laisser passer.
 3. Lance la commande toi-même, puis note qu'elle marche : `hub verify search-in-logs --shell cmd`.
 
 `verified` parle d'un shell précis. Une recette vérifiée dans bash ne l'est pas dans zsh, même si zsh emprunte
-l'écriture de bash. Si tu changes une écriture à la main, retire la marque :
-`hub verify search-in-logs --shell cmd --undo`.
+l'écriture de bash. `hub edit` retire la marque d'une écriture que tu changes. Si tu modifies le fichier
+toi-même, retire-la avec `hub verify search-in-logs --shell cmd --undo`.
+
+## Partager
+
+`hub export --tag journal -o journal.yaml` écrit des recettes dans un fichier, et `hub import journal.yaml` les
+ajoute ailleurs, sans remplacer celles qui y sont déjà. Rien n'est marqué vérifié à l'arrivée.
+
+Pour retrouver ton magasin sur plusieurs machines, `hub sync` le garde dans un dépôt git privé. Il cherche les
+secrets avant d'envoyer et refuse un dépôt que tout le monde peut lire.

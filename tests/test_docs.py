@@ -5,10 +5,9 @@ import unicodedata
 from pathlib import Path
 
 import pytest
-import yaml
 
 from shell_hub.cli import main
-from shell_hub.store import _recipe, problems
+from shell_hub.store import parse, problems
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = [ROOT / "README.md", ROOT / "README.en.md", *sorted((ROOT / "docs").glob("*.md"))]
@@ -27,7 +26,7 @@ def anchors(page):
 def test_the_recipes_of_a_page_are_valid(page):
     recipes = []
     for block in re.findall(r"```yaml\n(.*?)```", page.read_text(encoding="utf-8"), re.DOTALL):
-        recipes += [_recipe(raw, page) for raw in yaml.safe_load(block)]
+        recipes += parse(block, page)
     assert problems(recipes) == []
 
 
@@ -46,7 +45,8 @@ def test_the_local_links_of_a_page_lead_somewhere(page):
 def test_the_steps_of_the_guide_work(hub_home, capsys):
     guide = (ROOT / "docs" / "ecrire-une-recette.md").read_text(encoding="utf-8")
     blocks = re.findall(r"```yaml\n(.*?)```", guide, re.DOTALL)
-    (hub_home / "recipes" / "mine.yaml").write_text("".join(blocks), encoding="utf-8")
+    for number, block in enumerate(blocks):
+        (hub_home / "recipes" / f"mine{number}.yaml").write_text(block, encoding="utf-8")
     assert main(["check"]) == 0
     capsys.readouterr()
     assert main(["show", "search-in-logs", "--shell", "cmd", "-p", "word=erreur"]) == 0

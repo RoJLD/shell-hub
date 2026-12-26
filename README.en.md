@@ -28,8 +28,10 @@ hub --version
 `--force-reinstall` replaces the package even when the version number has not changed, and `--no-deps` leaves
 PyYAML and the rest in place.
 
-`hub init` writes the seed recipes into `~/.hub/recipes` (or `$HUB_HOME/recipes`) and never overwrites a file.
-To keep the folder in git: `git -C ~/.hub init`. The intents of the seed recipes are in French.
+`hub init` makes your store, `~/.hub/recipes` (or `$HUB_HOME/recipes`). The 60 seed recipes are read from the
+installed package, so they follow its upgrades; their intents are in French. Coming from version 0.3 or older, run
+`hub init` once after the upgrade: it takes out the copies the old version had made. To keep your recipes in a
+private git repo: `hub sync init --remote <address>`.
 
 ## The Ctrl+G key
 
@@ -51,8 +53,15 @@ a numbered list otherwise.
 | `hub show port-listen` | Shows a recipe with all its spellings |
 | `hub show port-listen --shell cmd -p port=3000` | Prints the command alone |
 | `hub add <id> "<intent>" --bash "…" --pwsh "…" -p name=default -t tag` | Adds a recipe to `local.yaml` |
+| `hub add <id> "<intent>" --last` | Makes a recipe of the last command typed |
+| `hub edit <id>` | Opens a recipe in your editor; a seed recipe becomes yours |
+| `hub mv <id> <new id>` | Renames a recipe; `--file` moves it to another file |
+| `hub rm <id>` | Removes a recipe of yours, hides a seed recipe (`--undo` shows it again) |
+| `hub export -o file.yaml` | Writes your recipes to a file to pass on |
+| `hub import file.yaml` | Adds the recipes of a file, without replacing yours |
+| `hub sync` | Keeps your recipes in a private git repo, after looking for secrets |
 | `hub verify <id>` | Records that the recipe works in the current shell |
-| `hub check` | Validates the recipe folder |
+| `hub check` | Validates the recipe stores |
 | `hub doctor` | Tells what the machine and the shell give the hub, and changes nothing |
 | `hub missing --shell cmd` | Lists the recipes with no spelling for a shell |
 | `hub translate <id> --to cmd` | Asks a model for the spelling in another shell, then asks you to confirm |
@@ -71,6 +80,8 @@ These are environment variables, all optional.
 | `HUB_HOME` | The hub's folder, instead of `~/.hub` |
 | `HUB_SHELL` | The shell to write for when `--shell` is not given |
 | `HUB_NO_FZF` | Keeps the numbered list even when `fzf` is installed |
+| `HUB_TEAM_STORES` | Folders of team recipes, read besides yours |
+| `HUB_TEAM_COMMANDS` | `1` lets team recipes run their `choices_from` command |
 | `HUB_TRANSLATOR`, `HUB_MODEL` | The translator and its model: see [Translating a recipe](#translating-a-recipe) |
 
 ## Recipe format
@@ -129,12 +140,10 @@ recipe's id and the shell.
 
 ## Status
 
-- CI runs on Linux, Windows and macOS: the `pytest` suite, then 22 of the 37 seed recipes for real in bash, Git
-  Bash, Windows PowerShell 5.1, PowerShell 7 and cmd (`tests/smoke_seeds.py`). These 22 are marked verified.
-- After an upgrade of `hub`, `hub init --refresh` brings the corrected seed recipes to a folder that already exists.
-  A seed file that differs is kept beside it, as `.bak`.
-- The other 15 do not run in CI: they kill a process, or need a network, a service or a terminal. They stay
-  unverified.
+- CI runs on Linux, Windows and macOS: the `pytest` suite, then most of the seed recipes for real in bash, Git Bash,
+  Windows PowerShell 5.1, PowerShell 7 and cmd. Those seen working there are marked verified, shell by shell.
+- The others need a network, a service, a terminal or a program that CI does not have. They stay unverified:
+  `hub check` counts them.
 - Not yet seen by hand: Ctrl+G in PowerShell, Git Bash, WSL and zsh, and a real model call by `hub translate`.
 - Under WSL, `hub` is installed separately, in the Python of the distribution.
 

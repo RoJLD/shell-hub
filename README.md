@@ -28,8 +28,10 @@ hub --version
 `--force-reinstall` remplace le paquet même si le numéro de version n'a pas changé, et `--no-deps`
 laisse PyYAML et le reste en place.
 
-`hub init` écrit les recettes de départ dans `~/.hub/recipes` (ou `$HUB_HOME/recipes`) sans jamais
-écraser un fichier présent. Pour garder le dossier dans git : `git -C ~/.hub init`.
+`hub init` crée ton magasin, `~/.hub/recipes` (ou `$HUB_HOME/recipes`). Les 60 recettes de départ sont lues dans
+le paquet installé et suivent donc ses mises à jour. En venant de la version 0.3 ou d'avant, lance `hub init` une
+fois après la mise à jour : il retire les copies que l'ancienne version avait faites. Pour garder tes recettes dans
+un dépôt git privé : `hub sync init --remote <adresse>`.
 
 ## Le raccourci Ctrl+G
 
@@ -52,8 +54,15 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche. Si rien ne 
 | `hub show port-listen` | Montre une recette avec toutes ses écritures |
 | `hub show port-listen --shell cmd -p port=3000` | Imprime la commande seule |
 | `hub add <id> "<intention>" --bash "…" --pwsh "…" -p nom=défaut -t étiquette` | Ajoute une recette dans `local.yaml` |
+| `hub add <id> "<intention>" --last` | Fait une recette de la dernière commande tapée |
+| `hub edit <id>` | Ouvre une recette dans ton éditeur ; une recette de départ devient la tienne |
+| `hub mv <id> <nouvel id>` | Renomme une recette ; `--file` la change de fichier |
+| `hub rm <id>` | Supprime une recette à toi, cache une recette de départ (`--undo` la remontre) |
+| `hub export -o fichier.yaml` | Écrit tes recettes dans un fichier à transmettre |
+| `hub import fichier.yaml` | Ajoute les recettes d'un fichier, sans remplacer les tiennes |
+| `hub sync` | Garde tes recettes dans un dépôt git privé, après avoir cherché les secrets |
 | `hub verify <id>` | Note que la recette marche dans le shell courant |
-| `hub check` | Valide le dossier de recettes |
+| `hub check` | Valide les magasins de recettes |
 | `hub doctor` | Dit ce que la machine et le shell offrent au hub, sans rien changer |
 | `hub missing --shell cmd` | Liste les recettes sans écriture pour un shell |
 | `hub translate <id> --to cmd` | Demande à un modèle l'écriture pour un autre shell, puis te demande de confirmer |
@@ -72,6 +81,8 @@ Ce sont des variables d'environnement, toutes facultatives.
 | `HUB_HOME` | Le dossier du hub, à la place de `~/.hub` |
 | `HUB_SHELL` | Le shell pour lequel écrire, quand `--shell` n'est pas donné |
 | `HUB_NO_FZF` | Garde la liste numérotée même si `fzf` est installé |
+| `HUB_TEAM_STORES` | Des dossiers de recettes d'équipe, lus en plus des tiens |
+| `HUB_TEAM_COMMANDS` | `1` laisse les recettes d'équipe lancer leur commande `choices_from` |
 | `HUB_TRANSLATOR`, `HUB_MODEL` | Le traducteur et son modèle : voir [Traduire une recette](#traduire-une-recette) |
 
 ## Format d'une recette
@@ -136,13 +147,11 @@ signalée par `hub check`. `hub history` écarte ces lignes avant de compter. Le
 
 ## État
 
-- La CI tourne sous Linux, Windows et macOS : la suite `pytest`, puis 22 des 37 recettes de départ
-  exécutées pour de bon dans bash, Git Bash, Windows PowerShell 5.1, PowerShell 7 et cmd
-  (`tests/smoke_seeds.py`). Ces 22 recettes sont marquées vérifiées.
-- Après une mise à jour de `hub`, `hub init --refresh` apporte les recettes de départ corrigées à un
-  dossier déjà initialisé. Un fichier de départ qui diffère est gardé à côté, en `.bak`.
-- Les 15 autres ne tournent pas en CI : elles tuent un processus, ou demandent un réseau, un
-  service ou un terminal. Elles restent non vérifiées.
+- La CI tourne sous Linux, Windows et macOS : la suite `pytest`, puis la plupart des recettes de départ exécutées
+  pour de bon dans bash, Git Bash, Windows PowerShell 5.1, PowerShell 7 et cmd. Celles qui y ont marché sont
+  marquées vérifiées, shell par shell.
+- Les autres demandent un réseau, un service, un terminal ou un programme absent de la CI. Elles restent non
+  vérifiées : `hub check` en donne le compte.
 - Pas encore vu à la main : Ctrl+G dans PowerShell, Git Bash, WSL et zsh, et l'appel réel d'un
   modèle par `hub translate`. `hub doctor` dit ce que la machine et le shell offrent au hub.
 - Sous WSL, `hub` s'installe à part, dans le Python de la distribution.
