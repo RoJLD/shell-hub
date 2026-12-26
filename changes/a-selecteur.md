@@ -10,3 +10,5 @@
   value it does not hold; a list a command produced still takes any value.
 - A recipe is found by its alias in the picker and in `hub find`.
 - When nothing matches but a recipe would if its program were installed, the picker names that program.
+- bash 3, the one macOS ships, cannot bind Ctrl+G: loading the binding now says so instead of binding a key
+  that does nothing. zsh, the default shell of macOS, is not concerned.

@@ -7,6 +7,7 @@ the chosen command lands on the line without being run, and a second Enter runs 
 import os
 import select
 import shutil
+import subprocess
 import sys
 import time
 
@@ -97,6 +98,10 @@ def test_ctrl_g_places_the_command_and_enter_runs_it(shell, hub_home, tmp_path):
     argv, load = SHELLS[shell]
     if not shutil.which(argv[0]) or not shutil.which("hub"):
         pytest.skip(f"{argv[0]} or hub is not installed here")
+    if shell == "bash":
+        major = subprocess.run(["bash", "-c", "echo ${BASH_VERSINFO[0]}"], capture_output=True, text=True).stdout.strip()
+        if major.isdigit() and int(major) < 4:
+            pytest.skip("bash 3 cannot bind a key to a function that edits the line")
     if shell == "pwsh":
         pytest.importorskip("pyte", reason="PowerShell asks the terminal where its cursor is")
     (hub_home / "recipes" / "local.yaml").write_text(
@@ -128,3 +133,11 @@ def test_ctrl_g_places_the_command_and_enter_runs_it(shell, hub_home, tmp_path):
         assert term.ran(), term.seen[-800:]
     finally:
         term.close()
+
+
+def test_bash_3_is_told_instead_of_bound(hub_home, capsys):
+    from shell_hub.cli import main
+
+    assert main(["shell-init", "bash"]) == 0
+    script = capsys.readouterr().out
+    assert 'BASH_VERSINFO[0]:-0}" -ge 4' in script and "needs bash 4 or newer" in script

@@ -17,4 +17,9 @@ __hub_pick() {
     READLINE_POINT=${#cmd}
   fi
 }
-bind -x '"\C-g": __hub_pick'
+# bash 3 (the one macOS ships) has no READLINE_LINE: a key binding can neither read the line nor write to it.
+if [ "${BASH_VERSINFO[0]:-0}" -ge 4 ]; then
+  bind -x '"\C-g": __hub_pick'
+else
+  echo "hub: Ctrl+G needs bash 4 or newer, this is bash ${BASH_VERSION:-?}. Use zsh, or a newer bash." >&2
+fi
