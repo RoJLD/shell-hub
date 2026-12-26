@@ -8,23 +8,104 @@ import pytest
 from shell_hub import translate, usage
 from shell_hub.cli import main
 
+PROBES = """\
+- id: probe-port
+  intent: Sonde zzprobe pour un port
+  aliases: [zzalias]
+  notes: Note de la sonde.
+  params:
+    port: {default: 8080}
+  variants:
+    cmd: echo port {{port}}
+    bash: echo port {{port}}
+- id: probe-checked
+  intent: Sonde zzchecked
+  verified: [bash]
+  variants:
+    bash: echo checked
+- id: probe-level
+  intent: Sonde zzlevel avec choix
+  params:
+    level: {choices: [debug, info, error], default: info}
+    branch: {choices_from: "%s"}
+  variants:
+    bash: echo {{level}} {{branch}}
+- id: probe-tool
+  intent: Sonde zztool sans son outil
+  needs: [zz-no-such-program]
+  variants:
+    bash: zz-no-such-program --run
+"""
 
-def test_pick_prints_only_the_command(hub_home, monkeypatch, capsys):
+
+@pytest.fixture
+def probes(hub_home, tmp_path):
+    """Recipes of the tests' own, so that nothing here depends on what the seeds say."""
+    lines = tmp_path / "lines.py"
+    lines.write_text("print('main')\nprint('dev')\n", encoding="utf-8")
+    command = f'"{Path(sys.executable).as_posix()}" "{lines.as_posix()}"'
+    (hub_home / "recipes" / "probes.yaml").write_text(PROBES % command.replace('"', '\\"'), encoding="utf-8")
+    return hub_home
+
+
+def test_pick_prints_only_the_command(probes, monkeypatch, capsys):
     monkeypatch.setattr("sys.stdin", io.StringIO("1\n3000\n"))
-    assert main(["pick", "--shell", "cmd", "--query=port ecoute"]) == 0
+    assert main(["pick", "--shell", "cmd", "--query=zzprobe"]) == 0
     out = capsys.readouterr()
-    assert out.out == "netstat -ano | findstr LISTENING | findstr :3000\n"
+    assert out.out == "echo port 3000\n"
     assert "nobody has checked this one in cmd yet" in out.err
-    assert "[" in out.err and "]" in out.err
-    assert usage.counts() == {"port-listen": 1}
+    assert "Note de la sonde." in out.err
+    assert "[probe-port]" in out.err
+    assert usage.counts() == {"probe-port": 1}
 
 
-def test_pick_cancel_and_no_match(hub_home, monkeypatch, capsys):
+def test_pick_keeps_the_default_and_says_nothing_of_a_checked_recipe(probes, monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzprobe"]) == 0
+    assert capsys.readouterr().out == "echo port 8080\n"
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzchecked"]) == 0
+    out = capsys.readouterr()
+    assert out.out == "echo checked\n" and "nobody has checked" not in out.err and "✓" in out.err
+
+
+def test_pick_finds_a_recipe_by_its_alias(probes, monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzalias"]) == 0
+    assert capsys.readouterr().out == "echo port 8080\n"
+
+
+def test_pick_cancel_and_no_match(probes, monkeypatch, capsys):
     monkeypatch.setattr("sys.stdin", io.StringIO("\n"))
-    assert main(["pick", "--shell", "bash", "--query=git"]) == 1
+    assert main(["pick", "--shell", "bash", "--query=zzprobe"]) == 1
     assert main(["pick", "--shell", "bash", "--query=licorne"]) == 1
     assert capsys.readouterr().out == ""
     assert usage.counts() == {}
+
+
+def test_pick_names_the_program_that_is_missing(probes, monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n"))
+    assert main(["pick", "--shell", "bash", "--query=zztool"]) == 1
+    err = capsys.readouterr().err
+    assert "nothing matches" in err and "probe-tool would match, but zz-no-such-program is not installed" in err
+
+
+def test_pick_offers_choices_by_number_or_value(probes, monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n3\n2\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzlevel"]) == 0
+    out = capsys.readouterr()
+    assert out.out == "echo error dev\n"
+    assert "  1  debug" in out.err and "  2  dev" in out.err
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n\nfeature/x\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzlevel"]) == 0
+    assert capsys.readouterr().out == "echo info feature/x\n"
+
+
+def test_pick_asks_again_for_a_value_outside_a_closed_list(probes, monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\nloud\ndebug\nmain\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzlevel"]) == 0
+    out = capsys.readouterr()
+    assert out.out == "echo debug main\n" and "level takes one of: debug, info, error" in out.err
 
 
 def test_shell_init_scripts(hub_home, capsys):
@@ -33,20 +114,15 @@ def test_shell_init_scripts(hub_home, capsys):
         assert marker in capsys.readouterr().out
 
 
-def test_pick_reads_its_query_from_the_environment(hub_home, monkeypatch, capsys):
+def test_pick_reads_its_query_from_the_environment(probes, monkeypatch, capsys):
     monkeypatch.setenv("HUB_QUERY", 'git log -S "deux mots"')
     monkeypatch.setattr("sys.stdin", io.StringIO("\n"))
     assert main(["pick", "--shell", "pwsh"]) == 1
     assert '« git log -S "deux mots" »' in capsys.readouterr().err
+    monkeypatch.setenv("HUB_QUERY", "zzprobe")
     monkeypatch.setattr("sys.stdin", io.StringIO("1\n\n"))
-    assert main(["pick", "--shell", "pwsh", "--query=port"]) == 0
-    assert "Get-NetTCPConnection" in capsys.readouterr().out
-
-
-def test_pick_shows_the_note_of_an_unverified_recipe(hub_home, monkeypatch, capsys):
-    monkeypatch.setattr("sys.stdin", io.StringIO("1\n\n"))
-    assert main(["pick", "--shell", "bash", "--query=port"]) == 0
-    assert "Git Bash n'a pas ss" in capsys.readouterr().err
+    assert main(["pick", "--shell", "bash"]) == 0
+    assert capsys.readouterr().out == "echo port 8080\n"
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows PowerShell only")

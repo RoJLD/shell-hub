@@ -16,8 +16,8 @@
    props: {lot: "A", ref: "A7", priority: P1}}
 - {id: wi-remember-param-values, type: WorkItem, status: todo, title: "Remember the last value of each parameter and offer it",
    props: {lot: "A", ref: "A8", priority: P1}}
-- {id: wi-pick-param-choices, type: WorkItem, status: todo, title: "Parameters with choices in the picker: a fixed list, or one a command produces",
-   props: {lot: "A", ref: "A9", priority: P1}}
+- {id: wi-pick-param-choices, type: WorkItem, status: done, title: "Parameters with choices in the picker: a fixed list, or one a command produces",
+   props: {lot: "A", ref: "A9", priority: P1, done: "2026-12-26"}}
 - {id: wi-multiline-commands, type: WorkItem, status: todo, title: "Place commands of several lines correctly in each shell",
    props: {lot: "A", ref: "A10", priority: P1}}
 - {id: wi-pick-to-clipboard, type: WorkItem, status: todo, title: "Option to copy to the clipboard instead of placing on the line",

@@ -10,7 +10,6 @@ from pathlib import Path
 from ..store import (
     Recipe,
     StoreError,
-    dump,
     load,
     load_file,
     read_marks,

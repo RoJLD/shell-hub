@@ -73,7 +73,7 @@ class Picker:
 
 def marks(recipe: Recipe, shell: str) -> str:
     """Two characters: ✓ when checked in this shell, ! when the command deletes or overwrites."""
-    return ("✓" if shell in recipe.verified else " ") + ("!" if recipe.danger else " ")
+    return ("✓" if recipe.is_verified(shell) else " ") + ("!" if recipe.danger else " ")
 
 
 def label(recipe: Recipe, shell: str) -> str:

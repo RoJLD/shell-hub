@@ -8,7 +8,6 @@ import re
 import shutil
 import subprocess
 import tempfile
-from pathlib import Path
 
 from ..secrets import looks_secret
 from ..store import Recipe, StoreError, hub_home, load, load_file, store_dir
