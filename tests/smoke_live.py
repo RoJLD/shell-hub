@@ -149,10 +149,6 @@ def killed(box: Box, values: Callable[[subprocess.Popen], dict[str, str]]) -> No
 
 
 def kill_pid(box: Box) -> None:
-    if box.runner == "gitbash":
-        # Its kill knows the numbers its own ps shows, not those of Windows.
-        box.run({"pid": "$!"}, before="sleep 120 &", after="wait $!; [ $? -eq 137 ]")
-        return
     killed(box, lambda process: {"pid": str(process.pid)})
 
 

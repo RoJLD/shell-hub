@@ -110,7 +110,7 @@ def in_a_window(command: list[str]) -> None:
         "@echo off", "chcp 65001 >nul", "title hub update", "echo Waiting for hub to end...",
         "ping -n 3 127.0.0.1 >nul", line,
         "if errorlevel 1 (echo The update failed: the lines above say why.) else (",
-        "echo Done. hub init --refresh brings the corrected seed recipes.)",
+        "echo Done. Run hub init once to finish.)",
         "if not defined HUB_NO_TTY pause", '(goto) 2>nul & rd /s /q "%~dp0"', ""]), encoding="utf-8", newline="")
     try:
         subprocess.Popen(["cmd", "/d", "/c", str(script)], cwd=Path.home(),
@@ -152,7 +152,7 @@ def cmd_update(args: argparse.Namespace) -> int:
     if code:
         raise StoreError(f"the update failed (exit code {code}); hub {__version__} was installed before it")
     print(f"hub {version} is installed." if version else f"{args.source} is installed.",
-          "`hub init --refresh` brings the corrected seed recipes.")
+          "Run `hub init` once to finish.")
     return 0
 
 
