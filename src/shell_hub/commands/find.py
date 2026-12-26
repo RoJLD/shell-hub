@@ -28,6 +28,8 @@ def cmd_find(args: argparse.Namespace) -> int:
         tools = sorted({tool for r in left_out for tool in r.missing_tools(shell)})
         print(f"{len(left_out)} more need a program not found here ({', '.join(tools)}): --all shows them",
               file=sys.stderr)
+    elif not ranked:  # nothing for these words anywhere: a recipe to write one day
+        usage.record_empty(words, shell)
     return 0 if ranked else 1
 
 

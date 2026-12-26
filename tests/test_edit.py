@@ -113,6 +113,8 @@ def test_mv_renames_moves_and_follows_links(hub_home):
     ("zsh", b": 1700000000:0;ls\n: 1700000001:0;echo one\\\ntwo\n", "echo one\ntwo"),
     ("zsh", b": 1700000000:0;echo \xc3\x83\x89\n", "echo é"),
     ("pwsh", b"ls\r\nGet-Item a |`\r\n  Format-List\r\nhub find x\r\n", "Get-Item a |\n  Format-List"),
+    ("fish", b"- cmd: git push\n  when: 1700000000\n- cmd: hub find x\n  when: 1700000001\n", "git push"),
+    ("nu", b"ls | first 3\nhub find x\n", "ls | first 3"),
     ("bash", b"\n", None),
 ])
 def test_last_command(tmp_path, shell, content, expected):

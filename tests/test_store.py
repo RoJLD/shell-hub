@@ -386,3 +386,13 @@ def test_aliases_and_related_recipes(hub_home, capsys):
 
 def test_a_control_character_is_reported():
     assert "control character" in problems([Recipe(id="r", intent="i", variants={"any": "echo a\x1b[2K"})])[0]
+
+
+def test_a_search_that_finds_nothing_is_remembered(hub_home, monkeypatch):
+    seen = []
+    monkeypatch.setattr("shell_hub.usage.record_empty", lambda query, shell: seen.append((query, shell)))
+    write(hub_home, "local", "- {id: zz-one, intent: zzz, needs: [no-such-tool], variants: {any: a}}\n")
+    assert main(["find", "qqqxxx", "www", "--shell", "bash"]) == 1
+    assert main(["find", "zzz", "--shell", "bash"]) == 1  # the recipe exists: a program is missing
+    assert main(["find", "port", "--shell", "bash"]) == 0
+    assert seen == [("qqqxxx www", "bash")]
