@@ -1,0 +1,28 @@
+# Lot A: the picker (Ctrl+G). Only the thread that holds this lot edits this file.
+# Owns: commands/pick.py, commands/shell_init.py, picker.py, search.py, shell/, tests/test_pick.py, tests/test_search.py
+- {id: wi-builtin-picker, type: WorkItem, status: todo, title: "Built-in picker without fzf: arrows, filter while typing, Escape to cancel",
+   props: {lot: "A", ref: "A1", priority: P1}}
+- {id: wi-picker-marks, type: WorkItem, status: todo, title: "Show verified, danger and tags in the picker list",
+   props: {lot: "A", ref: "A2", priority: P1}}
+- {id: wi-pty-binding-tests, type: WorkItem, status: todo, title: "Test Ctrl+G in a real terminal in CI: PowerShell 7, bash, zsh",
+   props: {lot: "A", ref: "A3", priority: P1}}
+- {id: wi-verify-ctrl-g-on-windows, type: WorkItem, status: todo, title: "See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL",
+   props: {lot: "A", ref: "A4", priority: P1}}
+- {id: wi-fish-binding, type: WorkItem, status: todo, title: "Key binding for fish",
+   props: {lot: "A", ref: "A5", priority: P1}}
+- {id: wi-clink-binding, type: WorkItem, status: todo, title: "Key binding for cmd with Clink",
+   props: {lot: "A", ref: "A6", priority: P1}}
+- {id: wi-nushell-binding, type: WorkItem, status: todo, title: "Key binding for Nushell",
+   props: {lot: "A", ref: "A7", priority: P1}}
+- {id: wi-remember-param-values, type: WorkItem, status: todo, title: "Remember the last value of each parameter and offer it",
+   props: {lot: "A", ref: "A8", priority: P1}}
+- {id: wi-pick-param-choices, type: WorkItem, status: todo, title: "Parameters with choices in the picker: a fixed list, or one a command produces",
+   props: {lot: "A", ref: "A9", priority: P1}}
+- {id: wi-multiline-commands, type: WorkItem, status: todo, title: "Place commands of several lines correctly in each shell",
+   props: {lot: "A", ref: "A10", priority: P1}}
+- {id: wi-pick-to-clipboard, type: WorkItem, status: todo, title: "Option to copy to the clipboard instead of placing on the line",
+   props: {lot: "A", ref: "A11", priority: P1}}
+- {id: wi-picker-preview, type: WorkItem, status: todo, title: "A key to read the full card of a recipe from the list",
+   props: {lot: "A", ref: "A12", priority: P1}}
+- {id: wi-search-synonyms-typos, type: WorkItem, status: todo, title: "Search: French and English synonyms, tolerance to typos",
+   props: {lot: "A", ref: "A13", priority: P1}}

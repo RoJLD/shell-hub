@@ -1,0 +1,12 @@
+# Lot F: documentation and language. Only the thread that holds this lot edits this file.
+# Owns: README.md, docs/ (not docs/specs), messages.py
+- {id: wi-guide-write-a-recipe, type: WorkItem, status: todo, title: "Guide: how to write a recipe, with the full format",
+   props: {lot: "F", ref: "F1", priority: P2}}
+- {id: wi-messages-two-languages, type: WorkItem, status: todo, title: "Tool messages in French or English from a setting",
+   props: {lot: "F", ref: "F2", priority: P2}}
+- {id: wi-readme-english, type: WorkItem, status: todo, title: "An English README beside the French one",
+   props: {lot: "F", ref: "F3", priority: P2}}
+- {id: wi-help-examples, type: WorkItem, status: todo, title: "Examples in the help of each command",
+   props: {lot: "F", ref: "F4", priority: P2}}
+- {id: wi-troubleshooting-page, type: WorkItem, status: todo, title: "Troubleshooting page: Ctrl+G, encoding, profiles, WSL",
+   props: {lot: "F", ref: "F5", priority: P2}}

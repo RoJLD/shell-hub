@@ -1,0 +1,11 @@
+# Edges of Lot F: documentation and language.
+- {from: wi-guide-write-a-recipe, to: ms-j1-command-memory, type: part_of}
+- {from: wi-guide-write-a-recipe, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-messages-two-languages, to: ms-j1-command-memory, type: part_of}
+- {from: wi-messages-two-languages, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-readme-english, to: ms-j1-command-memory, type: part_of}
+- {from: wi-readme-english, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-help-examples, to: ms-j1-command-memory, type: part_of}
+- {from: wi-help-examples, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-troubleshooting-page, to: ms-j1-command-memory, type: part_of}
+- {from: wi-troubleshooting-page, to: wi-split-cli-by-command, type: depends_on}

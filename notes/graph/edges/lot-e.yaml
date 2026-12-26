@@ -1,0 +1,21 @@
+# Edges of Lot E: quality, CI and distribution.
+- {from: wi-published-packages, to: ms-j1-command-memory, type: part_of}
+- {from: wi-published-packages, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-hub-update, to: ms-j1-command-memory, type: part_of}
+- {from: wi-hub-update, to: wi-published-packages, type: depends_on}
+- {from: wi-hub-update, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-lint-and-types, to: ms-j1-command-memory, type: part_of}
+- {from: wi-lint-and-types, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-smoke-zsh-fish, to: ms-j1-command-memory, type: part_of}
+- {from: wi-smoke-zsh-fish, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-verify-seeds-ci-cannot-run, to: ms-j1-command-memory, type: part_of}
+- {from: wi-verify-seeds-ci-cannot-run, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-python-3-14, to: ms-j1-command-memory, type: part_of}
+- {from: wi-python-3-14, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-wider-secret-patterns, to: ms-j1-command-memory, type: part_of}
+- {from: wi-wider-secret-patterns, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-winget-scoop, to: ms-j1-command-memory, type: part_of}
+- {from: wi-winget-scoop, to: wi-published-packages, type: depends_on}
+- {from: wi-winget-scoop, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-test-coverage, to: ms-j1-command-memory, type: part_of}
+- {from: wi-test-coverage, to: wi-split-cli-by-command, type: depends_on}

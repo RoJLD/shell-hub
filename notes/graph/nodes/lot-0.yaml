@@ -1,0 +1,14 @@
+# Lot 0: ground for parallel work. Only the thread that holds this lot edits this file.
+# Owns: cli.py, commands/_common.py, tests layout, changes/, notes/graph layout, CONTRIBUTING.md
+- {id: wi-split-cli-by-command, type: WorkItem, status: done, title: "Split cli.py into one module per command, each registering itself",
+   props: {lot: "0", ref: "0.1", priority: P0, done: "2026-12-26"}}
+- {id: wi-split-tests-by-area, type: WorkItem, status: done, title: "Split the tests into one file per area",
+   props: {lot: "0", ref: "0.2", priority: P0, done: "2026-12-26"}}
+- {id: wi-change-notes-per-lot, type: WorkItem, status: done, title: "One change note per lot in changes/, gathered into CHANGELOG.md at merge",
+   props: {lot: "0", ref: "0.3", priority: P0, done: "2026-12-26"}}
+- {id: wi-graph-per-lot, type: WorkItem, status: done, title: "One node file and one edge file per lot, holding the whole inventory",
+   props: {lot: "0", ref: "0.4", priority: P0, done: "2026-12-26"}}
+- {id: wi-rules-for-lots, type: WorkItem, status: done, title: "Write the rules for parallel lots in CONTRIBUTING.md",
+   props: {lot: "0", ref: "0.5", priority: P0, done: "2026-12-26"}}
+- {id: wi-macos-ci-apart, type: WorkItem, status: done, title: "macOS in its own workflow, so a missing runner does not mark the main CI as failed",
+   props: {lot: "0", ref: "0.6", priority: P0, done: "2026-12-26"}}

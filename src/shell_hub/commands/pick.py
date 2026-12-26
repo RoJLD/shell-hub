@@ -1,0 +1,100 @@
+"""hub pick: choose a recipe and print its command."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+
+from .. import usage
+from ..search import rank
+from ..store import (
+    Recipe,
+)
+from ._common import SHELLS, Tty, detect_shell, find, load_checked, one_line
+
+
+def _choose_fzf(ranked: list[Recipe], shell: str, query: str) -> Recipe | None:
+    lines = [f"{r.id}\t{r.intent}\t{one_line(r.variant_for(shell)[1])}" for r in ranked]
+    try:
+        done = subprocess.run(
+            ["fzf", "--delimiter", "\t", "--with-nth", "2,3", "--query", query, "--height", "40%",
+             "--reverse", "--prompt", "hub> "],
+            input="\n".join(lines), stdout=subprocess.PIPE, text=True, encoding="utf-8",
+        )
+    except OSError:
+        return None
+    if done.returncode != 0 or not done.stdout.strip():
+        return None
+    return find(ranked, done.stdout.split("\t", 1)[0].strip())
+
+
+def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15) -> Recipe | None:
+    shown = ranked[:limit]
+    tty.say()  # leave the prompt line, where the search is still typed
+    for i, r in enumerate(shown, 1):
+        tty.say(f"{i:>3}  {r.intent}  [{r.id}]")
+        tty.say(f"     {one_line(r.variant_for(shell)[1])}")
+    if len(ranked) > limit:
+        tty.say(f"     … {len(ranked) - limit} more: type more words to narrow")
+    answer = tty.ask(f"hub> number (1-{len(shown)}), empty to cancel: ")
+    if not answer or not answer.isdigit() or not 1 <= int(answer) <= len(shown):
+        return None
+    return shown[int(answer) - 1]
+
+
+def cmd_pick(args: argparse.Namespace) -> int:
+    shell = args.shell or detect_shell()
+    # The PowerShell binding passes the line through the environment: Windows PowerShell 5.1 breaks an argument
+    # that holds double quotes.
+    query = args.query if args.query is not None else os.environ.get("HUB_QUERY", "")
+    recipes = [r for r in load_checked() if r.variant_for(shell)]
+    ranked = rank(query, recipes, shell, usage.counts())
+    tty = Tty()
+    try:
+        if not ranked:
+            tty.say(f"hub: nothing matches « {query} » for {shell}")
+            return 1
+        use_fzf = shutil.which("fzf") and not os.environ.get("HUB_NO_FZF") and not os.environ.get("HUB_NO_TTY")
+        if use_fzf:
+            # fzf does its own matching: give it every recipe, the best first.
+            rest = [r for r in rank("", recipes, shell, usage.counts()) if r not in ranked]
+            chosen = _choose_fzf(ranked + rest, shell, query)
+        else:
+            chosen = _choose_list(ranked, shell, tty)
+        if chosen is None:
+            return 1
+        values = {}
+        for name in chosen.params_in(shell):
+            spec = chosen.params.get(name) or {}
+            default = spec.get("default")
+            hint = f" ({spec['help']})" if spec.get("help") else ""
+            shown_default = f" [{default}]" if default is not None else ""
+            answer = tty.ask(f"{name}{hint}{shown_default}: ")
+            if answer is None:
+                return 1
+            if answer:
+                values[name] = answer
+            elif default is None:
+                tty.say(f"hub: {name} needs a value")
+                return 1
+        if chosen.danger:
+            tty.say("hub: this command deletes or overwrites: read it before you press Enter")
+        if shell not in chosen.verified:
+            tty.say(f"hub: note: nobody has checked this one in {shell} yet. "
+                    f"If it works: hub verify {chosen.id} --shell {shell}")
+            if chosen.notes:
+                tty.say(f"hub: {chosen.notes}")
+        print(chosen.render(shell, values))
+        usage.record(chosen.id, shell)
+        return 0
+    finally:
+        tty.close()
+
+
+def register(sub) -> None:
+    p = sub.add_parser("pick", help="choose a recipe and print its command (used by the Ctrl+G binding)")
+    p.add_argument("--shell", choices=SHELLS)
+    p.add_argument("--query", help="what to search (default: $HUB_QUERY)")
+    p.set_defaults(run=cmd_pick)

@@ -1,0 +1,23 @@
+# J3 Session kernel. Only the thread that holds this lot edits this file.
+- {id: wi-kernel-service, type: WorkItem, status: todo, title: "The local service that owns sessions, with an API on a local socket",
+   props: {lot: "H", ref: "H1", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-socket-security, type: WorkItem, status: todo, title: "Security model of the socket: who may connect, and how",
+   props: {lot: "H", ref: "H2", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-durable-local-sessions, type: WorkItem, status: todo, title: "Durable sessions for PowerShell, Git Bash and WSL",
+   props: {lot: "H", ref: "H3", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-service-autostart, type: WorkItem, status: todo, title: "Start the service with the Windows session",
+   props: {lot: "H", ref: "H4", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-capture-osc-133, type: WorkItem, status: todo, title: "Capture each command and its exit code through OSC 133 marks",
+   props: {lot: "H", ref: "H5", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-scrollback-storage, type: WorkItem, status: todo, title: "Store scrollback, with the secrets filter and a retention time",
+   props: {lot: "H", ref: "H6", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-hub-sessions-command, type: WorkItem, status: todo, title: "hub sessions: list, attach, detach, name, close",
+   props: {lot: "H", ref: "H7", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-attach-to-wave, type: WorkItem, status: todo, title: "Attach a kernel session to a Wave Terminal block",
+   props: {lot: "H", ref: "H8", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-search-session-output, type: WorkItem, status: todo, title: "Search in the output of sessions",
+   props: {lot: "H", ref: "H9", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-resume-after-reboot, type: WorkItem, status: todo, title: "Resume after a reboot: reopen folder and environment",
+   props: {lot: "H", ref: "H10", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-two-weeks-no-lost-session, type: WorkItem, status: todo, title: "Two weeks of daily use without a lost session (gate G3)",
+   props: {lot: "H", ref: "H11", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}

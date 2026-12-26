@@ -1,0 +1,15 @@
+# Edges of Lot D: translation and help by a model.
+- {from: wi-translate-all-missing, to: ms-j1-command-memory, type: part_of}
+- {from: wi-translate-all-missing, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-ask-for-a-recipe, to: ms-j1-command-memory, type: part_of}
+- {from: wi-ask-for-a-recipe, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-explain-a-command, to: ms-j1-command-memory, type: part_of}
+- {from: wi-explain-a-command, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-translate-with-a-real-model, to: ms-j1-command-memory, type: part_of}
+- {from: wi-translate-with-a-real-model, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-syntax-check-proposal, to: ms-j1-command-memory, type: part_of}
+- {from: wi-syntax-check-proposal, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-remember-refused-proposals, to: ms-j1-command-memory, type: part_of}
+- {from: wi-remember-refused-proposals, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-guess-danger, to: ms-j1-command-memory, type: part_of}
+- {from: wi-guess-danger, to: wi-split-cli-by-command, type: depends_on}

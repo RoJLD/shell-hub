@@ -1,0 +1,7 @@
+# Edges of Lot 0: ground for parallel work.
+- {from: wi-split-cli-by-command, to: ms-j1-command-memory, type: part_of}
+- {from: wi-split-tests-by-area, to: ms-j1-command-memory, type: part_of}
+- {from: wi-change-notes-per-lot, to: ms-j1-command-memory, type: part_of}
+- {from: wi-graph-per-lot, to: ms-j1-command-memory, type: part_of}
+- {from: wi-rules-for-lots, to: ms-j1-command-memory, type: part_of}
+- {from: wi-macos-ci-apart, to: ms-j1-command-memory, type: part_of}

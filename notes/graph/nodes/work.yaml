@@ -15,7 +15,7 @@
 - {id: ms-j5-opening, type: Milestone, status: pending, title: "J5 Opening (2028)",
    props: {trigger: "version 1.0 is installed by a user of the Brain other than the owner"}}
 
-# J1 Command memory
+# Done before the work was cut into lots (2026-12-25). Open items live in one file per lot beside this one.
 - {id: wi-hub-cli-and-recipe-format, type: WorkItem, status: done, title: "The hub command and the recipe format: find, show, pick, add, verify, check",
    props: {priority: P0, done: "2026-12-25"}}
 - {id: wi-seed-recipes, type: WorkItem, status: done, title: "37 seed recipes spelled for bash, PowerShell and cmd",
@@ -24,65 +24,7 @@
    props: {priority: P1, done: "2026-12-25"}}
 - {id: wi-translate-by-model, type: WorkItem, status: done, title: "hub translate: a model proposes a spelling for another shell, a person confirms",
    props: {priority: P1, done: "2026-12-25"}}
-- {id: wi-translate-with-a-real-model, type: WorkItem, status: todo, title: "Run hub translate against a real model (claude -p, ollama, the Claude API) and record what it gets wrong",
-   props: {priority: P1}}
-- {id: wi-verify-ctrl-g-on-windows, type: WorkItem, status: todo, title: "See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL",
-   props: {priority: P0}}
 - {id: wi-verify-seed-spellings, type: WorkItem, status: done, title: "Run the seeds for real in CI (bash, Git Bash, PowerShell 5.1 and 7, cmd) and mark verified the 22 that pass",
    props: {priority: P1, done: "2026-12-25"}}
-- {id: wi-verify-seeds-ci-cannot-run, type: WorkItem, status: todo, title: "See by hand the 15 seeds CI does not run: they kill, need a network, a daemon or a terminal",
-   props: {priority: P2}}
 - {id: wi-hub-doctor, type: WorkItem, status: done, title: "hub doctor: what a machine and a shell give the hub, for the Git Bash and WSL trials",
    props: {priority: P2, done: "2026-12-25"}}
-- {id: wi-recipes-from-history, type: WorkItem, status: todo, title: "From 37 to 60 recipes with the owner's most typed commands (hub history)",
-   props: {priority: P1}}
-- {id: wi-private-recipe-store, type: WorkItem, status: todo, title: "Keep the owner's recipes in a private git repo, apart from the public code",
-   props: {priority: P1}}
-- {id: wi-measure-one-month, type: WorkItem, status: todo, title: "Measure 30 days of use with hub stats and decide G1",
-   props: {priority: P0}}
-
-# J2 Wave and Brain
-- {id: wi-wave-palette, type: WorkItem, status: todo, title: "Open the picker from Wave Terminal through its wsh command",
-   props: {priority_proposed: P2, priority_reason: "the window chosen for Windows; useful once the picker is used daily"}}
-- {id: wi-recipes-by-project, type: WorkItem, status: todo, title: "Rank recipes by project from the current git repo",
-   props: {priority_proposed: P2, priority_reason: "makes the picker shorter where it is used most"}}
-- {id: wi-read-brain-lot, type: WorkItem, status: todo, title: "Read the Brain's current lot, read only, and show it in the picker",
-   props: {priority_proposed: P2, priority_reason: "the first link to the Brain, without writing to it"}}
-- {id: wi-import-tldr, type: WorkItem, status: todo, title: "Import recipes from tldr pages",
-   props: {priority_proposed: P3, priority_reason: "breadth; the owner's own commands matter more"}}
-- {id: wi-conpty-prototype, type: WorkItem, status: todo, title: "One-week prototype: a PowerShell session that outlives its window (ConPTY)",
-   props: {priority_proposed: P1, priority_reason: "it is G2 and it answers the kernel's language question"}}
-
-# J3 Session kernel
-- {id: wi-kernel-service, type: WorkItem, status: todo, title: "The local service that owns sessions, with an API on a local socket",
-   props: {priority_proposed: P1, priority_reason: "the one piece of the design that is new"}}
-- {id: wi-durable-local-sessions, type: WorkItem, status: todo, title: "Durable sessions for PowerShell, Git Bash and WSL",
-   props: {priority_proposed: P1, priority_reason: "what Warp, Wave and Ghostty do not offer on Windows"}}
-- {id: wi-capture-osc-133, type: WorkItem, status: todo, title: "Capture each command and its exit code through OSC 133 marks",
-   props: {priority_proposed: P2, priority_reason: "the base of blocks and of the session view"}}
-- {id: wi-hub-sessions-command, type: WorkItem, status: todo, title: "hub sessions: list, attach, detach",
-   props: {priority_proposed: P1, priority_reason: "the kernel's first interface"}}
-- {id: wi-attach-to-wave, type: WorkItem, status: todo, title: "Attach a kernel session to a Wave Terminal block",
-   props: {priority_proposed: P2, priority_reason: "keeps Wave as the window"}}
-
-# J4 Cockpit and agents
-- {id: wi-cockpit-panel, type: WorkItem, status: todo, title: "A sessions panel in the Brain's cockpit",
-   props: {priority_proposed: P1, priority_reason: "it is the vision's one view"}}
-- {id: wi-agent-states, type: WorkItem, status: todo, title: "Show the state of coding agents' sessions: working, blocked, done",
-   props: {priority_proposed: P1, priority_reason: "the owner runs many agents at once"}}
-- {id: wi-ssh-and-tmux, type: WorkItem, status: todo, title: "SSH sessions, attached to tmux or Zellij when the server has them",
-   props: {priority_proposed: P2, priority_reason: "G4 needs one server"}}
-- {id: wi-mcp-server, type: WorkItem, status: todo, title: "An MCP server so that an agent opens and reads a session in the open",
-   props: {priority_proposed: P2, priority_reason: "agents as users"}}
-- {id: wi-session-to-lot, type: WorkItem, status: todo, title: "Link a session to a lot of the Brain and show its pending decisions",
-   props: {priority_proposed: P2, priority_reason: "the link no terminal has"}}
-
-# J5 Opening
-- {id: wi-layouts-by-project, type: WorkItem, status: todo, title: "Layouts kept as files: a project reopens its sessions and commands",
-   props: {priority_proposed: P3, priority_reason: "after the kernel is trusted"}}
-- {id: wi-several-machines, type: WorkItem, status: todo, title: "One view over several machines",
-   props: {priority_proposed: P3, priority_reason: "after one machine and one server work"}}
-- {id: wi-command-blocks, type: WorkItem, status: todo, title: "Command blocks: a command and its output as one unit",
-   props: {priority_proposed: P3, priority_reason: "Warp and Wave already do it; only where the hub's view needs it"}}
-- {id: wi-install-for-others, type: WorkItem, status: todo, title: "Documentation and install for other users of the Brain, version 1.0",
-   props: {priority_proposed: P3, priority_reason: "the owner alone until J4"}}

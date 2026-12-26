@@ -1,0 +1,21 @@
+# J2 Wave and Brain. Only the thread that holds this lot edits this file.
+- {id: wi-wave-palette, type: WorkItem, status: todo, title: "Open the picker from Wave Terminal through its wsh command",
+   props: {lot: "G", ref: "G1", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-recipes-by-project, type: WorkItem, status: todo, title: "Rank recipes by project from the current git repo",
+   props: {lot: "G", ref: "G2", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-project-recipes, type: WorkItem, status: todo, title: "Recipes that belong to a project, kept in the project's repo",
+   props: {lot: "G", ref: "G3", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-read-brain-lot, type: WorkItem, status: todo, title: "Read the Brain's current lot, read only, and show it in the picker",
+   props: {lot: "G", ref: "G4", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-import-tldr, type: WorkItem, status: todo, title: "Import recipes from tldr pages",
+   props: {lot: "G", ref: "G5", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-explorer-shortcut, type: WorkItem, status: todo, title: "A shortcut that opens a file explorer (yazi) and writes the cd on the line",
+   props: {lot: "G", ref: "G6", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-zoxide-link, type: WorkItem, status: todo, title: "Link with zoxide for frequent folders",
+   props: {lot: "G", ref: "G7", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-terminal-keys, type: WorkItem, status: todo, title: "A key in Windows Terminal and in the VS Code terminal",
+   props: {lot: "G", ref: "G8", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-conpty-prototype, type: WorkItem, status: todo, title: "One-week prototype: a PowerShell session that outlives its window (ConPTY)",
+   props: {lot: "G", ref: "G9", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-kernel-language, type: WorkItem, status: todo, title: "Decide the kernel's language from the prototype",
+   props: {lot: "G", ref: "G10", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}

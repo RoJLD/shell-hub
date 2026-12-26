@@ -1,0 +1,6 @@
+# Edges of J5 Opening.
+- {from: wi-layouts-by-project, to: ms-j5-opening, type: part_of}
+- {from: wi-several-machines, to: ms-j5-opening, type: part_of}
+- {from: wi-command-blocks, to: ms-j5-opening, type: part_of}
+- {from: wi-share-recipes, to: ms-j5-opening, type: part_of}
+- {from: wi-install-for-others, to: ms-j5-opening, type: part_of}

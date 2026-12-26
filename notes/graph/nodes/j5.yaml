@@ -1,0 +1,11 @@
+# J5 Opening. Only the thread that holds this lot edits this file.
+- {id: wi-layouts-by-project, type: WorkItem, status: todo, title: "Layouts kept as files: a project reopens its sessions and commands",
+   props: {lot: "K", ref: "K1", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-several-machines, type: WorkItem, status: todo, title: "One view over several machines",
+   props: {lot: "K", ref: "K2", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-command-blocks, type: WorkItem, status: todo, title: "Command blocks: a command and its output as one unit",
+   props: {lot: "K", ref: "K3", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-share-recipes, type: WorkItem, status: todo, title: "Share recipes between users of the Brain",
+   props: {lot: "K", ref: "K4", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-install-for-others, type: WorkItem, status: todo, title: "Documentation and install for other users of the Brain, version 1.0",
+   props: {lot: "K", ref: "K5", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}

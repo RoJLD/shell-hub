@@ -1,0 +1,20 @@
+# Lot E: quality, CI and distribution. Only the thread that holds this lot edits this file.
+# Owns: .github/, pyproject.toml, tests/smoke_seeds.py, secrets.py, tests/test_secrets.py, commands/doctor.py, commands/update.py
+- {id: wi-published-packages, type: WorkItem, status: todo, title: "Packages published with each version (GitHub release), install with pipx",
+   props: {lot: "E", ref: "E1", priority: P2}}
+- {id: wi-hub-update, type: WorkItem, status: todo, title: "hub update: upgrade without remembering the pip command",
+   props: {lot: "E", ref: "E2", priority: P2}}
+- {id: wi-lint-and-types, type: WorkItem, status: todo, title: "Lint and type check in CI (ruff, mypy)",
+   props: {lot: "E", ref: "E3", priority: P2}}
+- {id: wi-smoke-zsh-fish, type: WorkItem, status: todo, title: "Run the seeds in zsh and fish in CI",
+   props: {lot: "E", ref: "E4", priority: P2}}
+- {id: wi-verify-seeds-ci-cannot-run, type: WorkItem, status: todo, title: "See by hand the 15 seeds CI does not run: they kill, need a network, a daemon or a terminal",
+   props: {lot: "E", ref: "E5", priority: P2}}
+- {id: wi-python-3-14, type: WorkItem, status: todo, title: "Python 3.14 in the matrix",
+   props: {lot: "E", ref: "E6", priority: P2}}
+- {id: wi-wider-secret-patterns, type: WorkItem, status: todo, title: "Wider secret detection: common tokens, private keys, URLs with a password",
+   props: {lot: "E", ref: "E7", priority: P2}}
+- {id: wi-winget-scoop, type: WorkItem, status: todo, title: "winget and scoop packages",
+   props: {lot: "E", ref: "E8", priority: P2}}
+- {id: wi-test-coverage, type: WorkItem, status: todo, title: "Measure test coverage",
+   props: {lot: "E", ref: "E9", priority: P2}}

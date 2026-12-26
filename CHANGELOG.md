@@ -1,7 +1,8 @@
 # Changelog
 
 The version lives in `src/shell_hub/__init__.py` and goes up with every change merged into `main` that a user
-can see, so that `hub --version` tells which one is installed.
+can see, so that `hub --version` tells which one is installed. Entries are gathered from `changes/` by
+`python tools/release.py <version>`.
 
 ## 0.3.3 (2026-12-26)
 

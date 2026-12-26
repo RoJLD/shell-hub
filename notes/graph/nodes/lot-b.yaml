@@ -1,0 +1,30 @@
+# Lot B: the recipe store. Only the thread that holds this lot edits this file.
+# Owns: store.py, commands/add.py, init.py, verify.py, check.py, show.py, find.py, edit.py, sync.py, seeds/, tests/test_store.py
+- {id: wi-several-stores, type: WorkItem, status: todo, title: "Several stores read together: personal, team, seeds, in an order of precedence",
+   props: {lot: "B", ref: "B1", priority: P1}}
+- {id: wi-seeds-read-from-package, type: WorkItem, status: todo, title: "Read the seeds from the package instead of copying them, so an upgrade brings them",
+   props: {lot: "B", ref: "B2", priority: P1}}
+- {id: wi-private-recipe-store, type: WorkItem, status: todo, title: "hub sync: keep the personal store in a private git repo (init, commit, pull, push)",
+   props: {lot: "B", ref: "B3", priority: P1}}
+- {id: wi-secret-check-before-push, type: WorkItem, status: todo, title: "Check the store for secrets before every push",
+   props: {lot: "B", ref: "B4", priority: P1}}
+- {id: wi-edit-rm-mv, type: WorkItem, status: todo, title: "hub edit, hub rm, hub mv",
+   props: {lot: "B", ref: "B5", priority: P1}}
+- {id: wi-param-choices-format, type: WorkItem, status: todo, title: "Recipe format for parameters with choices and for dynamic choices",
+   props: {lot: "B", ref: "B6", priority: P1}}
+- {id: wi-variants-by-system, type: WorkItem, status: todo, title: "Spellings by system for one shell (bash on macOS and on Linux)",
+   props: {lot: "B", ref: "B7", priority: P1}}
+- {id: wi-required-tool, type: WorkItem, status: todo, title: "A \"needs\" field: hide a recipe whose tool is not installed",
+   props: {lot: "B", ref: "B8", priority: P1}}
+- {id: wi-format-version, type: WorkItem, status: todo, title: "Format version number and automatic migration",
+   props: {lot: "B", ref: "B9", priority: P1}}
+- {id: wi-add-last-command, type: WorkItem, status: todo, title: "hub add --last: make a recipe of the last command typed",
+   props: {lot: "B", ref: "B10", priority: P1}}
+- {id: wi-aliases-and-see-also, type: WorkItem, status: todo, title: "Recipe aliases and related recipes",
+   props: {lot: "B", ref: "B11", priority: P1}}
+- {id: wi-sixty-seeds, type: WorkItem, status: todo, title: "From 37 to 60 generic seed recipes",
+   props: {lot: "B", ref: "B12", priority: P1}}
+- {id: wi-zsh-fish-nu-spellings, type: WorkItem, status: todo, title: "zsh, fish and Nushell spellings where they differ from bash",
+   props: {lot: "B", ref: "B13", priority: P1}}
+- {id: wi-export-import, type: WorkItem, status: todo, title: "hub export and hub import of a set of recipes as one file",
+   props: {lot: "B", ref: "B14", priority: P1}}

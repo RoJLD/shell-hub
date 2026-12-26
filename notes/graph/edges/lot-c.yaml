@@ -1,0 +1,20 @@
+# Edges of Lot C: history, usage and measure.
+- {from: wi-recipes-from-history, to: ms-j1-command-memory, type: part_of}
+- {from: wi-recipes-from-history, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-history-dates, to: ms-j1-command-memory, type: part_of}
+- {from: wi-history-dates, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-history-more-shells, to: ms-j1-command-memory, type: part_of}
+- {from: wi-history-more-shells, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-log-empty-searches, to: ms-j1-command-memory, type: part_of}
+- {from: wi-log-empty-searches, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-stats-gate-report, to: ms-j1-command-memory, type: part_of}
+- {from: wi-stats-gate-report, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-stats-by-recipe, to: ms-j1-command-memory, type: part_of}
+- {from: wi-stats-by-recipe, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-usage-log-rotation, to: ms-j1-command-memory, type: part_of}
+- {from: wi-usage-log-rotation, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-frequent-folders, to: ms-j1-command-memory, type: part_of}
+- {from: wi-frequent-folders, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-measure-one-month, to: ms-j1-command-memory, type: part_of}
+- {from: wi-measure-one-month, to: wi-stats-gate-report, type: depends_on}
+- {from: wi-measure-one-month, to: wi-split-cli-by-command, type: depends_on}

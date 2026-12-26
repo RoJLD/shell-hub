@@ -1,0 +1,21 @@
+# J4 Cockpit and agents. Only the thread that holds this lot edits this file.
+- {id: wi-brick-or-separate-tool, type: WorkItem, status: todo, title: "Decide: a brick of the Brain or a separate tool",
+   props: {lot: "I", ref: "I1", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-cockpit-panel, type: WorkItem, status: todo, title: "A sessions panel in the Brain's cockpit",
+   props: {lot: "I", ref: "I2", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-agent-states, type: WorkItem, status: todo, title: "Show the state of coding agents' sessions: working, blocked, done",
+   props: {lot: "I", ref: "I3", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-agent-waiting-notice, type: WorkItem, status: todo, title: "Notify when an agent waits for an answer",
+   props: {lot: "I", ref: "I4", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-ssh-and-tmux, type: WorkItem, status: todo, title: "SSH sessions, attached to tmux or Zellij when the server has them",
+   props: {lot: "I", ref: "I5", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-choose-g4-server, type: WorkItem, status: todo, title: "Choose the server of gate G4",
+   props: {lot: "I", ref: "I6", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-mcp-server, type: WorkItem, status: todo, title: "An MCP server so that an agent opens and reads a session in the open",
+   props: {lot: "I", ref: "I7", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-session-to-lot, type: WorkItem, status: todo, title: "Link a session to a lot of the Brain and show its pending decisions",
+   props: {lot: "I", ref: "I8", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-agent-session-log, type: WorkItem, status: todo, title: "A log of what an agent ran in a session",
+   props: {lot: "I", ref: "I9", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-cockpit-shows-all-sessions, type: WorkItem, status: todo, title: "The cockpit shows every session of the Windows machine and of one server (gate G4)",
+   props: {lot: "I", ref: "I10", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}

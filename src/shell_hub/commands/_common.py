@@ -1,0 +1,86 @@
+"""What several commands share: the shell in use, the terminal, small lookups."""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+from ..store import (
+    FALLBACK,
+    Recipe,
+    StoreError,
+    load,
+    store_dir,
+)
+
+SHELLS = sorted(FALLBACK)
+
+
+def detect_shell() -> str:
+    """The shell to write for when --shell is not given."""
+    forced = os.environ.get("HUB_SHELL")
+    if forced:
+        return forced
+    if os.environ.get("MSYSTEM"):  # Git Bash, MSYS2
+        return "bash"
+    if os.name == "nt":
+        return "pwsh"
+    name = Path(os.environ.get("SHELL") or "bash").name
+    return name if name in FALLBACK else "bash"
+
+
+def one_line(command: str) -> str:
+    return " ⏎ ".join(command.splitlines())
+
+
+def load_checked() -> list[Recipe]:
+    recipes = load()
+    if not recipes:
+        raise StoreError(f"no recipe in {store_dir()}: run `hub init` first")
+    return recipes
+
+
+def find(recipes: list[Recipe], recipe_id: str) -> Recipe:
+    for r in recipes:
+        if r.id == recipe_id:
+            return r
+    raise StoreError(f"no recipe with id {recipe_id}")
+
+
+def values(pairs: list[str]) -> dict[str, str]:
+    out = {}
+    for pair in pairs or []:
+        name, sep, value = pair.partition("=")
+        if not sep:
+            raise StoreError(f"-p expects name=value, got {pair}")
+        out[name] = value
+    return out
+
+
+class Tty:
+    """The terminal itself, so that stdout stays free for the chosen command."""
+
+    def __init__(self) -> None:
+        self.inp, self.out, self._opened = sys.stdin, sys.stderr, []
+        if os.environ.get("HUB_NO_TTY"):
+            return
+        names = ("CONIN$", "CONOUT$") if os.name == "nt" else ("/dev/tty", "/dev/tty")
+        try:
+            inp = open(names[0], "r", encoding="utf-8", errors="replace")
+            out = open(names[1], "w", encoding="utf-8", errors="replace")
+        except OSError:
+            return
+        self.inp, self.out, self._opened = inp, out, [inp, out]
+
+    def say(self, text: str = "") -> None:
+        print(text, file=self.out, flush=True)
+
+    def ask(self, prompt: str) -> str | None:
+        print(prompt, end="", file=self.out, flush=True)
+        line = self.inp.readline()
+        return None if line == "" else line.strip()
+
+    def close(self) -> None:
+        for handle in self._opened:
+            handle.close()

@@ -1,0 +1,12 @@
+# Edges of J3 Session kernel.
+- {from: wi-kernel-service, to: ms-j3-session-kernel, type: part_of}
+- {from: wi-socket-security, to: ms-j3-session-kernel, type: part_of}
+- {from: wi-durable-local-sessions, to: ms-j3-session-kernel, type: part_of}
+- {from: wi-service-autostart, to: ms-j3-session-kernel, type: part_of}
+- {from: wi-capture-osc-133, to: ms-j3-session-kernel, type: part_of}
+- {from: wi-scrollback-storage, to: ms-j3-session-kernel, type: part_of}
+- {from: wi-hub-sessions-command, to: ms-j3-session-kernel, type: part_of}
+- {from: wi-attach-to-wave, to: ms-j3-session-kernel, type: part_of}
+- {from: wi-search-session-output, to: ms-j3-session-kernel, type: part_of}
+- {from: wi-resume-after-reboot, to: ms-j3-session-kernel, type: part_of}
+- {from: wi-two-weeks-no-lost-session, to: ms-j3-session-kernel, type: part_of}

@@ -134,6 +134,12 @@ pip install -e ".[dev]"
 pytest
 ```
 
+## Travailler à plusieurs lots
+
+Le travail est découpé en lots qui avancent en parallèle sans toucher aux mêmes fichiers : une commande par
+fichier dans `src/shell_hub/commands/`, un fichier de tests par domaine, une note de changement par lot dans
+`changes/`. Les règles sont dans [CONTRIBUTING.md](CONTRIBUTING.md), l'inventaire dans `notes/graph/nodes/`.
+
 ## Cadrage et suivi
 
 La thèse, la vision et les jalons sont dans `docs/specs/2026-12-25-shell-hub-vision.md`. Les jalons,

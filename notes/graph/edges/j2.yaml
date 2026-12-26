@@ -1,0 +1,12 @@
+# Edges of J2 Wave and Brain.
+- {from: wi-wave-palette, to: ms-j2-wave-and-brain, type: part_of}
+- {from: wi-recipes-by-project, to: ms-j2-wave-and-brain, type: part_of}
+- {from: wi-project-recipes, to: ms-j2-wave-and-brain, type: part_of}
+- {from: wi-read-brain-lot, to: ms-j2-wave-and-brain, type: part_of}
+- {from: wi-import-tldr, to: ms-j2-wave-and-brain, type: part_of}
+- {from: wi-explorer-shortcut, to: ms-j2-wave-and-brain, type: part_of}
+- {from: wi-zoxide-link, to: ms-j2-wave-and-brain, type: part_of}
+- {from: wi-terminal-keys, to: ms-j2-wave-and-brain, type: part_of}
+- {from: wi-conpty-prototype, to: ms-j2-wave-and-brain, type: part_of}
+- {from: wi-kernel-language, to: ms-j2-wave-and-brain, type: part_of}
+- {from: wi-kernel-language, to: wi-conpty-prototype, type: depends_on}

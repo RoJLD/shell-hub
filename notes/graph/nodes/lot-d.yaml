@@ -1,0 +1,16 @@
+# Lot D: translation and help by a model. Only the thread that holds this lot edits this file.
+# Owns: translate.py, commands/translate.py, missing.py, ask.py, explain.py, tests/test_translate.py
+- {id: wi-translate-all-missing, type: WorkItem, status: todo, title: "hub translate --all: propose every missing spelling of a shell in one go",
+   props: {lot: "D", ref: "D1", priority: P2}}
+- {id: wi-ask-for-a-recipe, type: WorkItem, status: todo, title: "hub ask \"intent\": the model proposes a new recipe, a person confirms",
+   props: {lot: "D", ref: "D2", priority: P2}}
+- {id: wi-explain-a-command, type: WorkItem, status: todo, title: "hub explain: explain a command, option by option",
+   props: {lot: "D", ref: "D3", priority: P2}}
+- {id: wi-translate-with-a-real-model, type: WorkItem, status: todo, title: "Run ollama and the Claude API for real, and record what the model gets wrong",
+   props: {lot: "D", ref: "D4", priority: P2}}
+- {id: wi-syntax-check-proposal, type: WorkItem, status: todo, title: "Check the syntax of a proposal with the target shell when installed, without running it",
+   props: {lot: "D", ref: "D5", priority: P2}}
+- {id: wi-remember-refused-proposals, type: WorkItem, status: todo, title: "Keep refused proposals so they are not proposed again",
+   props: {lot: "D", ref: "D6", priority: P2}}
+- {id: wi-guess-danger, type: WorkItem, status: todo, title: "Guess the danger of a proposal (delete, overwrite) and mark it",
+   props: {lot: "D", ref: "D7", priority: P2}}

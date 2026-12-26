@@ -1,0 +1,11 @@
+# Edges of J4 Cockpit and agents.
+- {from: wi-brick-or-separate-tool, to: ms-j4-cockpit-and-agents, type: part_of}
+- {from: wi-cockpit-panel, to: ms-j4-cockpit-and-agents, type: part_of}
+- {from: wi-agent-states, to: ms-j4-cockpit-and-agents, type: part_of}
+- {from: wi-agent-waiting-notice, to: ms-j4-cockpit-and-agents, type: part_of}
+- {from: wi-ssh-and-tmux, to: ms-j4-cockpit-and-agents, type: part_of}
+- {from: wi-choose-g4-server, to: ms-j4-cockpit-and-agents, type: part_of}
+- {from: wi-mcp-server, to: ms-j4-cockpit-and-agents, type: part_of}
+- {from: wi-session-to-lot, to: ms-j4-cockpit-and-agents, type: part_of}
+- {from: wi-agent-session-log, to: ms-j4-cockpit-and-agents, type: part_of}
+- {from: wi-cockpit-shows-all-sessions, to: ms-j4-cockpit-and-agents, type: part_of}
