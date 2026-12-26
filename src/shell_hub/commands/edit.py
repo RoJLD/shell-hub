@@ -10,6 +10,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from ..messages import t
 from ..store import (
     Recipe,
     StoreError,
@@ -36,18 +37,18 @@ def editor() -> list[str]:
         words = [w[1:-1] if len(w) > 1 and w[0] == w[-1] == '"' else w for w in words]
         found = shutil.which(words[0]) if words else None
         if found is None:
-            raise StoreError(f"editor not found: {chosen}")
+            raise StoreError(t("editor not found: {name}", name=chosen))
         return [found, *words[1:]]
     for name in ("notepad",) if os.name == "nt" else ("nano", "vim", "vi"):
         if shutil.which(name):
             return [shutil.which(name)]
-    raise StoreError("no editor found: set EDITOR")
+    raise StoreError(t("no editor found: set EDITOR"))
 
 
 def _read_back(draft: Path, recipe: Recipe, others: list[Recipe]) -> Recipe:
     content = load_file(draft)
     if len(content) != 1:
-        raise StoreError(f"one recipe expected, {len(content)} found")
+        raise StoreError(t("one recipe expected, {count} found", count=len(content)))
     edited = content[0]
     edited.source, edited.store = recipe.source, recipe.store
     found = new_problems([*others, recipe], [*others, edited])
@@ -74,7 +75,7 @@ def cmd_edit(args: argparse.Namespace) -> int:
     command = editor()
     folder = Path(tempfile.mkdtemp(prefix="hub-"))  # readable by this person only
     draft = folder / "recipe.yaml"
-    draft.write_text(_HEADER + dump([recipe]), encoding="utf-8", newline="\n")
+    draft.write_text(t(_HEADER) + dump([recipe]), encoding="utf-8", newline="\n")
     edited = None
     while edited is None:
         try:
@@ -82,29 +83,31 @@ def cmd_edit(args: argparse.Namespace) -> int:
         except OSError as exc:
             raise StoreError(f"{command[0]}: {exc}") from exc
         if done.returncode:
-            raise StoreError(f"the editor ended with code {done.returncode}: nothing recorded, your text is in {draft}")
+            raise StoreError(t("the editor ended with code {code}: nothing recorded, your text is in {draft}",
+                               code=done.returncode, draft=draft))
         try:
             edited = _read_back(draft, recipe, others)
         except StoreError as exc:
             tty = Tty()
             try:
                 tty.say(f"hub: {exc}")
-                answer = tty.ask("hub> edit again? [Y/n] ")
+                answer = tty.ask(t("hub> edit again? [Y/n] "))
             finally:
                 tty.close()
             if answer is None or answer.lower() in ("n", "no", "non"):
-                raise StoreError(f"nothing recorded, your text is in {draft}") from exc
+                raise StoreError(t("nothing recorded, your text is in {draft}", draft=draft)) from exc
     shutil.rmtree(folder, ignore_errors=True)
     if edited.to_dict() == recipe.to_dict():
-        print("nothing changed (an editor that opens a window needs its wait option, such as `code --wait`)")
+        print(t("nothing changed (an editor that opens a window needs its wait option, such as `code --wait`)"))
         return 0
     for mark in _drop_stale_marks(recipe, edited):
-        print(f"the spelling changed: no longer verified in {mark}")
+        print(t("the spelling changed: no longer verified in {mark}", mark=mark))
     path = put(edited, old_id=recipe.id)
     if edited.id != recipe.id:
         rename(recipe.id, edited.id)
-    print(f"{edited.id} recorded in {path}"
-          + ("" if recipe.store == "personal" else f": your version now wins over the one from {recipe.store}"))
+    said = {"id": edited.id, "path": path}
+    print(t("{id} recorded in {path}", **said) if recipe.store == "personal" else
+          t("{id} recorded in {path}: your version now wins over the one from {store}", store=recipe.store, **said))
     return 0
 
 

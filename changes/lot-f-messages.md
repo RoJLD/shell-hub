@@ -1,0 +1,1 @@
+- `HUB_LANG=fr` now puts every message of the hub in French, not only the help: results, questions, errors and the picker.

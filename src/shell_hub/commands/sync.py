@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 
+from ..messages import t
 from ..secrets import looks_secret
 from ..store import Recipe, StoreError, hub_home, load, load_file, store_dir
 
@@ -26,11 +27,11 @@ _IGNORE = """# Written by hub sync: only the recipes and the marks leave this ma
 
 def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     if shutil.which("git") is None:
-        raise StoreError("git is not installed")
+        raise StoreError(t("git is not installed"))
     done = subprocess.run(["git", "-C", str(hub_home()), *args], stdin=subprocess.DEVNULL, capture_output=True,
                           text=True, encoding="utf-8", errors="replace")
     if check and done.returncode:
-        raise StoreError(f"git {args[0]}: {(done.stderr or done.stdout).strip()}")
+        raise StoreError(t("git {command}: {answer}", command=args[0], answer=(done.stderr or done.stdout).strip()))
     return done
 
 
@@ -78,14 +79,14 @@ def leaks_in_files() -> list[str]:
     found = []
     for r in load(store_dir()):
         if _recipe_leaks(r):
-            found.append(f"{r.source.relative_to(hub_home()).as_posix()}: recipe {r.id}")
+            found.append(t("{path}: recipe {id}", path=r.source.relative_to(hub_home()).as_posix(), id=r.id))
     listed = _out("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *KEPT)
     for name in filter(None, listed.split("\0")):
         path = hub_home() / name
         if path.is_file():
             for number, line in enumerate(path.read_bytes().decode("utf-8", "replace").splitlines(), 1):
                 if looks_secret(line):
-                    found.append(f"{name}: line {number}")
+                    found.append(t("{name}: line {number}", name=name, number=number))
     return found
 
 
@@ -99,15 +100,15 @@ def leaks_in_commits(outgoing: str) -> list[str]:
         elif line.startswith("+++ "):
             name = line[4:].removeprefix("b/")
         elif line.startswith("+") and looks_secret(line[1:]):
-            where = f"commit {commit}: {name}"
+            where = t("commit {commit}: {name}", commit=commit, name=name)
             if where not in found:
                 found.append(where)
     return found
 
 
 def _refuse(found: list[str], advice: str) -> None:
-    raise StoreError("nothing sent, this looks like a secret:\n  " + "\n  ".join(found) + f"\n{advice}\n"
-                     "If it is not one: hub sync --not-secret")
+    raise StoreError(t("nothing sent, this looks like a secret:") + "\n  " + "\n  ".join(found) + f"\n{advice}\n"
+                     + t("If it is not one: hub sync --not-secret"))
 
 
 def _branch() -> str:
@@ -134,13 +135,13 @@ def _set_up(remote: str | None) -> None:
     if not _is_repo():
         git("init", "-q")
         git("symbolic-ref", "HEAD", "refs/heads/main")
-        print(f"{hub_home()}: now a git repo")
+        print(t("{folder}: now a git repo", folder=hub_home()))
     ignore = hub_home() / ".gitignore"
     if not ignore.exists():
         ignore.write_text(_IGNORE, encoding="utf-8", newline="\n")
     if remote:
         if remote.startswith("-"):
-            raise StoreError(f"not an address: {remote}")
+            raise StoreError(t("not an address: {remote}", remote=remote))
         git("remote", *(("set-url",) if _out("remote", "get-url", "origin") else ("add",)), "origin", remote)
         head = re.search(r"^ref: refs/heads/(\S+)\s+HEAD$", _out("ls-remote", "--symref", "origin", "HEAD"), re.M)
         if head and not _out("rev-parse", "--verify", "-q", "HEAD"):
@@ -155,46 +156,49 @@ def _bring(branch: str) -> None:
     if done.returncode:
         files = _out("diff", "--name-only", "--diff-filter=U").splitlines()
         git("rebase", "--abort", check=False)
-        raise StoreError(f"this machine and the remote both changed {', '.join(files) or 'the store'}: nothing was "
-                         f"changed here. Settle it with: git -C \"{hub_home()}\" pull --rebase")
+        raise StoreError(t(
+            "this machine and the remote both changed {files}: nothing was changed here. "
+            "Settle it with: git -C \"{home}\" pull --rebase",
+            files=", ".join(files) or t("the store"), home=hub_home()))
 
 
 def _status() -> None:
     remote = _out("remote", "get-url", "origin")
-    print(f"repo      {hub_home()} ({_branch()})")
-    print(f"remote    {public_address(remote) or remote or 'none: hub sync init --remote <address>'}")
+    print(t("repo      {folder} ({branch})", folder=hub_home(), branch=_branch()))
+    print(t("remote    {address}", address=public_address(remote) or remote
+            or t("none: hub sync init --remote <address>")))
     changed = _out("status", "--porcelain", "--", *[n for n in KEPT if (hub_home() / n).exists()]).splitlines()
-    print(f"changed   {len(changed)} files not committed")
+    print(t("changed   {count} files not committed", count=len(changed)))
     base = f"refs/remotes/origin/{_branch()}"
     if _out("rev-parse", "--verify", "-q", base):
         ahead, behind = (_out("rev-list", "--left-right", "--count", f"HEAD...{base}") or "0 0").split()
-        print(f"to send   {ahead} commits; to take {behind}, as of the last sync")
+        print(t("to send   {ahead} commits; to take {behind}, as of the last sync", ahead=ahead, behind=behind))
 
 
 def cmd_sync(args: argparse.Namespace) -> int:
     if args.action == "init":
         _set_up(args.remote)
     elif args.remote:
-        raise StoreError("--remote goes with init: hub sync init --remote <address>")
+        raise StoreError(t("--remote goes with init: hub sync init --remote <address>"))
     if not _is_repo():
-        raise StoreError(f"{hub_home()} is not a git repo yet: run `hub sync init --remote <address>`")
+        raise StoreError(t("{folder} is not a git repo yet: run `hub sync init --remote <address>`", folder=hub_home()))
     if args.action == "status":
         _status()
         return 0
     if (hub_home() / ".git" / "rebase-merge").exists() or (hub_home() / ".git" / "MERGE_HEAD").exists():
-        raise StoreError(f"a merge is under way in {hub_home()}: finish it with git first")
+        raise StoreError(t("a merge is under way in {folder}: finish it with git first", folder=hub_home()))
     if not args.not_secret:
         found = leaks_in_files()
         if found:
-            _refuse(found, "Replace it with a {{parameter}} (hub edit), then sync again.")
-    print("committed" if _commit() else "nothing new to commit")
+            _refuse(found, t("Replace it with a {{parameter}} (hub edit), then sync again."))
+    print(t("committed") if _commit() else t("nothing new to commit"))
     remote = _out("remote", "get-url", "origin")
     if not remote:
-        print("no remote: kept on this machine only (hub sync init --remote <address>)")
+        print(t("no remote: kept on this machine only (hub sync init --remote <address>)"))
         return 0
     if not args.public and is_public(remote):
-        raise StoreError("nothing sent: anyone can read this remote without signing in. Make it private, or pass "
-                         "--public if you want your recipes read by all")
+        raise StoreError(t("nothing sent: anyone can read this remote without signing in. Make it private, or pass "
+                           "--public if you want your recipes read by all"))
     branch = _branch()
     git("fetch", "-q", "origin")
     _bring(branch)
@@ -205,14 +209,15 @@ def cmd_sync(args: argparse.Namespace) -> int:
     if count and not args.not_secret:
         found = leaks_in_commits(outgoing)
         if found:
-            _refuse(found, "It is in the history, even if the file no longer has it. These commits have not left this "
-                           f"machine:\nto make one clean commit of them, git -C \"{hub_home()}\" "
-                           + (f"reset --soft origin/{branch}" if known else "update-ref -d HEAD") + ", then sync again.")
+            _refuse(found, t("It is in the history, even if the file no longer has it. These commits have not left this "
+                             "machine:\nto make one clean commit of them, git -C \"{home}\" {command}, then sync again.",
+                             home=hub_home(),
+                             command=f"reset --soft origin/{branch}" if known else "update-ref -d HEAD"))
     if count:
         git("push", "-q", "-u", "origin", f"HEAD:refs/heads/{branch}")
     # what came from the other machines must still be a store the hub can read
     recipes = [r for path in sorted(store_dir().rglob("*.yaml")) for r in load_file(path)]
-    print(f"{count} commits sent; {len(recipes)} recipes of yours")
+    print(t("{count} commits sent; {recipes} recipes of yours", count=count, recipes=len(recipes)))
     return 0
 
 

@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 
 from ..history import history_file
+from ..messages import t
 from ..secrets import looks_secret
 from ..store import (
     SHELLS,
@@ -78,25 +79,26 @@ def _with_params(command: str, params: dict[str, dict]) -> str:
 def _from_history(args: argparse.Namespace, shell: str, params: dict[str, dict]) -> str:
     path = Path(args.history_file) if args.history_file else history_file(shell)
     if path is None or not path.is_file():
-        raise StoreError(f"no history file found for {shell}: pass --history-file, or the command with --{shell}")
+        raise StoreError(t("no history file found for {shell}: pass --history-file, or the command with --{shell}",
+                           shell=shell))
     command = last_command(path, shell)
     if command is None:
-        raise StoreError(f"{path}: no command there")
+        raise StoreError(t("{path}: no command there", path=path))
     if looks_secret(command) and not args.force:
-        raise StoreError("the last command looks like it holds a secret: add it by hand with a {{parameter}} instead")
+        raise StoreError(t("the last command looks like it holds a secret: add it by hand with a {{parameter}} instead"))
     command = _with_params(command, params)
     tty = Tty()
     try:
-        tty.say(f"last command in {path}:")
+        tty.say(t("last command in {path}:", path=path))
         tty.say(f"  {one_line(command)}")
         if shell in ("bash", "zsh"):
-            tty.say(f"hub: not that one? {shell} may write its history only when it closes: run "
-                    f"`{'history -a' if shell == 'bash' else 'fc -AI'}`, then this again")
-        answer = "y" if args.yes else tty.ask("hub> make a recipe of it? [y/N] ")
+            tty.say(t("hub: not that one? {shell} may write its history only when it closes: run `{command}`, "
+                      "then this again", shell=shell, command="history -a" if shell == "bash" else "fc -AI"))
+        answer = "y" if args.yes else tty.ask(t("hub> make a recipe of it? [y/N] "))
     finally:
         tty.close()
     if (answer or "").lower() not in ("y", "yes", "o", "oui"):
-        raise StoreError("nothing added")
+        raise StoreError(t("nothing added"))
     return command
 
 
@@ -120,21 +122,22 @@ def cmd_add(args: argparse.Namespace) -> int:
     if args.last:
         shell = args.shell or detect_shell()
         if shell in variants:
-            raise StoreError(f"--last gives the {shell} spelling: leave out --{shell}")
+            raise StoreError(t("--last gives the {shell} spelling: leave out --{shell}", shell=shell))
         variants[shell] = _from_history(args, shell, params)
     recipe = Recipe(id=args.id, intent=args.intent, variants=variants, tags=args.tag or [], params=params,
                     danger=args.danger, notes=args.notes or "", aliases=args.alias or [],
                     see_also=args.see_also or [], needs={"": args.needs} if args.needs else {}, source=path)
     if any(looks_secret(v) for v in variants.values()) and not args.force:
-        raise StoreError("a variant looks like it holds a secret: replace it with a {{parameter}}, or pass --force")
+        raise StoreError(t("a variant looks like it holds a secret: replace it with a {{parameter}}, or pass --force"))
     existing = load()
     same = next((r for r in existing if r.id == recipe.id), None)
     if same and same.store != "personal":
-        raise StoreError(f"{recipe.id} already comes from {same.store}: `hub edit {recipe.id}` makes your version of it")
+        raise StoreError(t("{id} already comes from {store}: `hub edit {id}` makes your version of it", id=recipe.id,
+                           store=same.store))
     found = [p for p in new_problems(existing, existing + [recipe]) if not (args.force and "secret" in p)]
     if found:
         raise StoreError("; ".join(found))
-    print(f"added {recipe.id} to {put(recipe, args.file)}")
+    print(t("added {id} to {path}", id=recipe.id, path=put(recipe, args.file)))
     return 0
 
 

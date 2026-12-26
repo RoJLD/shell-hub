@@ -71,3 +71,55 @@ def test_a_command_keeps_the_examples_it_writes_itself():
 def test_untranslated_lists_the_texts_without_french(tmp_path):
     (tmp_path / "a.py").write_text('t("options")\nt("brand new {x}", x=1)\n', encoding="utf-8")
     assert messages.untranslated(tmp_path) == ["a.py:2: brand new {x}"]
+
+
+def test_every_text_has_its_french():
+    assert messages.untranslated() == []
+
+
+def test_a_french_text_keeps_the_placeholders_and_the_commands_of_the_english_one():
+    fields = re.compile(r"(?<!\{)\{\w+[^{}]*\}(?!\})")
+    commands = re.compile(r"`(hub [a-z]+)|(--[a-z][a-z-]+)")
+    for english, french in messages.FRENCH.items():
+        assert set(fields.findall(english)) == set(fields.findall(french)), english
+        assert set(commands.findall(english)) == set(commands.findall(french)), english
+        assert english[:1].isspace() == french[:1].isspace() and english[-1:] == " " or french[-1:] != " ", english
+
+
+def test_a_french_secret_is_still_named_a_secret():
+    # `hub add --force` and `hub export` look for this word in the problems they are given
+    for english, french in messages.FRENCH.items():
+        if "secret" in english:
+            assert "secret" in french, english
+
+
+def test_a_session_in_french(hub_home, capsys, monkeypatch):
+    monkeypatch.setenv("HUB_LANG", "fr")
+    assert main(["add", "mine", "Dire bonjour", "--any", "echo {{who}}", "-p", "who=toi"]) == 0
+    assert main(["show", "mine"]) == 0
+    assert main(["verify", "mine", "--shell", "bash"]) == 0
+    assert main(["check"]) == 0
+    assert main(["doctor", "--shell", "bash"]) == 0
+    assert main(["show", "nowhere"]) == 2
+    said = capsys.readouterr()
+    for text in ("mine ajoutée à", "paramètre who : par défaut toi", "non vérifiée", "mine : vérifiée dans bash",
+                 "0 problèmes", "contrôle du magasin"):
+        assert text in said.out
+    assert said.err == "hub: aucune recette avec l'id nowhere\n"
+
+
+def test_a_secret_is_refused_in_french_and_force_still_works(hub_home, capsys, monkeypatch):
+    monkeypatch.setenv("HUB_LANG", "fr")
+    line = ["add", "leak", "Fuite", "--any", "curl --token abcdef123456"]
+    assert main(line) == 2
+    assert "semble contenir un secret" in capsys.readouterr().err
+    assert main([*line, "--force"]) == 0
+    assert main(["export", "leak"]) == 2
+
+
+def test_the_lines_of_the_update_window_are_plain_ascii(monkeypatch):
+    monkeypatch.setenv("HUB_LANG", "fr")
+    for text in ("Waiting for hub to end...", "The update failed: the lines above say why.",
+                 "Done. Run hub init once to finish."):
+        said = messages.t(text)
+        assert said != text and said.isascii() and not set(said) & set("()&|<>%^\"")

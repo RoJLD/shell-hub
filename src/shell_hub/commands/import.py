@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from ..messages import t
 from ..store import (
     StoreError,
     load,
@@ -20,11 +21,11 @@ from ._common import one_line
 
 def cmd_import(args: argparse.Namespace) -> int:
     if args.path == "-":
-        incoming = parse(sys.stdin.read(), Path("standard input"))
+        incoming = parse(sys.stdin.read(), Path(t("standard input")))
     else:
         incoming = load_file(Path(args.path))
     if not incoming:
-        raise StoreError(f"{args.path}: no recipe there")
+        raise StoreError(t("{path}: no recipe there", path=args.path))
     store_file(args.file)
     current = {r.id: r for r in load(hidden=True)}
     taken, skipped = [], []
@@ -33,22 +34,25 @@ def cmd_import(args: argparse.Namespace) -> int:
         (skipped if r.id in current and not args.replace else taken).append(r)
     asks = [f"{r.id}: {spec['choices_from']}" for r in taken for spec in r.params.values() if spec.get("choices_from")]
     if asks and not args.allow_commands:
-        raise StoreError("these recipes make the hub run a command to offer values; read them, then pass "
-                         "--allow-commands: " + "; ".join(asks))
-    others = [r for r in current.values() if r.id not in {t.id for t in taken}]
+        raise StoreError(t("these recipes make the hub run a command to offer values; read them, then pass "
+                           "--allow-commands: ") + "; ".join(asks))
+    others = [r for r in current.values() if r.id not in {new.id for new in taken}]
     found = new_problems(others, [*others, *taken])
     if found:
-        raise StoreError("nothing imported: " + "; ".join(found))
+        raise StoreError(t("nothing imported: ") + "; ".join(found))
     for r in taken:
-        print(f"{r.id:<24} {r.intent}" + ("  (danger: deletes or overwrites)" if r.danger else ""))
+        print(f"{r.id:<24} {r.intent}" + ("  " + t("(danger: deletes or overwrites)") if r.danger else ""))
         for key, command in r.variants.items():
             print(f"    [{key}] {one_line(command)}")
         if not args.dry_run:
             put(r, args.file)
     for r in skipped:
-        print(f"{r.id:<24} left out: {current[r.id].store} already has it (--replace to take this one)")
-    print(f"{len(taken)} recipes {'would be ' if args.dry_run else ''}imported, {len(skipped)} left out; "
-          "none is verified here yet")
+        print(t("{id:<24} left out: {store} already has it (--replace to take this one)", id=r.id,
+                store=current[r.id].store))
+    counted = {"taken": len(taken), "skipped": len(skipped)}
+    print(t("{taken} recipes would be imported, {skipped} left out; none is verified here yet", **counted)
+          if args.dry_run else
+          t("{taken} recipes imported, {skipped} left out; none is verified here yet", **counted))
     return 0
 
 
