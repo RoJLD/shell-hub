@@ -1,0 +1,2 @@
+- `hub find` remembers a search that finds nothing, so that `hub stats` can show the recipes still to write.
+- `hub add --last` reads the history of every shell that `hub history` knows, fish and Nushell included.

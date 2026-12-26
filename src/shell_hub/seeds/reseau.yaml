@@ -31,6 +31,8 @@ recipes:
   - zsh
   - fish
   - pwsh
+  - bash
+  - cmd
   notes: 'Git Bash n''a pas ss : son écriture y passe par netstat.'
 - id: download
   intent: Télécharger un fichier
