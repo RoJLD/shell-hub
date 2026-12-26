@@ -128,7 +128,8 @@ def sleeper(folder: Path) -> subprocess.Popen:
         return subprocess.Popen([str(program), "-n", "120", "127.0.0.1"], stdout=subprocess.DEVNULL)
     link = folder / "hubsleeper"
     link.symlink_to(Path(sys.executable).resolve())
-    return subprocess.Popen([str(link), "-c", "import time; time.sleep(120)"])
+    # The name again as an argument: on macOS, Python starts itself anew and loses the name of the link.
+    return subprocess.Popen([str(link), "-c", "import time; time.sleep(120)", "hubsleeper"])
 
 
 def killed(box: Box, values: Callable[[subprocess.Popen], dict[str, str]]) -> None:
