@@ -3,7 +3,7 @@
 One JSON line per pick: time, recipe id, shell. Never the command text.
 Searches that found nothing go to a file of their own: time, words, shell. They tell which recipes are missing.
 
-A log that grows past MAX_BYTES is set aside under a dated name and a new one starts; only the newest
+A log that grows past MAX_BYTES is set aside under a numbered name and a new one starts; only the newest
 KEEP_FILES of these are kept.
 """
 
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -37,7 +38,9 @@ def _rotate(log: str) -> None:
     path = _path(log)
     if not path.is_file() or path.stat().st_size < MAX_BYTES:
         return
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%f")
+    # The Windows clock can give the same time twice in a row: the number always goes up, so no log is overwritten.
+    last = max((int(n) for p in _aside(log) if (n := p.stem.removeprefix(f"{log}-")).isdecimal()), default=0)
+    stamp = max(time.time_ns(), last + 1)
     os.replace(path, path.with_name(f"{log}-{stamp}.jsonl"))
     for old in _aside(log)[:-KEEP_FILES]:
         old.unlink()

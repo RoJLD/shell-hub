@@ -66,6 +66,7 @@ def test_empty_searches(hub_home, capsys):
 
 
 def test_log_is_set_aside_and_only_the_newest_are_kept(hub_home, monkeypatch):
+    monkeypatch.setattr(usage.time, "time_ns", lambda: 1700000000000000000)  # a clock that does not move
     monkeypatch.setattr(usage, "MAX_BYTES", 200)
     for i in range(40):
         usage.record(f"r{i}", "bash")
@@ -75,7 +76,7 @@ def test_log_is_set_aside_and_only_the_newest_are_kept(hub_home, monkeypatch):
 
 
 def test_prune(hub_home, capsys):
-    _log(hub_home, [(50, "old", "bash")], "usage-20200101T000000000000.jsonl")
+    _log(hub_home, [(50, "old", "bash")], "usage-1700000000000000000.jsonl")
     _log(hub_home, [(50, "old", "bash"), (1, "new", "bash")])
     capsys.readouterr()
     main(["stats", "--prune", "30"])
