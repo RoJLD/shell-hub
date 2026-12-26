@@ -148,6 +148,10 @@ def killed(box: Box, values: Callable[[subprocess.Popen], dict[str, str]]) -> No
 
 
 def kill_pid(box: Box) -> None:
+    if box.runner == "gitbash":
+        # Its kill knows the numbers its own ps shows, not those of Windows.
+        box.run({"pid": "$!"}, before="sleep 120 &", after="wait $!; [ $? -eq 137 ]")
+        return
     killed(box, lambda process: {"pid": str(process.pid)})
 
 
@@ -164,6 +168,7 @@ def tail_follow(box: Box) -> None:
     journal.write_text("one\ntwo\nthree\n", encoding="utf-8", newline="\n")
 
     def grow() -> None:
+        time.sleep(2)  # PowerShell shows the end of the file first, and only then starts to watch it
         with journal.open("a", encoding="utf-8", newline="\n") as handle:
             handle.write("later\n")
 

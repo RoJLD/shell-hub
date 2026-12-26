@@ -71,8 +71,9 @@ jobs:
       - run: python -m build
       - name: Install the wheel with pipx and use it
         run: |
+          export PIPX_HOME="$RUNNER_TEMP/pipx" PIPX_BIN_DIR="$RUNNER_TEMP/pipx-bin" HUB_HOME="$RUNNER_TEMP/hub"
+          export PATH="$PIPX_BIN_DIR:$PATH"
           pipx install dist/*.whl
-          export PATH="$(pipx environment --value PIPX_BIN_DIR):$PATH" HUB_HOME="$RUNNER_TEMP/hub"
           test "$(hub --version)" = "hub $(python tools/packages.py version)"
           hub init
           hub check
