@@ -1,8 +1,13 @@
+format: 2
+recipes:
 - id: env-set
   intent: Définir une variable d'environnement pour la session
   tags:
   - environnement
   - variable
+  see_also:
+  - env-get
+  - env-list
   params:
     name:
       help: Nom de la variable
@@ -13,10 +18,14 @@
     pwsh: $env:{{name}} = "{{value}}"
     cmd: set {{name}}={{value}}
     fish: set -gx {{name}} "{{value}}"
+    nu: $env.{{name}} = "{{value}}"
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: env-get
   intent: Lire une variable d'environnement
   tags:
@@ -29,10 +38,14 @@
     bash: printenv {{name}}
     pwsh: $env:{{name}}
     cmd: echo %{{name}}%
+    nu: $env.{{name}}
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: env-list
   intent: Lister les variables d'environnement, triées
   tags:
@@ -42,10 +55,14 @@
     bash: env | sort
     pwsh: 'Get-ChildItem Env: | Sort-Object Name'
     cmd: set
+    nu: $env | transpose name value | sort-by name
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: path-show
   intent: Afficher le PATH, une entrée par ligne
   tags:
@@ -56,10 +73,15 @@
     bash: echo "$PATH" | tr ':' '\n'
     pwsh: $env:Path -split ';'
     cmd: echo %PATH:;=&echo.%
+    fish: string join \n $PATH
+    nu: $env.PATH | to text
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: alias-create
   intent: Créer un alias pour la session
   tags:
@@ -76,10 +98,14 @@
     bash: alias {{name}}='{{command}}'
     pwsh: function {{name}} { {{command}} @args }
     cmd: doskey {{name}}={{command}} $*
+    nu: alias {{name}} = {{command}}
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: reload-profile
   intent: Recharger le fichier de profil du shell
   tags:
@@ -90,3 +116,54 @@
     zsh: source ~/.zshrc
     fish: source ~/.config/fish/config.fish
     pwsh: . $PROFILE
+    nu: exec nu
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+- id: venv-create
+  intent: Créer un environnement virtuel Python
+  tags:
+  - python
+  - environnement
+  - venv
+  see_also:
+  - venv-activate
+  params:
+    path:
+      default: .venv
+      help: Dossier de l'environnement
+      quote: true
+  variants:
+    any: python -m venv {{path}}
+    bash: python3 -m venv {{path}}
+    bash@windows: python -m venv {{path}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+  - cmd
+  - bash@windows
+- id: venv-activate
+  intent: Activer l'environnement virtuel Python du dossier
+  tags:
+  - python
+  - environnement
+  - venv
+  see_also:
+  - venv-create
+  params:
+    path:
+      default: .venv
+      help: Dossier de l'environnement
+      quote: true
+  variants:
+    bash: source {{path}}/bin/activate
+    bash@windows: source {{path}}/Scripts/activate
+    fish: source {{path}}/bin/activate.fish
+    pwsh: '& {{path}}/bin/Activate.ps1'
+    pwsh@windows: '& {{path}}/Scripts/Activate.ps1'
+    cmd: '{{path}}\Scripts\activate.bat'

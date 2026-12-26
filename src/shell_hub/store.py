@@ -1,35 +1,65 @@
-"""The recipe store: YAML files in a folder kept in git.
+"""The recipe stores: folders of YAML files, read together.
 
-A file is a list of recipes. A recipe is an intent with one spelling per
-shell:
+Three kinds of store, the first that knows an id wins:
 
+1. personal: `~/.hub/recipes`, the only one the hub writes to;
+2. team: each folder of `~/.hub/team/` (a clone, for example), then the folders of $HUB_TEAM_STORES;
+3. seeds: read from the installed package, so that an upgrade brings them.
+
+What a person says about a recipe of a team or of the seeds (seen working here, not wanted) goes to
+`~/.hub/marks.yaml`; changing such a recipe makes a personal copy of it.
+
+A file holds a format number and a list of recipes. A recipe is an intent with one spelling per shell:
+
+    format: 2
+    recipes:
     - id: port-listen
       intent: Voir qui écoute sur un port
       tags: [réseau, port]
+      aliases: [who-listens]
+      see_also: [kill-pid]
+      needs: {bash: ss}
       params:
         port: {default: "8080", help: Numéro du port}
       variants:
         bash: ss -ltnp | grep :{{port}}
+        bash@macos: lsof -nP -iTCP:{{port}} -sTCP:LISTEN
         pwsh: Get-NetTCPConnection -LocalPort {{port}}
         cmd: netstat -ano | findstr :{{port}}
       verified: [bash]
 
+A bare list is format 1, still read; a file is written in the current format the next time the hub changes it.
+`bash@macos` is the spelling of bash on one system (linux, macos, windows); left empty, the recipe has none there.
+`needs` names the programs a recipe calls, for every shell or by spelling.
+
 `{{name}}` is a parameter. Anything else between braces (a PowerShell script
 block, a Go template such as `{{.Names}}`) is left as written. A parameter
 marked `quote: true` (a path, an address) gets quotes when its value needs them.
+`choices: [a, b]` lists the only values a parameter takes; `choices_from: "command"` names a command whose lines
+are offered as values (see choices.py).
 """
 
 from __future__ import annotations
 
 import os
 import re
+import shutil
+import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import lru_cache
+from importlib import resources
 from pathlib import Path
 
 import yaml
 
 from .secrets import looks_secret
 
+FORMAT = 2  # the format this version writes, and the newest it reads
+
+_Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # the C one is ten times faster, when PyYAML has it
+
+SYSTEMS = ("linux", "macos", "windows")
 SHELLS = ("any", "bash", "zsh", "fish", "pwsh", "cmd", "nu")
 
 # Which spellings a shell can run, best first.
@@ -42,6 +72,7 @@ FALLBACK = {
     "nu": ("nu", "any"),
 }
 
+PARAM_KEYS = {"default", "help", "quote", "choices", "choices_from"}
 PARAM = re.compile(r"\{\{([a-z_][a-z0-9_]*)\}\}")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _POSIX = ("bash", "zsh", "fish")
@@ -53,8 +84,16 @@ _CMD_VARIABLE = re.compile(r"(?=%([^%:]+)[%:])")
 _CMD_NAMES = {"CD", "DATE", "TIME", "RANDOM", "ERRORLEVEL", "CMDEXTVERSION", "CMDCMDLINE", "HIGHESTNUMANODENUMBER"}
 
 
+def current_system() -> str:
+    """linux, macos or windows; $HUB_SYSTEM decides when it is set."""
+    forced = os.environ.get("HUB_SYSTEM")
+    if forced in SYSTEMS:
+        return forced
+    return {"win32": "windows", "cygwin": "windows", "darwin": "macos"}.get(sys.platform, "linux")
+
+
 def _family(shell: str) -> str:
-    return "posix" if shell in _POSIX else shell if shell == "pwsh" else "cmd"
+    return "posix" if shell in _POSIX else shell if shell in ("pwsh", "nu") else "cmd"
 
 
 # What each family reads as more than one plain word. A comma makes a list outside POSIX shells; inside them
@@ -63,6 +102,7 @@ _SPLITS = {
     "posix": re.compile(r"[\s&|;()<>'`\\]|^#"),
     "pwsh": re.compile("[\\s&|;()<>'`,{}\u2018-\u201e]|^[#@]"),
     "cmd": re.compile(r"[\s&|;()<>',`]"),
+    "nu": re.compile(r"[\s&|;()<>'`,{}\[\]]|^[#$^]"),
 }
 # What shows that the person already wrote the value for the shell: quotes, escapes, an expression.
 _AS_TYPED = {
@@ -73,6 +113,7 @@ _AS_TYPED = {
     "pwsh": re.compile(r"""["]|^'.*'$|`[\s&|;()<>',`]|^@?\(.*\)$|[\\/]'[^']*'($|[\\/])"""
                        r"""|^\(((Get|Join|Resolve|Split)-\w+|\$\w).*\)\.\w+$""", re.IGNORECASE),
     "cmd": re.compile(r"""["]|\^[&|<>()^]"""),
+    "nu": re.compile(r"""["]|^'[^']*'$|^`[^`]*`$|^\$|^\(.*\)$"""),
 }
 
 
@@ -128,6 +169,10 @@ def quoted(value: str, shell: str) -> str:
         return _quoted_address(value, shell)
     if _AS_TYPED[family].search(value) or not _SPLITS[family].search(value):
         return value
+    if family == "nu":  # between single quotes nothing is replaced; between double quotes a backslash escapes
+        if "'" not in value:
+            return f"'{value}'"
+        return '"' + value.replace("\\", "\\\\") + '"'
     shorter = value.rstrip("\\")
     if shorter and not shorter.endswith(":"):  # C:\ keeps its backslash: without it, it is another folder
         value = shorter
@@ -159,13 +204,45 @@ class Recipe:
     danger: bool = False
     notes: str = ""
     source: Path | None = None
+    aliases: list[str] = field(default_factory=list)
+    see_also: list[str] = field(default_factory=list)
+    needs: dict[str, list[str]] = field(default_factory=dict)  # spelling key -> programs; "" for every spelling
+    store: str = ""  # personal, team:<name> or seeds
+    hides: list[str] = field(default_factory=list)  # the stores whose recipe of the same id this one replaces
 
-    def variant_for(self, shell: str) -> tuple[str, str] | None:
-        """The (spelling key, command) this shell runs, or None."""
-        for key in FALLBACK.get(shell, (shell, "any")):
-            if key in self.variants:
-                return key, self.variants[key]
+    def variant_for(self, shell: str, system: str | None = None) -> tuple[str, str] | None:
+        """The (spelling key, command) this shell runs on this system (default: the current one), or None."""
+        system = current_system() if system is None else system
+        for base in FALLBACK.get(shell, (shell, "any")):
+            for key in (f"{base}@{system}", base):
+                if key in self.variants:
+                    command = self.variants[key]
+                    return (key, command) if command.strip() else None
         return None
+
+    def mark_for(self, shell: str, system: str | None = None) -> str | None:
+        """What `verified` holds once this shell's spelling was seen working: bash, or bash@macos when the
+        spelling is that system's own."""
+        system = current_system() if system is None else system
+        found = self.variant_for(shell, system)
+        if found is None:
+            return None
+        return f"{shell}@{system}" if "@" in found[0] else shell
+
+    def is_verified(self, shell: str, system: str | None = None) -> bool:
+        return self.mark_for(shell, system) in self.verified
+
+    def tools_for(self, shell: str) -> list[str]:
+        """The programs this shell's spelling needs."""
+        found = self.variant_for(shell)
+        if found is None:
+            return []
+        own = self.needs.get(found[0], self.needs.get(found[0].partition("@")[0], []))
+        return list(dict.fromkeys([*self.needs.get("", []), *own]))
+
+    def missing_tools(self, shell: str) -> list[str]:
+        """The programs this shell's spelling needs and this machine does not have."""
+        return [tool for tool in self.tools_for(shell) if not _installed(tool, os.environ.get("PATH", ""))]
 
     def render(self, shell: str, values: dict[str, str] | None = None) -> str:
         """The command for this shell with its parameters filled in."""
@@ -181,6 +258,9 @@ class Recipe:
             if value is None:
                 raise StoreError(f"{self.id}: parameter {name} has no value")
             value = str(value)
+            fixed = self.fixed_choices(name)
+            if fixed and value not in fixed:
+                raise StoreError(f"{self.id}: parameter {name} takes one of: {', '.join(fixed)}")
             if not spec.get("quote"):
                 return value
             if _inside_quotes(match.string[:match.start()], shell):
@@ -188,6 +268,11 @@ class Recipe:
             return quoted(value, shell)
 
         return PARAM.sub(fill, found[1])
+
+    def fixed_choices(self, name: str) -> list[str]:
+        """The only values this parameter takes; empty when it takes any."""
+        found = (self.params.get(name) or {}).get("choices")
+        return [str(c) for c in found] if isinstance(found, list) else []
 
     def params_in(self, shell: str) -> list[str]:
         """Parameter names used by this shell's spelling, in order, once each."""
@@ -202,8 +287,12 @@ class Recipe:
 
     def to_dict(self) -> dict:
         out: dict = {"id": self.id, "intent": self.intent}
-        if self.tags:
-            out["tags"] = list(self.tags)
+        for key in ("aliases", "tags", "see_also"):
+            if getattr(self, key):
+                out[key] = list(getattr(self, key))
+        if self.needs:
+            out["needs"] = list(self.needs[""]) if set(self.needs) == {""} else {
+                k: list(v) for k, v in self.needs.items()}
         if self.params:
             out["params"] = self.params
         out["variants"] = dict(self.variants)
@@ -222,61 +311,249 @@ def hub_home() -> Path:
 
 
 def store_dir() -> Path:
+    """The personal store."""
     return hub_home() / "recipes"
 
 
-def _recipe(raw: object, source: Path) -> Recipe:
+def seeds_dir() -> Path:
+    return Path(str(resources.files("shell_hub").joinpath("seeds")))
+
+
+def stores() -> list[tuple[str, Path]]:
+    """(name, folder) of every store that exists, the one that wins first."""
+    found = [("personal", store_dir())]
+    team = hub_home() / "team"
+    folders = sorted(p for p in team.iterdir() if p.is_dir()) if team.is_dir() else []
+    folders += [Path(p).expanduser() for p in os.environ.get("HUB_TEAM_STORES", "").split(os.pathsep) if p.strip()]
+    for folder in folders:
+        inner = folder / "recipes"  # a clone may hold more than recipes
+        found.append((f"team:{folder.name}", inner if inner.is_dir() else folder))
+    found.append(("seeds", seeds_dir()))
+    return [(name, path) for name, path in found if path.is_dir()]
+
+
+@lru_cache(maxsize=None)
+def _installed(tool: str, path: str) -> bool:
+    return shutil.which(tool, path=path) is not None
+
+
+def usable(recipes: list[Recipe], shell: str) -> tuple[list[Recipe], list[Recipe]]:
+    """(recipes this shell can run on this machine, recipes it could run if a program were installed)."""
+    runs = [r for r in recipes if r.variant_for(shell)]
+    lacking = [r for r in runs if r.missing_tools(shell)]
+    return [r for r in runs if r not in lacking], lacking
+
+
+def lookup(recipes: list[Recipe], name: str) -> Recipe:
+    """The recipe with this id, else the one with this alias."""
+    for r in recipes:
+        if r.id == name:
+            return r
+    for r in recipes:
+        if name in r.aliases:
+            return r
+    raise StoreError(f"no recipe with id {name}")
+
+
+def _names(raw: object) -> list[str]:
+    return [str(n) for n in raw] if isinstance(raw, list) else [str(raw)] if raw else []
+
+
+def _recipe(raw: object, source: Path | None) -> Recipe:
     if not isinstance(raw, dict):
         raise StoreError(f"{source}: a recipe must be a mapping")
-    unknown = set(raw) - {"id", "intent", "tags", "params", "variants", "verified", "danger", "notes"}
+    who = f"{source}: {raw.get('id', '?')}"
+    unknown = {str(k) for k in raw} - {"id", "intent", "aliases", "tags", "see_also", "needs", "params", "variants",
+                                       "verified", "danger", "notes"}
     if unknown:
-        raise StoreError(f"{source}: {raw.get('id', '?')}: unknown keys {sorted(unknown)}")
+        raise StoreError(f"{who}: unknown keys {sorted(unknown)}")
     params = raw.get("params") or {}
     if not isinstance(params, dict):
-        raise StoreError(f"{source}: {raw.get('id', '?')}: params must be a mapping")
+        raise StoreError(f"{who}: params must be a mapping")
     variants = raw.get("variants") or {}
     if not isinstance(variants, dict):
-        raise StoreError(f"{source}: {raw.get('id', '?')}: variants must be a mapping")
+        raise StoreError(f"{who}: variants must be a mapping")
+    needs = raw.get("needs") or {}
     return Recipe(
         id=str(raw.get("id") or ""),
         intent=str(raw.get("intent") or ""),
-        variants={str(k): str(v) for k, v in variants.items()},
-        tags=[str(t) for t in raw.get("tags") or []],
+        variants={str(k): "" if v is None else str(v) for k, v in variants.items()},
+        aliases=_names(raw.get("aliases")),
+        tags=_names(raw.get("tags")),
+        see_also=_names(raw.get("see_also")),
+        needs={str(k): _names(v) for k, v in needs.items()} if isinstance(needs, dict) else {"": _names(needs)},
         params={str(k): (v if isinstance(v, dict) else {"default": v}) for k, v in params.items()},
-        verified=[str(s) for s in raw.get("verified") or []],
+        verified=_names(raw.get("verified")),
         danger=bool(raw.get("danger", False)),
         notes=str(raw.get("notes") or ""),
         source=source,
     )
 
 
-def load_file(path: Path) -> list[Recipe]:
+# What turns the recipes of one format into the next one's. Format 2 only added the number and optional keys, so
+# there is nothing to rewrite; the next format puts its own function here and old files follow by themselves.
+_MIGRATIONS: dict[int, Callable[[list], list]] = {1: lambda recipes: recipes}
+
+
+def parse(text: str, source: Path | None = None) -> list[Recipe]:
+    """The recipes of a file's text, whatever format it was written in."""
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = yaml.load(text, Loader=_Loader)
     except yaml.YAMLError as exc:
-        raise StoreError(f"{path}: {exc}") from exc
+        raise StoreError(f"{source}: {exc}") from exc
     if data is None:
         return []
+    written = 1
+    if isinstance(data, dict) and "format" in data:
+        unknown = {str(k) for k in data} - {"format", "recipes"}
+        written, data = data["format"], data.get("recipes") or []
+        if not isinstance(written, int) or isinstance(written, bool) or written < 1:
+            raise StoreError(f"{source}: format must be a whole number")
+        if written > FORMAT:
+            raise StoreError(f"{source}: written by a newer hub (format {written}, this one reads up to {FORMAT}): "
+                             "update hub")
+        if unknown:
+            raise StoreError(f"{source}: unknown keys {sorted(unknown)}")
     if not isinstance(data, list):
-        raise StoreError(f"{path}: the file must hold a list of recipes")
-    return [_recipe(raw, path) for raw in data]
+        raise StoreError(f"{source}: the file must hold a list of recipes")
+    for step in range(written, FORMAT):
+        data = _MIGRATIONS[step](data)
+    return [_recipe(raw, source) for raw in data]
 
 
-def load(directory: Path | None = None) -> list[Recipe]:
-    """Every recipe of the store, files read in name order."""
-    directory = directory or store_dir()
+def read_text(path: Path) -> str:
+    """The text of a UTF-8 file, with or without the mark some Windows editors put first."""
+    try:
+        return path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as exc:
+        # `>` and Set-Content in Windows PowerShell 5.1 write UTF-16 or the local code page
+        raise StoreError(f"{path}: not a UTF-8 file: save it again as UTF-8") from exc
+    except OSError as exc:
+        raise StoreError(f"{path}: {exc}") from exc
+
+
+def load_file(path: Path) -> list[Recipe]:
+    return parse(read_text(path), path)
+
+
+def _files(directory: Path) -> list[Path]:
+    """The recipe files of a folder in name order; hidden folders (.git, .github) hold none."""
+    return [p for p in sorted(directory.rglob("*.yaml"))
+            if not any(part.startswith(".") for part in p.relative_to(directory).parts)]
+
+
+def _marks_path() -> Path:
+    return hub_home() / "marks.yaml"
+
+
+def read_marks() -> tuple[dict[str, dict], list[str]]:
+    """(id -> {shell: the command seen working, or False}, ids not wanted), for recipes of the other stores.
+
+    The command is kept so that a mark falls by itself the day an upgrade changes the spelling.
+    """
+    path = _marks_path()
+    if not path.is_file():
+        return {}, []
+    try:
+        data = yaml.load(read_text(path), Loader=_Loader) or {}
+        verified = {str(k): dict(v) for k, v in (data.get("verified") or {}).items()}
+        return verified, [str(i) for i in data.get("hidden") or []]
+    except (yaml.YAMLError, AttributeError, TypeError, ValueError) as exc:
+        raise StoreError(f"{path}: {exc}") from exc
+
+
+def write_marks(verified: dict[str, dict], hidden: list[str]) -> None:
+    data = {"verified": {k: v for k, v in sorted(verified.items()) if v}, "hidden": sorted(set(hidden))}
+    _write(_marks_path(), _dump({k: v for k, v in data.items() if v}))
+
+
+def _apply_marks(recipe: Recipe, marks: dict) -> None:
+    for mark, command in marks.items():
+        shell, _, system = str(mark).partition("@")
+        if command is False:
+            recipe.verified = [v for v in recipe.verified if v != mark]
+        elif mark not in recipe.verified and recipe.variant_for(shell, system) in [
+                (key, command) for key in recipe.variants]:
+            recipe.verified.append(mark)
+
+
+def load(directory: Path | None = None, hidden: bool = False, broken: list[str] | None = None) -> list[Recipe]:
+    """Every recipe of a folder; without one, of every store, each id once, from the store that wins.
+
+    A team file that cannot be read is left out rather than stopping everything: it is reported on stderr, or added
+    to `broken` when a list is given. `hidden` also returns the recipes the person set aside with `hub rm`.
+    """
+    if directory is not None:
+        return [r for path in _files(directory) for r in load_file(path)] if directory.is_dir() else []
+    verified, unwanted = read_marks()
+    winners: dict[str, Recipe] = {}
     recipes: list[Recipe] = []
-    if not directory.is_dir():
-        return recipes
-    for path in sorted(directory.rglob("*.yaml")):
-        recipes.extend(load_file(path))
+    for name, folder in stores():
+        batch: list[Recipe] = []
+        for path in _files(folder):
+            try:
+                batch.extend(load_file(path))
+            except StoreError as exc:
+                if not name.startswith("team:"):
+                    raise
+                if broken is None:
+                    print(f"hub: left out, {exc}", file=sys.stderr)
+                else:
+                    broken.append(str(exc))
+        kept = []
+        for r in batch:
+            r.store = name
+            if r.id in winners:
+                if name not in winners[r.id].hides:
+                    winners[r.id].hides.append(name)
+                continue
+            if name != "personal":
+                if r.id in unwanted and not hidden:
+                    continue
+                _apply_marks(r, verified.get(r.id, {}))
+            kept.append(r)
+        # after the whole store is read: an id used twice in one store is a mistake for `problems` to report
+        for r in kept:
+            winners.setdefault(r.id, r)
+        recipes.extend(kept)
     return recipes
+
+
+def _param_problems(name: str, spec: dict) -> list[str]:
+    """What is wrong with the description of one parameter."""
+    out = [f"parameter {name}: unknown key {key}" for key in sorted(str(k) for k in set(spec) - PARAM_KEYS)]
+    if "choices" in spec and "choices_from" in spec:
+        out.append(f"parameter {name}: choices and choices_from exclude each other")
+    if "choices" in spec:
+        fixed = spec["choices"]
+        if not isinstance(fixed, list) or not fixed:
+            out.append(f"parameter {name}: choices must be a list of values")
+        elif not all(isinstance(c, (str, int, float)) and not isinstance(c, bool) for c in fixed):
+            # YAML reads yes, no, on and off as true or false
+            out.append(f"parameter {name}: write each choice as text, between quotes for words such as yes or no")
+        elif spec.get("default") is not None and str(spec["default"]) not in [str(c) for c in fixed]:
+            out.append(f"parameter {name}: the default is not one of the choices")
+    if "choices_from" in spec:
+        command = spec["choices_from"]
+        if not isinstance(command, str) or not command.strip() or len(command.splitlines()) > 1:
+            out.append(f"parameter {name}: choices_from must be a command on one line")
+        elif looks_secret(command):
+            out.append(f"parameter {name}: choices_from looks like it holds a secret")
+    return out
+
+
+def new_problems(before: list[Recipe], after: list[Recipe]) -> list[str]:
+    """The problems a change brings; those that were already there do not stand in its way."""
+    known = problems(before)
+    return [line for line in problems(after) if line not in known]
 
 
 def problems(recipes: list[Recipe]) -> list[str]:
     """What is wrong with these recipes, one line each; empty when valid."""
     out: list[str] = []
     seen: dict[str, Path | None] = {}
+    ids = {r.id for r in recipes}
+    aliases: dict[str, str] = {}
     for r in recipes:
         where = f"{r.source.name if r.source else '?'}: {r.id or '?'}"
         if not ID.match(r.id):
@@ -287,14 +564,32 @@ def problems(recipes: list[Recipe]) -> list[str]:
             seen[r.id] = r.source
         if not r.intent.strip():
             out.append(f"{where}: intent is empty")
-        if not r.variants:
+        for alias in r.aliases:
+            if not ID.match(alias):
+                out.append(f"{where}: alias {alias} must be lowercase letters, digits and dashes")
+            elif alias in ids:
+                out.append(f"{where}: alias {alias} is the id of a recipe")
+            elif aliases.setdefault(alias, r.id) != r.id:
+                out.append(f"{where}: alias {alias} already used by {aliases[alias]}")
+        if not any(command.strip() for command in r.variants.values()):
             out.append(f"{where}: no variant")
+        for key, tools in r.needs.items():
+            if key and key not in r.variants:
+                out.append(f"{where}: needs names {key}, which has no variant")
+            for tool in tools:
+                if not re.fullmatch(r"[\w.+-]+", tool):
+                    out.append(f"{where}: needs takes the name of a program, not {tool!r}")
         used: set[str] = set()
         for shell, command in r.variants.items():
-            if shell not in SHELLS:
+            base, at, system = shell.partition("@")
+            if base not in SHELLS:
                 out.append(f"{where}: unknown shell {shell}")
-            if not command.strip():
+            if at and system not in SYSTEMS:
+                out.append(f"{where}: unknown system in {shell}: use {', '.join(SYSTEMS)}")
+            if not at and not command.strip():
                 out.append(f"{where}: empty {shell} variant")
+            if any(ord(c) < 32 and c not in "\n\t" or ord(c) == 127 for c in command):
+                out.append(f"{where}: the {shell} variant holds a control character")
             if looks_secret(command):
                 out.append(f"{where}: the {shell} variant looks like it holds a secret")
             used.update(PARAM.findall(command))
@@ -302,16 +597,105 @@ def problems(recipes: list[Recipe]) -> list[str]:
             out.append(f"{where}: parameter {name} is used but not declared")
         for name in sorted(set(r.params) - used):
             out.append(f"{where}: parameter {name} is declared but not used")
+        for name, spec in r.params.items():
+            out.extend(f"{where}: {line}" for line in _param_problems(name, spec))
         for shell in r.verified:
-            if shell not in FALLBACK:
+            base, at, system = shell.partition("@")
+            if base not in FALLBACK or (at and system not in SYSTEMS):
                 out.append(f"{where}: verified names an unknown shell {shell}")
     return out
 
 
-def save_file(path: Path, recipes: list[Recipe]) -> None:
-    """Write a recipe file whole. Comments in the file are not kept."""
+def _dump(data: object) -> str:
+    return yaml.safe_dump(data, allow_unicode=True, sort_keys=False, width=100)
+
+
+def dump(recipes: list[Recipe]) -> str:
+    """The text of a recipe file."""
+    return _dump({"format": FORMAT, "recipes": [r.to_dict() for r in recipes]})
+
+
+def _write(path: Path, text: str) -> None:
+    """Write a file whole or not at all: a power cut must not leave half a store."""
+    path = path.resolve()  # a file linked from elsewhere stays a link
     path.parent.mkdir(parents=True, exist_ok=True)
-    text = yaml.safe_dump(
-        [r.to_dict() for r in recipes], allow_unicode=True, sort_keys=False, width=100
-    )
-    path.write_text(text, encoding="utf-8", newline="\n")
+    draft = path.with_name(path.name + ".draft")
+    try:
+        draft.write_text(text, encoding="utf-8", newline="\n")
+        os.replace(draft, path)
+    except OSError as exc:
+        raise StoreError(f"{path}: {exc}") from exc
+
+
+def _is_personal(path: Path) -> bool:
+    """False for a file of the seeds or of a team."""
+    path = path.resolve()
+    return not any(path.is_relative_to(folder.resolve()) for name, folder in stores() if name != "personal")
+
+
+def save_file(path: Path, recipes: list[Recipe]) -> None:
+    """Write a recipe file whole. Comments in the file are not kept.
+
+    A file of the seeds or of a team is never written: the recipes that changed go to the personal store, where they
+    win over the original.
+    """
+    if _is_personal(path):
+        _write(path, dump(recipes))
+        return
+    before = {r.id: r.to_dict() for r in load_file(path)}
+    for r in recipes:
+        if before.get(r.id) != r.to_dict():
+            put(r)
+
+
+def store_file(name: str) -> Path:
+    """The path of a file of the personal store, from the name a person gives."""
+    path = store_dir() / (name if name.endswith(".yaml") else name + ".yaml")
+    if not path.resolve().is_relative_to(store_dir().resolve()):
+        raise StoreError(f"{name}: not a file of the store")
+    return path
+
+
+def _holding(recipe_id: str) -> tuple[Path, list[Recipe]] | None:
+    """The personal file that holds this recipe, with its content."""
+    for path in _files(store_dir()) if store_dir().is_dir() else []:
+        content = load_file(path)
+        if any(r.id == recipe_id for r in content):
+            return path, content
+    return None
+
+
+def put(recipe: Recipe, file: str = "local", old_id: str | None = None) -> Path:
+    """Write one recipe in the personal store: in place when it (or `old_id`) is there, else at the end of `file`."""
+    old_id = old_id or recipe.id
+    held = _holding(old_id)
+    if held:
+        path, content = held
+        content = [recipe if r.id == old_id else r for r in content]
+    else:
+        path = store_file(file)
+        content = (load_file(path) if path.is_file() else []) + [recipe]
+    _write(path, dump(content))
+    return path
+
+
+def take_out(recipe_id: str) -> Path | None:
+    """Remove a recipe from the personal store; None when it is not there."""
+    held = _holding(recipe_id)
+    if held is None:
+        return None
+    path, content = held
+    _write(path, dump([r for r in content if r.id != recipe_id]))
+    return path
+
+
+def move(recipe: Recipe, file: str, old_id: str) -> Path:
+    """Put a personal recipe, known until now as `old_id`, in this file of the store."""
+    target, held = store_file(file), _holding(old_id)
+    if held is None or held[0].resolve() == target.resolve():
+        return put(recipe, file, old_id)
+    path, content = held
+    # written in its new place first: a stop between the two leaves it twice, never lost
+    _write(target, dump((load_file(target) if target.is_file() else []) + [recipe]))
+    _write(path, dump([r for r in content if r.id != old_id]))
+    return target
