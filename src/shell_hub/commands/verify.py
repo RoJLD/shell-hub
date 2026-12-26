@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 
+from ..messages import t
 from ..store import (
     StoreError,
     lookup,
@@ -19,7 +20,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
     recipe = lookup(load_checked(), args.id)
     mark = recipe.mark_for(shell)
     if mark is None:
-        raise StoreError(f"{recipe.id} has no spelling for {shell}")
+        raise StoreError(t("{id} has no spelling for {shell}", id=recipe.id, shell=shell))
     if recipe.store == "personal":
         recipe.verified = [v for v in recipe.verified if v != mark] + ([] if args.undo else [mark])
         put(recipe)
@@ -27,7 +28,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
         verified, hidden = read_marks()
         verified.setdefault(recipe.id, {})[mark] = False if args.undo else recipe.variant_for(shell)[1]
         write_marks(verified, hidden)
-    print(f"{recipe.id}: {'no longer ' if args.undo else ''}verified in {mark}")
+    print(t("{id}: no longer verified in {mark}", id=recipe.id, mark=mark) if args.undo
+          else t("{id}: verified in {mark}", id=recipe.id, mark=mark))
     return 0
 
 

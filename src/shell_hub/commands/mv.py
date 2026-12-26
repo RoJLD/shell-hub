@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 
+from ..messages import t
 from ..store import (
     StoreError,
     load,
@@ -27,7 +28,7 @@ def rename(old_id: str, new_id: str) -> None:
 
 def cmd_mv(args: argparse.Namespace) -> int:
     if not args.new_id and not args.file:
-        raise StoreError("give a new id, or --file to move the recipe to another file")
+        raise StoreError(t("give a new id, or --file to move the recipe to another file"))
     recipes = load()
     recipe = lookup(recipes, args.id)
     old_id, new_id = recipe.id, args.new_id or recipe.id
@@ -44,10 +45,11 @@ def cmd_mv(args: argparse.Namespace) -> int:
         if new_id != old_id:
             verified, hidden = read_marks()
             write_marks(verified, [*hidden, old_id])
-            print(f"{old_id} comes from {recipe.store}: {new_id} is your copy of it, and {old_id} is hidden")
+            print(t("{old_id} comes from {store}: {new_id} is your copy of it, and {old_id} is hidden", old_id=old_id,
+                    store=recipe.store, new_id=new_id))
     if new_id != old_id:
         rename(old_id, new_id)
-    print(f"{new_id} is in {path}")
+    print(t("{new_id} is in {path}", new_id=new_id, path=path))
     return 0
 
 

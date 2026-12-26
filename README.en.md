@@ -75,9 +75,11 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub translate <id> --to cmd` | Asks a model for the spelling in another shell, then asks you to confirm; `--all` takes every recipe without one |
 | `hub ask "<what you want to do>"` | Asks a model for a new recipe, then asks you to confirm |
 | `hub explain "<command>"` | Asks a model what a command does, or a recipe by its `id`, piece by piece |
-| `hub history --shell pwsh` | Sorts the history and writes nothing: commands typed often and still in use, folders you go to, lines written by tools. `--sort count` or `recent`, `--recent 2000` for the end of the file |
+| `hub history --shell pwsh` | Sorts the history and writes nothing: commands typed often and still in use, folders you go to, lines written by tools. `--sort count` or `recent`, `--recent 2000` for the end of the file, `--since 30` for the last days when the shell writes dates (not PowerShell) |
+| `hub history --add docker` | Makes a recipe of a line of the history that holds this word, after you confirm |
+| `hub history --zoxide` | Prints the `zoxide add` lines that teach your frequent folders to zoxide, for you to paste |
 | `hub update` | Installs the latest version; `--check` only says whether there is one |
-| `hub stats` | Counts the picks per day, to know whether the tool is of use |
+| `hub stats` | Counts the picks per day and per shell, to know whether the tool is of use. `--never` lists the recipes nobody picked, `--prune 90` forgets what is older than 90 days |
 
 `hub <command> --help` gives the options of each command, with examples.
 
@@ -87,7 +89,7 @@ These are environment variables, all optional.
 
 | Variable | What it does |
 | --- | --- |
-| `HUB_LANG` | `fr` puts the help of `hub` in French; English without it. `hub explain` answers in that language too, or without it in the system's. The other messages are in English only for now |
+| `HUB_LANG` | `fr` puts the help and the messages of `hub` in French; English without it. `hub explain` answers in that language too, or without it in the system's. Only the errors about a mistyped option stay partly in English |
 | `HUB_HOME` | The hub's folder, instead of `~/.hub` |
 | `HUB_SHELL` | The shell to write for when `--shell` is not given |
 | `HUB_PICKER` | `fzf`, `builtin` (the built-in picker) or `list` (the numbered list) forces the way to choose |

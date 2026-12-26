@@ -6,6 +6,7 @@ import argparse
 import sys
 
 from .. import usage
+from ..messages import t
 from ..search import rank
 from ..store import usable
 from ._common import SHELLS, detect_shell, load_checked, one_line
@@ -22,12 +23,12 @@ def cmd_find(args: argparse.Namespace) -> int:
         found = r.variant_for(shell)
         mark = "✓" if r.is_verified(shell) else " "
         print(f"{r.id:<24} {mark} {r.intent}")
-        print(f"{'':<27}{one_line(found[1]) if found else '(no spelling for ' + shell + ')'}")
+        print(f"{'':<27}" + (one_line(found[1]) if found else t("(no spelling for {shell})", shell=shell)))
     left_out = rank(words, lacking, shell)
     if left_out:
         tools = sorted({tool for r in left_out for tool in r.missing_tools(shell)})
-        print(f"{len(left_out)} more need a program not found here ({', '.join(tools)}): --all shows them",
-              file=sys.stderr)
+        print(t("{count} more need a program not found here ({tools}): --all shows them", count=len(left_out),
+                tools=", ".join(tools)), file=sys.stderr)
     elif not ranked:  # nothing for these words anywhere: a recipe to write one day
         usage.record_empty(words, shell)
     return 0 if ranked else 1

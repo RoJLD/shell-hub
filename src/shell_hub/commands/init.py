@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from ..messages import t
 from ..store import (
     Recipe,
     StoreError,
@@ -76,8 +77,8 @@ def _take_out_copies(path: Path, seeds: dict[str, Recipe]) -> int:
             path.unlink()
     except OSError as exc:
         raise StoreError(f"{path}: {exc}") from exc
-    print(f"{path.name}: {len(copies)} copies of seed recipes taken out, {len(rest)} recipes of yours kept; "
-          f"the file as it was is {backup.name}")
+    print(t("{name}: {count} copies of seed recipes taken out, {kept} recipes of yours kept; the file as it was is "
+            "{backup}", name=path.name, count=len(copies), kept=len(rest), backup=backup.name))
     return len(copies)
 
 
@@ -92,11 +93,12 @@ def cmd_init(args: argparse.Namespace) -> int:
         try:
             _take_out_copies(path, seeds)
         except StoreError as exc:
-            print(f"left as it is: {exc}")
-    print(f"{target}: your recipes; the {len(seeds)} seed recipes are read from the installed hub")
-    print("keep it in a private git repo:   hub sync init --remote <address>")
-    print("PowerShell:       add to $PROFILE:   Invoke-Expression (& hub shell-init pwsh | Out-String)")
-    print("bash (Git Bash, WSL): add to ~/.bashrc:  eval \"$(hub shell-init bash)\"")
+            print(t("left as it is: {exc}", exc=exc))
+    print(t("{folder}: your recipes; the {count} seed recipes are read from the installed hub", folder=target,
+            count=len(seeds)))
+    print(t("keep it in a private git repo:   hub sync init --remote <address>"))
+    print(t("PowerShell:       add to $PROFILE:   Invoke-Expression (& hub shell-init pwsh | Out-String)"))
+    print(t("bash (Git Bash, WSL): add to ~/.bashrc:  eval \"$(hub shell-init bash)\""))
     return 0
 
 

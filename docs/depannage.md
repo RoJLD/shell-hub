@@ -67,7 +67,7 @@ numérotée quand ce sélecteur ne peut pas s'ouvrir. C'est toujours le cas dans
 installé mais pas utilisé, `hub doctor` dit s'il est trouvé : sinon, il manque au `PATH` de ce shell. Pour imposer un
 choix, mets `HUB_PICKER` à `fzf`, `builtin` ou `list`.
 
-**`nothing matches`.** Aucune recette de ce shell ne correspond à ce qui est tapé sur la ligne. Si l'une d'elles
+**`rien ne correspond` (`nothing matches`).** Aucune recette de ce shell ne correspond à ce qui est tapé sur la ligne. Si l'une d'elles
 convient mais que son programme n'est pas installé, le message le nomme.
 
 ## Profils
@@ -104,7 +104,7 @@ Ouvre ensuite un nouveau terminal.
 
 ## Encodage
 
-**`not a UTF-8 file: save it again as UTF-8`.** Le fichier de recettes nommé dans le message n'est pas en UTF-8. Dans Windows
+**`ce fichier n'est pas en UTF-8` (`not a UTF-8 file: save it again as UTF-8`).** Le fichier de recettes nommé dans le message n'est pas en UTF-8. Dans Windows
 PowerShell 5.1, `>` et `Out-File` écrivent en UTF-16, et `Set-Content` dans la page de code de Windows
 ([détail](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_character_encoding)).
 Ouvre-le dans un éditeur et enregistre-le en UTF-8, avec ou sans BOM. Pour un export, `hub export -o fichier.yaml`

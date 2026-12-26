@@ -9,24 +9,27 @@ import subprocess
 
 from .. import picker, usage
 from ..choices import choices_for
+from ..messages import t
 from ..search import rank
 from ..store import Recipe, usable
 from ._common import SHELLS, Tty, detect_shell, find, load_checked, one_line
 
 
-def _choose_fzf(ranked: list[Recipe], shell: str, query: str) -> Recipe | None:
+def _choose_fzf(ranked: list[Recipe], shell: str, query: str) -> tuple[Recipe | None, str]:
+    """(the recipe chosen in fzf or None, what was typed in fzf when it closed)."""
     lines = [f"{r.id}\t{r.intent}\t{one_line(r.variant_for(shell)[1])}" for r in ranked]
     try:
         done = subprocess.run(
             ["fzf", "--delimiter", "\t", "--with-nth", "2,3", "--query", query, "--height", "40%",
-             "--reverse", "--prompt", "hub> "],
+             "--reverse", "--prompt", "hub> ", "--print-query"],
             input="\n".join(lines), stdout=subprocess.PIPE, text=True, encoding="utf-8",
         )
     except OSError:
-        return None
-    if done.returncode != 0 or not done.stdout.strip():
-        return None
-    return find(ranked, done.stdout.split("\t", 1)[0].strip())
+        return None, query
+    typed, _, picked = done.stdout.partition("\n")
+    if done.returncode != 0 or not picked.strip():
+        return None, typed
+    return find(ranked, picked.split("\t", 1)[0].strip()), typed
 
 
 def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15) -> Recipe | None:
@@ -36,17 +39,28 @@ def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15) ->
         tty.say(f"{i:>3} {picker.label(r, shell)}")
         tty.say(f"     {one_line(r.variant_for(shell)[1])}")
     if len(ranked) > limit:
-        tty.say(f"     … {len(ranked) - limit} more: type more words to narrow")
-    answer = tty.ask(f"hub> number (1-{len(shown)}), empty to cancel: ")
+        tty.say(t("     … {count} more: type more words to narrow", count=len(ranked) - limit))
+    answer = tty.ask(t("hub> number (1-{last}), empty to cancel: ", last=len(shown)))
     if not answer or not answer.isdigit() or not 1 <= int(answer) <= len(shown):
         return None
     return shown[int(answer) - 1]
 
 
+def _note_empty(query: str, shell: str, recipes: list[Recipe], lacking: list[Recipe]) -> None:
+    """Remember a search no recipe answers, so that `hub stats` can tell which recipes are missing.
+
+    Not when a recipe exists and only its program is missing here: the recipe is not what lacks.
+    """
+    if query.strip() and not rank(query, recipes, shell) and not rank(query, lacking, shell):
+        usage.record_empty(query, shell)
+
+
 def _nothing(tty: Tty, query: str, shell: str, lacking: list[Recipe]) -> None:
-    tty.say(f"hub: nothing matches « {query} » for {shell}")
+    _note_empty(query, shell, [], lacking)
+    tty.say(t("hub: nothing matches « {query} » for {shell}", query=query, shell=shell))
     for r in rank(query, lacking, shell)[:3] if query.strip() else []:
-        tty.say(f"hub: {r.id} would match, but {', '.join(r.missing_tools(shell))} is not installed here")
+        tty.say(t("hub: {id} would match, but {tools} is not installed here", id=r.id,
+                  tools=', '.join(r.missing_tools(shell))))
 
 
 def _ask_param(tty: Tty, recipe: Recipe, name: str, shown: int = 20) -> str | None:
@@ -59,10 +73,10 @@ def _ask_param(tty: Tty, recipe: Recipe, name: str, shown: int = 20) -> str | No
     for i, value in enumerate(offered[:shown], 1):
         tty.say(f"{i:>3}  {value}")
     if len(offered) > shown:
-        tty.say(f"     … {len(offered) - shown} more: type the value")
+        tty.say(t("     … {count} more: type the value", count=len(offered) - shown))
     how = ""
     if offered:
-        how = " number or value" if closed else " number, or any value"
+        how = t(" number or value") if closed else t(" number, or any value")
     for _ in range(3):
         answer = tty.ask(f"{name}{hint}{shown_default}{how}: ")
         if answer is None:
@@ -70,11 +84,11 @@ def _ask_param(tty: Tty, recipe: Recipe, name: str, shown: int = 20) -> str | No
         if answer.isdigit() and answer not in offered and 1 <= int(answer) <= min(len(offered), shown):
             return offered[int(answer) - 1]
         if answer and closed and answer not in offered:
-            tty.say(f"hub: {name} takes one of: {', '.join(offered)}")
+            tty.say(t("hub: {name} takes one of: {values}", name=name, values=', '.join(offered)))
             continue
         if answer or default is not None:
             return answer
-        tty.say(f"hub: {name} needs a value")
+        tty.say(t("hub: {name} needs a value", name=name))
         return None
     return None
 
@@ -111,12 +125,17 @@ def cmd_pick(args: argparse.Namespace) -> int:
             if way == "fzf":
                 # fzf does its own matching: give it every recipe, the best first.
                 rest = [r for r in rank("", recipes, shell, counts) if r not in ranked]
-                chosen = _choose_fzf(ranked + rest, shell, query)
+                chosen, typed = _choose_fzf(ranked + rest, shell, query)
+                if chosen is None:
+                    _note_empty(typed, shell, recipes, lacking)
             elif way == "builtin":
+                state = picker.Picker(recipes, shell, counts, query)
                 try:
-                    chosen = picker.run(picker.Picker(recipes, shell, counts, query))
+                    chosen = picker.run(state)
                 except picker.Unavailable:
                     continue
+                if chosen is None:  # the search as it stood when the picker closed, not each key on the way
+                    _note_empty(state.query, shell, recipes, lacking)
             elif not ranked:
                 _nothing(tty, query, shell, lacking)
                 return 1
@@ -133,10 +152,10 @@ def cmd_pick(args: argparse.Namespace) -> int:
             if value:
                 values[name] = value
         if chosen.danger:
-            tty.say("hub: this command deletes or overwrites: read it before you press Enter")
+            tty.say(t("hub: this command deletes or overwrites: read it before you press Enter"))
         if not chosen.is_verified(shell):
-            tty.say(f"hub: note: nobody has checked this one in {shell} yet. "
-                    f"If it works: hub verify {chosen.id} --shell {shell}")
+            tty.say(t("hub: note: nobody has checked this one in {shell} yet. If it works: hub verify {id} --shell "
+                      "{shell}", shell=shell, id=chosen.id))
             if chosen.notes:
                 tty.say(f"hub: {chosen.notes}")
         print(chosen.render(shell, values))

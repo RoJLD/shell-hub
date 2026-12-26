@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 
+from ..messages import t
 from ..store import (
     StoreError,
     load,
@@ -18,19 +19,21 @@ def cmd_rm(args: argparse.Namespace) -> int:
     verified, hidden = read_marks()
     if args.undo:
         if args.id not in hidden:
-            raise StoreError(f"{args.id} is not a recipe you set aside")
+            raise StoreError(t("{id} is not a recipe you set aside", id=args.id))
         write_marks(verified, [i for i in hidden if i != args.id])
-        print(f"{args.id}: back")
+        print(t("{id}: back", id=args.id))
         return 0
     recipe = lookup(load(), args.id)
     if recipe.store == "personal":
         path = take_out(recipe.id)
-        print(f"removed {recipe.id} from {path}")
+        print(t("removed {id} from {path}", id=recipe.id, path=path))
         if recipe.hides:
-            print(f"the one from {recipe.hides[0]} is back in its place: run `hub rm {recipe.id}` again to hide it")
+            print(t("the one from {store} is back in its place: run `hub rm {id}` again to hide it",
+                    store=recipe.hides[0], id=recipe.id))
         return 0
     write_marks(verified, [*hidden, recipe.id])
-    print(f"{recipe.id} comes from {recipe.store}: no longer shown; `hub rm --undo {recipe.id}` brings it back")
+    print(t("{id} comes from {store}: no longer shown; `hub rm --undo {id}` brings it back", id=recipe.id,
+            store=recipe.store))
     return 0
 
 
