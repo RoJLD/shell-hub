@@ -51,7 +51,10 @@ def main() -> int:
         subprocess.run([hub, "update", "--from", str(higher)], check=True, env=env)
         # Read the folder rather than start hub, which would hold hub.exe during its replacement.
         end = time.monotonic() + 90
-        while not list((box / "env").rglob(f"shell_hub-{HIGHER}.dist-info/RECORD")) and time.monotonic() < end:
+        # One known file, not a walk: pip moves folders away meanwhile.
+        python = f"python{sys.version_info.major}.{sys.version_info.minor}"
+        library = box / "env" / ("Lib" if os.name == "nt" else f"lib/{python}") / "site-packages"
+        while not (library / f"shell_hub-{HIGHER}.dist-info" / "RECORD").is_file() and time.monotonic() < end:
             time.sleep(1)
         time.sleep(3 if os.name == "nt" else 0)
         after = subprocess.run([hub, "--version"], check=True, env=env, capture_output=True, text=True).stdout.strip()
