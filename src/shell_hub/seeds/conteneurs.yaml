@@ -1,10 +1,20 @@
+format: 2
+recipes:
 - id: docker-ps
   intent: Lister les conteneurs avec leur état et leurs ports
   tags:
   - docker
   - conteneurs
+  needs:
+  - docker
   variants:
     any: docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - cmd
 - id: docker-logs
   intent: Suivre les journaux d'un conteneur
   tags:
@@ -12,40 +22,71 @@
   - conteneurs
   - journal
   - log
+  needs:
+  - docker
   params:
     container:
       help: Nom du conteneur
+      choices_from: docker ps --format {{.Names}}
     lines:
       default: '100'
       help: Lignes affichées au départ
   variants:
     any: docker logs -f --tail {{lines}} {{container}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
 - id: docker-shell
   intent: Ouvrir un shell dans un conteneur
   tags:
   - docker
   - conteneurs
   - shell
+  needs:
+  - docker
   params:
     container:
       help: Nom du conteneur
+      choices_from: docker ps --format {{.Names}}
   variants:
     any: docker exec -it {{container}} sh
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
 - id: kubectl-context
   intent: Voir le contexte Kubernetes courant
   tags:
   - kubernetes
   - kubectl
+  needs:
+  - kubectl
   variants:
     any: kubectl config current-context
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - cmd
 - id: kubectl-pods
   intent: Lister les pods de tous les espaces de noms
   tags:
   - kubernetes
   - kubectl
   - pods
+  needs:
+  - kubectl
   variants:
     any: kubectl get pods -A
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
 - id: kubectl-logs
   intent: Suivre les journaux d'un pod
   tags:
@@ -53,14 +94,22 @@
   - kubectl
   - journal
   - log
+  needs:
+  - kubectl
   params:
     pod:
       help: Nom du pod
     namespace:
       default: default
       help: Espace de noms
+      choices_from: kubectl get namespaces -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'
   variants:
     any: kubectl logs -f {{pod}} -n {{namespace}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
 - id: wsl-list
   intent: Lister les distributions WSL et leur état
   tags:
