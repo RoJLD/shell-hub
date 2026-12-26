@@ -54,7 +54,7 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche.
 | `hub doctor` | Dit ce que la machine et le shell offrent au hub, sans rien changer |
 | `hub missing --shell cmd` | Liste les recettes sans écriture pour un shell |
 | `hub translate <id> --to cmd` | Demande à un modèle l'écriture pour un autre shell, puis te demande de confirmer |
-| `hub history --shell pwsh` | Liste les commandes les plus tapées de l'historique, sans rien écrire |
+| `hub history --shell pwsh` | Trie l'historique sans rien écrire : commandes fréquentes et encore utilisées, dossiers où l'on va, lignes écrites par les outils. `--sort count` ou `recent`, `--recent 2000` pour la fin du fichier |
 | `hub stats` | Compte les choix par jour, pour savoir si l'outil sert |
 
 ## Format d'une recette

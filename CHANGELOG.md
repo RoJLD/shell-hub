@@ -3,6 +3,15 @@
 The version lives in `src/shell_hub/__init__.py` and goes up with every change merged into `main` that a user
 can see, so that `hub --version` tells which one is installed.
 
+## 0.3.3 (2026-12-26)
+
+- `hub history` sorts instead of only counting. Commands come first, ranked by a score where each use counts
+  for less the older it is; `--sort count` and `--sort recent` give the other two orders, `--recent LINES` reads
+  only the end of the file.
+- Moves to a folder (`cd`, `Set-Location`, `pushd`) are counted apart, the same folder once whatever its case
+  or quotes.
+- Lines that an editor, an agent or a virtual environment writes by itself are left out (`--tools` shows them).
+
 ## 0.3.2 (2026-12-25)
 
 - Windows: accents, quotes and spaces typed at Ctrl+G or in a parameter reach the command intact. A recipe marks
