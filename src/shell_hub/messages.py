@@ -110,7 +110,25 @@ FRENCH = {
     "propose again for a shell that has a spelling": "propose à nouveau pour un shell qui a déjà une écriture",
     "print the proposal, record nothing": "imprime la proposition, n'enregistre rien",
     "record that a recipe works in a shell": "note qu'une recette marche dans un shell",
+    "every recipe with no spelling for this shell": "toutes les recettes sans écriture pour ce shell",
+    "forget what was refused before, and ask again": "oublie ce qui a été refusé avant, et redemande",
+    "ask a model for a new recipe, then confirm":
+        "demande à un modèle une nouvelle recette, puis fait confirmer",
+    "what the command must do, in your words": "ce que la commande doit faire, avec tes mots",
+    "a shell to write for, repeatable (default: yours, bash, pwsh and cmd)":
+        "un shell pour lequel écrire, répétable (par défaut : le tien, bash, pwsh et cmd)",
+    "forget what was refused before for the same words": "oublie ce qui a été refusé avant pour les mêmes mots",
+    "print the recipe, record nothing": "imprime la recette, n'enregistre rien",
+    "ask a model what a command does, option by option":
+        "demande à un modèle ce que fait une commande, option par option",
+    "a command between quotes, a recipe id, or - to read it from stdin":
+        "une commande entre guillemets, l'id d'une recette, ou - pour lire l'entrée",
+    "the shell it is written for (default: yours)": "le shell pour lequel elle est écrite (par défaut : le tien)",
     # Comments of the examples
+    "one command per shell, recorded after a yes": "une commande par shell, enregistrée après un oui",
+    "a command seen somewhere": "une commande vue quelque part",
+    "a recipe": "une recette",
+    "everything cmd lacks, answered one by one": "tout ce qui manque à cmd, une réponse à la fois",
     "one spelling per shell, one parameter with a default":
         "une écriture par shell, un paramètre avec une valeur par défaut",
     "a command that is the same everywhere": "une commande identique partout",
@@ -156,6 +174,7 @@ EXAMPLES = {
         ("hub add who-listens \"See what listens on a port\" --last -p port=8080",
          "the last command typed, where 8080 becomes a parameter"),
     ),
+    "ask": (("hub ask \"Count the lines of every Python file\"", "one command per shell, recorded after a yes"),),
     "check": (("hub check", "exits with 1 when a recipe has a problem"),),
     "doctor": (("hub doctor --shell cmd", "from cmd, which the hub cannot detect"),),
     "find": (
@@ -167,6 +186,10 @@ EXAMPLES = {
         ("hub history --file old_history.txt --sort count", "another file, most typed first"),
     ),
     "edit": (("hub edit port-listen", "in $VISUAL or $EDITOR"),),
+    "explain": (
+        ("hub explain 'tar -xzf archive.tar.gz -C /tmp'", "a command seen somewhere"),
+        ("hub explain port-listen", "a recipe"),
+    ),
     "export": (("hub export --tag git -o git-recipes.yaml", "your recipes about git, in one file"),),
     "import": (("hub import git-recipes.yaml --dry-run", "read what a file holds before taking it"),),
     "init": (("hub init", "the first time, and once after an upgrade from 0.3 or older"),),
@@ -193,6 +216,7 @@ EXAMPLES = {
     "translate": (
         ("hub translate tail-follow --to cmd --dry-run", "see a proposal without recording it"),
         ("hub translate tail-follow --to cmd --with 'ollama run mistral'", "with a local model"),
+        ("hub translate --all --to cmd", "everything cmd lacks, answered one by one"),
     ),
     "verify": (
         ("hub verify port-listen --shell bash", "after seeing it work"),

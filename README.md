@@ -65,7 +65,9 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche. Si rien ne 
 | `hub check` | Valide les magasins de recettes |
 | `hub doctor` | Dit ce que la machine et le shell offrent au hub, sans rien changer |
 | `hub missing --shell cmd` | Liste les recettes sans écriture pour un shell |
-| `hub translate <id> --to cmd` | Demande à un modèle l'écriture pour un autre shell, puis te demande de confirmer |
+| `hub translate <id> --to cmd` | Demande à un modèle l'écriture pour un autre shell, puis te demande de confirmer ; `--all` prend toutes les recettes qui n'en ont pas |
+| `hub ask "<ce que tu veux faire>"` | Demande à un modèle une nouvelle recette, puis te demande de confirmer |
+| `hub explain "<commande>"` | Demande à un modèle ce que fait une commande, ou une recette par son `id`, morceau par morceau |
 | `hub history --shell pwsh` | Trie l'historique sans rien écrire : commandes fréquentes et encore utilisées, dossiers où l'on va, lignes écrites par les outils. `--sort count` ou `recent`, `--recent 2000` pour la fin du fichier |
 | `hub stats` | Compte les choix par jour, pour savoir si l'outil sert |
 
@@ -77,7 +79,7 @@ Ce sont des variables d'environnement, toutes facultatives.
 
 | Variable | Effet |
 | --- | --- |
-| `HUB_LANG` | `fr` met l'aide de `hub` en français ; sans elle, l'anglais. Les autres messages restent en anglais pour l'instant. Pour tous les shells de Windows : `setx HUB_LANG fr`, puis un nouveau terminal |
+| `HUB_LANG` | `fr` met l'aide de `hub` en français ; sans elle, l'anglais. `hub explain` répond aussi dans cette langue, ou sans elle dans celle du système. Les autres messages restent en anglais pour l'instant. Pour tous les shells de Windows : `setx HUB_LANG fr`, puis un nouveau terminal |
 | `HUB_HOME` | Le dossier du hub, à la place de `~/.hub` |
 | `HUB_SHELL` | Le shell pour lequel écrire, quand `--shell` n'est pas donné |
 | `HUB_NO_FZF` | Garde la liste numérotée même si `fzf` est installé |
@@ -122,11 +124,16 @@ L'essentiel est ici ; tous les champs et les pièges de YAML sont dans
 
 `hub translate tail-follow --to cmd` envoie l'intention et les écritures connues à un modèle,
 affiche sa proposition et demande une confirmation. Rien n'est enregistré sans un « y », et une
-écriture enregistrée reste non vérifiée jusqu'à `hub verify`. Une proposition est refusée d'office
-si elle perd un paramètre, en invente un, ressemble à un secret, ou si le modèle répond qu'il
-n'existe pas d'équivalent fidèle. `--dry-run` imprime la proposition sans rien écrire.
+écriture enregistrée reste non vérifiée jusqu'à `hub verify`. « n » refuse pour de bon : la proposition est notée
+dans `~/.hub/refused.jsonl` et ne revient plus, sauf avec `--retry`. Entrée la laisse pour plus tard.
 
-Le traducteur se choisit avec `--with` ou la variable `HUB_TRANSLATOR` :
+Une proposition est refusée d'office si elle perd un paramètre, en invente un, ressemble à un secret, contient des
+caractères invisibles, ou si le shell visé est installé et ne sait pas la lire. Si elle semble supprimer, écraser ou
+arrêter quelque chose, le hub le dit et marque la recette `danger` ; cette alerte est une estimation, pas une
+garantie. `--dry-run` imprime la proposition sans rien écrire.
+
+`hub ask` et `hub explain` passent par le même modèle. Une demande qui semble contenir un secret ne lui est pas
+envoyée. Le traducteur se choisit avec `--with` ou la variable `HUB_TRANSLATOR` :
 
 | Valeur | Ce qui est appelé |
 | --- | --- |

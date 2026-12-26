@@ -64,7 +64,9 @@ a numbered list otherwise.
 | `hub check` | Validates the recipe stores |
 | `hub doctor` | Tells what the machine and the shell give the hub, and changes nothing |
 | `hub missing --shell cmd` | Lists the recipes with no spelling for a shell |
-| `hub translate <id> --to cmd` | Asks a model for the spelling in another shell, then asks you to confirm |
+| `hub translate <id> --to cmd` | Asks a model for the spelling in another shell, then asks you to confirm; `--all` takes every recipe without one |
+| `hub ask "<what you want to do>"` | Asks a model for a new recipe, then asks you to confirm |
+| `hub explain "<command>"` | Asks a model what a command does, or a recipe by its `id`, piece by piece |
 | `hub history --shell pwsh` | Sorts the history and writes nothing: commands typed often and still in use, folders you go to, lines written by tools. `--sort count` or `recent`, `--recent 2000` for the end of the file |
 | `hub stats` | Counts the picks per day, to know whether the tool is of use |
 
@@ -76,7 +78,7 @@ These are environment variables, all optional.
 
 | Variable | What it does |
 | --- | --- |
-| `HUB_LANG` | `fr` puts the help of `hub` in French; English without it. The other messages are in English only for now |
+| `HUB_LANG` | `fr` puts the help of `hub` in French; English without it. `hub explain` answers in that language too, or without it in the system's. The other messages are in English only for now |
 | `HUB_HOME` | The hub's folder, instead of `~/.hub` |
 | `HUB_SHELL` | The shell to write for when `--shell` is not given |
 | `HUB_NO_FZF` | Keeps the numbered list even when `fzf` is installed |
@@ -116,9 +118,15 @@ These are environment variables, all optional.
 
 `hub translate tail-follow --to cmd` sends the intent and the known spellings to a model, shows its proposal and
 asks you to confirm. Nothing is recorded without a "y", and a recorded spelling stays unverified until
-`hub verify`. A proposal is refused outright when it drops a parameter, invents one, looks like a secret, or when
-the model answers that there is no faithful equivalent. `--dry-run` prints the proposal and writes nothing.
+`hub verify`. "n" refuses for good: the proposal is noted in `~/.hub/refused.jsonl` and does not come back, except
+with `--retry`. Enter leaves it for later.
 
+A proposal is refused outright when it drops a parameter, invents one, looks like a secret, holds invisible
+characters, or when the target shell is installed and cannot read it. When it seems to delete, overwrite or kill
+something, the hub says so and marks the recipe `danger`; this warning is a guess, not a guarantee. `--dry-run`
+prints the proposal and writes nothing.
+
+`hub ask` and `hub explain` go through the same model. A question that seems to hold a secret is not sent to it.
 Choose the translator with `--with` or the `HUB_TRANSLATOR` variable:
 
 | Value | What is called |
