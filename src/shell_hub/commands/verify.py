@@ -6,26 +6,28 @@ import argparse
 
 from ..store import (
     StoreError,
-    load_file,
-    save_file,
+    lookup,
+    put,
+    read_marks,
+    write_marks,
 )
-from ._common import SHELLS, detect_shell, find, load_checked
+from ._common import SHELLS, detect_shell, load_checked
 
 
 def cmd_verify(args: argparse.Namespace) -> int:
     shell = args.shell or detect_shell()
-    recipe = find(load_checked(), args.id)
-    if recipe.variant_for(shell) is None:
+    recipe = lookup(load_checked(), args.id)
+    mark = recipe.mark_for(shell)
+    if mark is None:
         raise StoreError(f"{recipe.id} has no spelling for {shell}")
-    in_file = load_file(recipe.source)
-    for r in in_file:
-        if r.id == recipe.id:
-            if args.undo:
-                r.verified = [s for s in r.verified if s != shell]
-            elif shell not in r.verified:
-                r.verified.append(shell)
-    save_file(recipe.source, in_file)
-    print(f"{recipe.id}: {'no longer ' if args.undo else ''}verified in {shell}")
+    if recipe.store == "personal":
+        recipe.verified = [v for v in recipe.verified if v != mark] + ([] if args.undo else [mark])
+        put(recipe)
+    else:  # a mark beside the recipe, not a copy of it: an upgrade still reaches it
+        verified, hidden = read_marks()
+        verified.setdefault(recipe.id, {})[mark] = False if args.undo else recipe.variant_for(shell)[1]
+        write_marks(verified, hidden)
+    print(f"{recipe.id}: {'no longer ' if args.undo else ''}verified in {mark}")
     return 0
 
 

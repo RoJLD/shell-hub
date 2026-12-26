@@ -8,6 +8,7 @@
 
 `choices_from` is the only command the hub runs by itself, so it is kept narrow. It is started as a program with its
 arguments, never through a shell (no pipe, no `;`, no variable), which also makes one spelling enough for every shell.
+The one of a team's recipe is not started, since someone else can change it at any pull, unless $HUB_TEAM_COMMANDS is 1.
 """
 
 from __future__ import annotations
@@ -56,4 +57,6 @@ def choices_for(recipe: Recipe, name: str) -> tuple[list[str], bool]:
     if fixed:
         return fixed, True
     command = (recipe.params.get(name) or {}).get("choices_from")
+    if recipe.store.startswith("team:") and os.environ.get("HUB_TEAM_COMMANDS") != "1":
+        return [], False
     return (from_command(str(command)) if command else []), False

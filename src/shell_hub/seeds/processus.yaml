@@ -1,3 +1,5 @@
+format: 2
+recipes:
 - id: ps-list
   intent: Lister les processus
   tags:
@@ -6,16 +8,23 @@
     bash: ps aux
     pwsh: Get-Process | Sort-Object CPU -Descending
     cmd: tasklist
+    nu: ps | sort-by cpu --reverse
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: kill-pid
   intent: Tuer un processus par son numéro
   tags:
   - processus
   - tuer
   - kill
+  see_also:
+  - ps-list
+  - port-listen
   params:
     pid:
       help: Numéro du processus
@@ -23,6 +32,7 @@
     bash: kill -9 {{pid}}
     pwsh: Stop-Process -Id {{pid}} -Force
     cmd: taskkill /PID {{pid}} /F
+    nu: kill --force {{pid}}
   danger: true
 - id: kill-name
   intent: Tuer les processus d'un programme par son nom
@@ -30,6 +40,8 @@
   - processus
   - tuer
   - kill
+  see_also:
+  - ps-list
   params:
     name:
       help: Nom du programme, sans .exe
@@ -37,6 +49,8 @@
     bash: pkill -f {{name}}
     pwsh: Stop-Process -Name {{name}} -Force
     cmd: taskkill /IM {{name}}.exe /F
+    bash@windows: taskkill //IM {{name}}.exe //F
+    nu: ps | where name =~ '{{name}}' | each { |p| kill --force $p.pid }
   danger: true
 - id: which
   intent: Localiser le programme lancé par une commande
@@ -52,7 +66,36 @@
     bash: command -v {{program}}
     pwsh: (Get-Command {{program}}).Source
     cmd: where {{program}}
+    nu: which {{program}}
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
+- id: memory-top
+  intent: Voir les processus qui prennent le plus de mémoire
+  tags:
+  - processus
+  - mémoire
+  see_also:
+  - ps-list
+  - kill-pid
+  params:
+    count:
+      default: '15'
+      help: Nombre de lignes
+  variants:
+    bash: ps aux --sort=-%mem | head -n {{count}}
+    bash@macos: ps aux -m | head -n {{count}}
+    bash@windows: ''
+    pwsh: Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First {{count}} Name, Id,
+      WorkingSet64
+    nu: ps | sort-by mem --reverse | first {{count}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu

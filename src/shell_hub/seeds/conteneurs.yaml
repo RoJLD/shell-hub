@@ -1,8 +1,12 @@
+format: 2
+recipes:
 - id: docker-ps
   intent: Lister les conteneurs avec leur état et leurs ports
   tags:
   - docker
   - conteneurs
+  needs:
+  - docker
   variants:
     any: docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
 - id: docker-logs
@@ -12,9 +16,12 @@
   - conteneurs
   - journal
   - log
+  needs:
+  - docker
   params:
     container:
       help: Nom du conteneur
+      choices_from: docker ps --format {{.Names}}
     lines:
       default: '100'
       help: Lignes affichées au départ
@@ -26,15 +33,20 @@
   - docker
   - conteneurs
   - shell
+  needs:
+  - docker
   params:
     container:
       help: Nom du conteneur
+      choices_from: docker ps --format {{.Names}}
   variants:
     any: docker exec -it {{container}} sh
 - id: kubectl-context
   intent: Voir le contexte Kubernetes courant
   tags:
   - kubernetes
+  - kubectl
+  needs:
   - kubectl
   variants:
     any: kubectl config current-context
@@ -44,6 +56,8 @@
   - kubernetes
   - kubectl
   - pods
+  needs:
+  - kubectl
   variants:
     any: kubectl get pods -A
 - id: kubectl-logs
@@ -53,12 +67,15 @@
   - kubectl
   - journal
   - log
+  needs:
+  - kubectl
   params:
     pod:
       help: Nom du pod
     namespace:
       default: default
       help: Espace de noms
+      choices_from: kubectl get namespaces -o jsonpath='{range .items[*]}{.metadata.name}{"\n"}{end}'
   variants:
     any: kubectl logs -f {{pod}} -n {{namespace}}
 - id: wsl-list

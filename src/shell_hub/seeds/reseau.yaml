@@ -1,8 +1,20 @@
+format: 2
+recipes:
 - id: port-listen
   intent: Voir qui écoute sur un port
   tags:
   - réseau
   - port
+  see_also:
+  - kill-pid
+  - test-port
+  needs:
+    bash:
+    - ss
+    bash@macos:
+    - lsof
+    bash@windows:
+    - netstat
   params:
     port:
       default: '8080'
@@ -12,13 +24,18 @@
     pwsh: Get-NetTCPConnection -LocalPort {{port}} -State Listen | Select-Object LocalAddress, LocalPort,
       OwningProcess
     cmd: netstat -ano | findstr LISTENING | findstr :{{port}}
-  notes: 'Git Bash n''a pas ss : y utiliser la variante cmd (netstat).'
+    bash@macos: lsof -nP -iTCP:{{port}} -sTCP:LISTEN
+    bash@windows: netstat -ano | grep LISTENING | grep ':{{port}} '
+    nu@linux: ss -ltnp | lines | find ':{{port}} '
+  notes: 'Git Bash n''a pas ss : son écriture y passe par netstat.'
 - id: download
   intent: Télécharger un fichier
   tags:
   - réseau
   - télécharger
   - curl
+  see_also:
+  - http-headers
   params:
     url:
       help: Adresse
@@ -30,11 +47,19 @@
     bash: curl -fL -o {{file}} {{url}}
     cmd: curl -fL -o {{file}} {{url}}
     pwsh: Invoke-WebRequest {{url}} -OutFile {{file}}
+    nu: http get {{url}} | save {{file}}
 - id: dns-lookup
   intent: Résoudre un nom de domaine
   tags:
   - réseau
   - dns
+  needs:
+    bash:
+    - dig
+    bash@windows:
+    - nslookup
+    nu:
+    - nslookup
   params:
     host:
       help: Nom de domaine
@@ -42,7 +67,8 @@
     bash: dig +short {{host}}
     pwsh: Resolve-DnsName {{host}}
     cmd: nslookup {{host}}
-  notes: 'Git Bash n''a pas dig : y utiliser nslookup.'
+    bash@windows: nslookup {{host}}
+    nu: nslookup {{host}}
 - id: http-headers
   intent: Voir les en-têtes de réponse d'une adresse
   tags:
@@ -57,4 +83,106 @@
     bash: curl -sI {{url}}
     cmd: curl -sI {{url}}
     pwsh: curl.exe -sI {{url}}
+    nu: curl -sI {{url}}
   notes: 'Dans Windows PowerShell 5.1, « curl » est un alias de Invoke-WebRequest : d''où curl.exe.'
+- id: ping-host
+  intent: Voir si une machine répond
+  tags:
+  - réseau
+  - ping
+  see_also:
+  - test-port
+  - dns-lookup
+  params:
+    host:
+      help: Nom ou adresse
+    count:
+      default: '4'
+      help: Nombre d'essais
+  variants:
+    bash: ping -c {{count}} {{host}}
+    bash@windows: ping -n {{count}} {{host}}
+    pwsh: Test-Connection {{host}} -Count {{count}}
+    cmd: ping -n {{count}} {{host}}
+    nu: ping -c {{count}} {{host}}
+    nu@windows: ping -n {{count}} {{host}}
+- id: local-ip
+  intent: Voir les adresses IP de cette machine
+  tags:
+  - réseau
+  - ip
+  - adresse
+  needs:
+    bash@linux:
+    - ip
+  variants:
+    bash@linux: ip -brief address
+    bash@macos: ifconfig | grep 'inet '
+    bash@windows: ipconfig
+    pwsh@windows: Get-NetIPAddress -AddressFamily IPv4 | Select-Object InterfaceAlias, IPAddress
+    cmd: ipconfig
+    nu: sys net | get ip | flatten | select address protocol
+  verified:
+  - nu
+- id: test-port
+  intent: Voir si un port d'une autre machine est ouvert
+  tags:
+  - réseau
+  - port
+  see_also:
+  - port-listen
+  - ping-host
+  needs:
+    bash:
+    - nc
+    bash@windows: []
+  params:
+    host:
+      help: Nom ou adresse
+    port:
+      default: '443'
+      help: Numéro du port
+  variants:
+    bash: nc -zv {{host}} {{port}}
+    bash@windows: (echo > /dev/tcp/{{host}}/{{port}}) && echo ouvert
+    pwsh: Test-NetConnection {{host}} -Port {{port}}
+- id: serve-folder
+  intent: Servir un dossier en HTTP sur cette machine
+  tags:
+  - réseau
+  - http
+  - serveur
+  params:
+    port:
+      default: '8000'
+      help: Numéro du port
+    path:
+      default: .
+      help: Dossier
+      quote: true
+  variants:
+    any: python -m http.server {{port}} --bind 127.0.0.1 --directory {{path}}
+    bash: python3 -m http.server {{port}} --bind 127.0.0.1 --directory {{path}}
+    bash@windows: python -m http.server {{port}} --bind 127.0.0.1 --directory {{path}}
+  notes: Visible de cette machine seulement ; Ctrl+C l'arrête.
+- id: ssh-key-create
+  intent: Créer une clé SSH
+  tags:
+  - réseau
+  - ssh
+  - clé
+  needs:
+  - ssh-keygen
+  params:
+    type:
+      default: ed25519
+      choices:
+      - ed25519
+      - ecdsa
+      - rsa
+      help: Type de clé
+    comment:
+      default: hub
+      help: Commentaire qui la reconnaît
+  variants:
+    any: ssh-keygen -t {{type}} -C "{{comment}}"

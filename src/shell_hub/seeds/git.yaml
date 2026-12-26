@@ -1,31 +1,46 @@
+format: 2
+recipes:
 - id: git-undo-last-commit
   intent: Annuler le dernier commit en gardant les changements
   tags:
   - git
   - annuler
+  see_also:
+  - git-discard-file
   variants:
     any: git reset --soft HEAD~1
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: git-branches-recent
   intent: Lister les branches, les plus récentes d'abord
   tags:
   - git
   - branches
+  see_also:
+  - git-switch-branch
+  - git-clean-merged
   variants:
     any: git branch --sort=-committerdate
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: git-log-graph
   intent: Voir l'historique en graphe compact
   tags:
   - git
   - historique
   - log
+  see_also:
+  - git-file-history
   params:
     count:
       default: '30'
@@ -36,6 +51,9 @@
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: git-search-history
   intent: Trouver les commits qui ont ajouté ou retiré un texte
   tags:
@@ -51,6 +69,9 @@
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: git-stash-all
   intent: Mettre de côté tous les changements, fichiers non suivis compris
   tags:
@@ -66,6 +87,9 @@
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: git-clean-merged
   intent: Supprimer les branches locales déjà fusionnées
   tags:
@@ -80,7 +104,82 @@
     bash: git branch --merged {{main}} | grep -vE '^\*|^\+| {{main}}$' | xargs -r git branch -d
     pwsh: git branch --merged {{main}} | Where-Object { $_ -notmatch '^\*|^\+| {{main}}$' } | ForEach-Object
       { git branch -d $_.Trim() }
+    nu: git branch --merged {{main}} | lines | where $it !~ '^[*+]' and ($it | str trim) != '{{main}}'
+      | each { |b| git branch -d ($b | str trim) }
   verified:
   - bash
   - pwsh
+  - zsh
+  - fish
+  - nu
+  danger: true
+- id: git-diff-staged
+  intent: Voir ce qui partira dans le prochain commit
+  tags:
+  - git
+  - diff
+  variants:
+    any: git diff --staged
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+- id: git-file-history
+  intent: Voir l'histoire d'un fichier, renommages compris
+  tags:
+  - git
+  - historique
+  - fichiers
+  see_also:
+  - git-search-history
+  params:
+    file: &id001
+      help: Fichier
+      quote: true
+  variants:
+    any: git log --follow -p -- {{file}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+- id: git-switch-branch
+  intent: Changer de branche
+  tags:
+  - git
+  - branches
+  see_also:
+  - git-branches-recent
+  params:
+    branch:
+      help: Branche
+      choices_from: git branch --sort=-committerdate --format=%(refname:short)
+  variants:
+    any: git switch {{branch}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+- id: git-discard-file
+  intent: Annuler les changements d'un fichier non envoyés au commit
+  tags:
+  - git
+  - annuler
+  see_also:
+  - git-stash-all
+  params:
+    file: *id001
+  variants:
+    any: git restore {{file}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
   danger: true
