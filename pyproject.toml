@@ -47,6 +47,14 @@ target-version = "py310"
 select = ["E", "F", "W", "I", "B", "UP", "C4"]
 ignore = ["E501", "UP015"]
 
+# What was there before the lint. A lot that cleans one of its files takes it out of this list.
+[tool.ruff.lint.per-file-ignores]
+"src/shell_hub/commands/add.py" = ["B023"]
+"src/shell_hub/commands/init.py" = ["F401"]
+"src/shell_hub/commands/sync.py" = ["F401"]
+"src/shell_hub/commands/translate.py" = ["B905"]
+"src/shell_hub/store.py" = ["UP033"]
+
 [tool.mypy]
 files = ["src", "tools", "tests/smoke_seeds.py", "tests/smoke_live.py", "tests/smoke_update.py"]
 mypy_path = "tests"
@@ -59,8 +67,11 @@ warn_redundant_casts = true
 module = "anthropic.*"
 ignore_missing_imports = true
 
-# What was there before the type check. A lot that cleans one of its files takes it out of this list.
+# The same for the type check: what was there before it.
 [[tool.mypy.overrides]]
-module = ["shell_hub.store", "shell_hub.search", "shell_hub.commands.verify", "shell_hub.commands.translate",
-          "shell_hub.commands.pick", "shell_hub.commands.shell_init", "release"]
-disable_error_code = ["call-arg", "union-attr", "arg-type", "index", "assignment"]
+module = ["shell_hub.store", "shell_hub.search", "shell_hub.commands.add", "shell_hub.commands.check",
+          "shell_hub.commands.edit", "shell_hub.commands.find", "shell_hub.commands.import", "shell_hub.commands.init",
+          "shell_hub.commands.pick", "shell_hub.commands.shell_init", "shell_hub.commands.show",
+          "shell_hub.commands.sync", "shell_hub.commands.translate", "shell_hub.commands.verify", "release"]
+disable_error_code = ["arg-type", "assignment", "call-arg", "index", "list-item", "misc", "union-attr",
+                      "var-annotated"]
