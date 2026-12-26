@@ -7,11 +7,10 @@ import os
 import shutil
 import subprocess
 
-from .. import usage
+from .. import picker, usage
+from ..choices import choices_for
 from ..search import rank
-from ..store import (
-    Recipe,
-)
+from ..store import Recipe, usable
 from ._common import SHELLS, Tty, detect_shell, find, load_checked, one_line
 
 
@@ -34,7 +33,7 @@ def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15) ->
     shown = ranked[:limit]
     tty.say()  # leave the prompt line, where the search is still typed
     for i, r in enumerate(shown, 1):
-        tty.say(f"{i:>3}  {r.intent}  [{r.id}]")
+        tty.say(f"{i:>3} {picker.label(r, shell)}")
         tty.say(f"     {one_line(r.variant_for(shell)[1])}")
     if len(ranked) > limit:
         tty.say(f"     … {len(ranked) - limit} more: type more words to narrow")
@@ -44,44 +43,98 @@ def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15) ->
     return shown[int(answer) - 1]
 
 
+def _nothing(tty: Tty, query: str, shell: str, lacking: list[Recipe]) -> None:
+    tty.say(f"hub: nothing matches « {query} » for {shell}")
+    for r in rank(query, lacking, shell)[:3] if query.strip() else []:
+        tty.say(f"hub: {r.id} would match, but {', '.join(r.missing_tools(shell))} is not installed here")
+
+
+def _ask_param(tty: Tty, recipe: Recipe, name: str, shown: int = 20) -> str | None:
+    """Ask for one parameter. "" keeps the default; None cancels the pick."""
+    spec = recipe.params.get(name) or {}
+    default = spec.get("default")
+    hint = f" ({spec['help']})" if spec.get("help") else ""
+    shown_default = f" [{default}]" if default is not None else ""
+    offered, closed = choices_for(recipe, name)
+    for i, value in enumerate(offered[:shown], 1):
+        tty.say(f"{i:>3}  {value}")
+    if len(offered) > shown:
+        tty.say(f"     … {len(offered) - shown} more: type the value")
+    how = ""
+    if offered:
+        how = " number or value" if closed else " number, or any value"
+    for _ in range(3):
+        answer = tty.ask(f"{name}{hint}{shown_default}{how}: ")
+        if answer is None:
+            return None
+        if answer.isdigit() and answer not in offered and 1 <= int(answer) <= min(len(offered), shown):
+            return offered[int(answer) - 1]
+        if answer and closed and answer not in offered:
+            tty.say(f"hub: {name} takes one of: {', '.join(offered)}")
+            continue
+        if answer or default is not None:
+            return answer
+        tty.say(f"hub: {name} needs a value")
+        return None
+    return None
+
+
+def _ways() -> list[str]:
+    """Which pickers to try, in order. HUB_PICKER=fzf, builtin or list forces one; the list always ends it."""
+    forced = os.environ.get("HUB_PICKER", "").lower()
+    if os.environ.get("HUB_NO_TTY") or forced == "list":
+        return ["list"]
+    if forced == "builtin":
+        return ["builtin", "list"]
+    has_fzf = shutil.which("fzf") and not os.environ.get("HUB_NO_FZF")
+    if forced == "fzf" and has_fzf:
+        return ["fzf"]
+    return (["fzf"] if has_fzf else ["builtin"]) + ["list"]
+
+
 def cmd_pick(args: argparse.Namespace) -> int:
     shell = args.shell or detect_shell()
     # The PowerShell binding passes the line through the environment: Windows PowerShell 5.1 breaks an argument
     # that holds double quotes.
     query = args.query if args.query is not None else os.environ.get("HUB_QUERY", "")
-    recipes = [r for r in load_checked() if r.variant_for(shell)]
+    # Recipes whose program is not installed here are left out; they are named only when nothing else matches.
+    recipes, lacking = usable(load_checked(), shell)
     ranked = rank(query, recipes, shell, usage.counts())
     tty = Tty()
     try:
-        if not ranked:
-            tty.say(f"hub: nothing matches « {query} » for {shell}")
+        if not ranked and _ways()[0] != "builtin":
+            _nothing(tty, query, shell, lacking)
             return 1
-        use_fzf = shutil.which("fzf") and not os.environ.get("HUB_NO_FZF") and not os.environ.get("HUB_NO_TTY")
-        if use_fzf:
-            # fzf does its own matching: give it every recipe, the best first.
-            rest = [r for r in rank("", recipes, shell, usage.counts()) if r not in ranked]
-            chosen = _choose_fzf(ranked + rest, shell, query)
-        else:
-            chosen = _choose_list(ranked, shell, tty)
+        counts = usage.counts()
+        chosen = None
+        for way in _ways():
+            if way == "fzf":
+                # fzf does its own matching: give it every recipe, the best first.
+                rest = [r for r in rank("", recipes, shell, counts) if r not in ranked]
+                chosen = _choose_fzf(ranked + rest, shell, query)
+            elif way == "builtin":
+                try:
+                    chosen = picker.run(picker.Picker(recipes, shell, counts, query))
+                except picker.Unavailable:
+                    continue
+            elif not ranked:
+                _nothing(tty, query, shell, lacking)
+                return 1
+            else:
+                chosen = _choose_list(ranked, shell, tty)
+            break
         if chosen is None:
             return 1
         values = {}
         for name in chosen.params_in(shell):
-            spec = chosen.params.get(name) or {}
-            default = spec.get("default")
-            hint = f" ({spec['help']})" if spec.get("help") else ""
-            shown_default = f" [{default}]" if default is not None else ""
-            answer = tty.ask(f"{name}{hint}{shown_default}: ")
-            if answer is None:
+            value = _ask_param(tty, chosen, name)
+            if value is None:
                 return 1
-            if answer:
-                values[name] = answer
-            elif default is None:
-                tty.say(f"hub: {name} needs a value")
-                return 1
+            if value:
+                values[name] = value
         if chosen.danger:
             tty.say("hub: this command deletes or overwrites: read it before you press Enter")
-        if shell not in chosen.verified:
+        if not chosen.is_verified(shell):
             tty.say(f"hub: note: nobody has checked this one in {shell} yet. "
                     f"If it works: hub verify {chosen.id} --shell {shell}")
             if chosen.notes:
