@@ -1,5 +1,7 @@
 # shell-hub
 
+[English](README.en.md) · [Écrire une recette](docs/ecrire-une-recette.md) · [Dépannage](docs/depannage.md)
+
 Une mémoire de commandes favorites commune à tous les shells. Une recette est une intention
 (« voir qui écoute sur un port ») avec son écriture pour chaque shell. Les recettes vivent en YAML
 dans un dossier tenu dans git. `hub` les retrouve et pose la commande sur la ligne : il n'exécute
@@ -9,25 +11,32 @@ C'est le premier pas du hub de shells : la mémoire de commandes seule, sans noy
 
 ## Installer
 
-Python 3.10 ou plus récent.
+| Où | Commande |
+| --- | --- |
+| Partout, avec [pipx](https://pipx.pypa.io) et Python 3.10 ou plus récent | `pipx install git+https://github.com/RoJLD/shell-hub` |
+| Partout, avec pip | `python -m pip install git+https://github.com/RoJLD/shell-hub` |
+| Windows sans Python, avec [scoop](https://scoop.sh) | `scoop install https://github.com/RoJLD/shell-hub/releases/latest/download/shell-hub.json` |
+
+Puis, une fois :
 
 ```
-pip install .
 hub init
 ```
 
-Pour mettre à jour sans toucher aux autres paquets de la machine :
+Pour mettre à jour, `hub update` installe la dernière version avec l'outil qui a servi à installer celle-ci (pip,
+pipx ou uv) ; `hub update --check` dit seulement s'il y en a une. Sous Windows, la mise à jour se poursuit dans une
+nouvelle fenêtre. Une copie installée par scoop se met à jour avec `scoop update shell-hub`.
+
+`hub update` existe depuis la version 0.4.0. Depuis une version plus ancienne installée avec pip, une dernière fois :
 
 ```
 python -m pip install --force-reinstall --no-deps git+https://github.com/RoJLD/shell-hub
-hub --version
 ```
 
-`--force-reinstall` remplace le paquet même si le numéro de version n'a pas changé, et `--no-deps`
-laisse PyYAML et le reste en place.
-
-`hub init` écrit les recettes de départ dans `~/.hub/recipes` (ou `$HUB_HOME/recipes`) sans jamais
-écraser un fichier présent. Pour garder le dossier dans git : `git -C ~/.hub init`.
+`hub init` crée ton magasin, `~/.hub/recipes` (ou `$HUB_HOME/recipes`). Les 60 recettes de départ sont lues dans
+le paquet installé et suivent donc ses mises à jour. En venant de la version 0.3 ou d'avant, lance `hub init` une
+fois après la mise à jour : il retire les copies que l'ancienne version avait faites. Pour garder tes recettes dans
+un dépôt git privé : `hub sync init --remote <adresse>`.
 
 ## Le raccourci Ctrl+G
 
@@ -39,7 +48,8 @@ laisse PyYAML et le reste en place.
 
 Ctrl+G ouvre le choix. Ce qui est déjà tapé sur la ligne sert de recherche. `hub` demande les
 paramètres, puis remplace la ligne par la commande : c'est toi qui appuies sur Entrée. Si `fzf` est
-installé, il sert de liste ; sinon une liste numérotée s'affiche.
+installé, il sert de liste ; sinon une liste numérotée s'affiche. Si rien ne se passe, vois le
+[dépannage](docs/depannage.md#ctrlg).
 
 ## Commandes
 
@@ -49,15 +59,44 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche.
 | `hub show port-listen` | Montre une recette avec toutes ses écritures |
 | `hub show port-listen --shell cmd -p port=3000` | Imprime la commande seule |
 | `hub add <id> "<intention>" --bash "…" --pwsh "…" -p nom=défaut -t étiquette` | Ajoute une recette dans `local.yaml` |
+| `hub add <id> "<intention>" --last` | Fait une recette de la dernière commande tapée |
+| `hub edit <id>` | Ouvre une recette dans ton éditeur ; une recette de départ devient la tienne |
+| `hub mv <id> <nouvel id>` | Renomme une recette ; `--file` la change de fichier |
+| `hub rm <id>` | Supprime une recette à toi, cache une recette de départ (`--undo` la remontre) |
+| `hub export -o fichier.yaml` | Écrit tes recettes dans un fichier à transmettre |
+| `hub import fichier.yaml` | Ajoute les recettes d'un fichier, sans remplacer les tiennes |
+| `hub sync` | Garde tes recettes dans un dépôt git privé, après avoir cherché les secrets |
 | `hub verify <id>` | Note que la recette marche dans le shell courant |
-| `hub check` | Valide le dossier de recettes |
+| `hub check` | Valide les magasins de recettes |
 | `hub doctor` | Dit ce que la machine et le shell offrent au hub, sans rien changer |
 | `hub missing --shell cmd` | Liste les recettes sans écriture pour un shell |
-| `hub translate <id> --to cmd` | Demande à un modèle l'écriture pour un autre shell, puis te demande de confirmer |
+| `hub translate <id> --to cmd` | Demande à un modèle l'écriture pour un autre shell, puis te demande de confirmer ; `--all` prend toutes les recettes qui n'en ont pas |
+| `hub ask "<ce que tu veux faire>"` | Demande à un modèle une nouvelle recette, puis te demande de confirmer |
+| `hub explain "<commande>"` | Demande à un modèle ce que fait une commande, ou une recette par son `id`, morceau par morceau |
 | `hub history --shell pwsh` | Trie l'historique sans rien écrire : commandes fréquentes et encore utilisées, dossiers où l'on va, lignes écrites par les outils. `--sort count` ou `recent`, `--recent 2000` pour la fin du fichier |
+| `hub update` | Installe la dernière version ; `--check` dit seulement s'il y en a une |
 | `hub stats` | Compte les choix par jour, pour savoir si l'outil sert |
 
+`hub <commande> --help` donne les options de chaque commande et des exemples.
+
+## Réglages
+
+Ce sont des variables d'environnement, toutes facultatives.
+
+| Variable | Effet |
+| --- | --- |
+| `HUB_LANG` | `fr` met l'aide de `hub` en français ; sans elle, l'anglais. `hub explain` répond aussi dans cette langue, ou sans elle dans celle du système. Les autres messages restent en anglais pour l'instant. Pour tous les shells de Windows : `setx HUB_LANG fr`, puis un nouveau terminal |
+| `HUB_HOME` | Le dossier du hub, à la place de `~/.hub` |
+| `HUB_SHELL` | Le shell pour lequel écrire, quand `--shell` n'est pas donné |
+| `HUB_NO_FZF` | Garde la liste numérotée même si `fzf` est installé |
+| `HUB_TEAM_STORES` | Des dossiers de recettes d'équipe, lus en plus des tiens |
+| `HUB_TEAM_COMMANDS` | `1` laisse les recettes d'équipe lancer leur commande `choices_from` |
+| `HUB_TRANSLATOR`, `HUB_MODEL` | Le traducteur et son modèle : voir [Traduire une recette](#traduire-une-recette) |
+
 ## Format d'une recette
+
+L'essentiel est ici ; tous les champs et les pièges de YAML sont dans
+[Écrire une recette](docs/ecrire-une-recette.md).
 
 ```yaml
 - id: port-listen
@@ -91,11 +130,16 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche.
 
 `hub translate tail-follow --to cmd` envoie l'intention et les écritures connues à un modèle,
 affiche sa proposition et demande une confirmation. Rien n'est enregistré sans un « y », et une
-écriture enregistrée reste non vérifiée jusqu'à `hub verify`. Une proposition est refusée d'office
-si elle perd un paramètre, en invente un, ressemble à un secret, ou si le modèle répond qu'il
-n'existe pas d'équivalent fidèle. `--dry-run` imprime la proposition sans rien écrire.
+écriture enregistrée reste non vérifiée jusqu'à `hub verify`. « n » refuse pour de bon : la proposition est notée
+dans `~/.hub/refused.jsonl` et ne revient plus, sauf avec `--retry`. Entrée la laisse pour plus tard.
 
-Le traducteur se choisit avec `--with` ou la variable `HUB_TRANSLATOR` :
+Une proposition est refusée d'office si elle perd un paramètre, en invente un, ressemble à un secret, contient des
+caractères invisibles, ou si le shell visé est installé et ne sait pas la lire. Si elle semble supprimer, écraser ou
+arrêter quelque chose, le hub le dit et marque la recette `danger` ; cette alerte est une estimation, pas une
+garantie. `--dry-run` imprime la proposition sans rien écrire.
+
+`hub ask` et `hub explain` passent par le même modèle. Une demande qui semble contenir un secret ne lui est pas
+envoyée. Le traducteur se choisit avec `--with` ou la variable `HUB_TRANSLATOR` :
 
 | Valeur | Ce qui est appelé |
 | --- | --- |
@@ -111,18 +155,16 @@ Avec `anthropic`, le repli automatique vers un autre modèle en cas de refus est
 ## Secrets
 
 Une écriture qui ressemble à un secret (jeton, mot de passe, clé) est refusée par `hub add` et
-signalée par `hub check`. `hub history` écarte ces lignes avant de compter. Le journal d'usage
-(`~/.hub/usage.jsonl`) ne garde que la date, l'identifiant de la recette et le shell.
+signalée par `hub check`. Une commande qui nomme son secret sans le contenir (`--token $TOKEN`,
+`{{password}}`) est acceptée. `hub history` écarte les lignes qui semblent contenir un secret avant de
+compter. Le journal d'usage (`~/.hub/usage.jsonl`) ne garde que la date, l'identifiant de la recette et le shell.
 
 ## État
 
-- La CI tourne sous Linux, Windows et macOS : la suite `pytest`, puis 22 des 37 recettes de départ
-  exécutées pour de bon dans bash, Git Bash, Windows PowerShell 5.1, PowerShell 7 et cmd
-  (`tests/smoke_seeds.py`). Ces 22 recettes sont marquées vérifiées.
-- Après une mise à jour de `hub`, `hub init --refresh` apporte les recettes de départ corrigées à un
-  dossier déjà initialisé. Un fichier de départ qui diffère est gardé à côté, en `.bak`.
-- Les 15 autres ne tournent pas en CI : elles tuent un processus, ou demandent un réseau, un
-  service ou un terminal. Elles restent non vérifiées.
+- La CI tourne sous Linux, Windows et macOS : la suite `pytest`, puis la plupart des recettes de départ exécutées
+  pour de bon dans bash, Git Bash, Windows PowerShell 5.1, PowerShell 7, cmd, zsh et fish. Celles qui y ont marché sont
+  marquées vérifiées, shell par shell.
+- `hub check` donne, pour chaque shell, le nombre de recettes vérifiées.
 - Pas encore vu à la main : Ctrl+G dans PowerShell, Git Bash, WSL et zsh, et l'appel réel d'un
   modèle par `hub translate`. `hub doctor` dit ce que la machine et le shell offrent au hub.
 - Sous WSL, `hub` s'installe à part, dans le Python de la distribution.
