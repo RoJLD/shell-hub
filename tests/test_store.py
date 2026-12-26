@@ -5,7 +5,18 @@ import pytest
 from helpers import by_id
 
 from shell_hub.cli import main
-from shell_hub.store import FORMAT, Recipe, StoreError, load, load_file, lookup, problems, quoted, save_file, usable
+from shell_hub.store import (
+    FORMAT,
+    Recipe,
+    StoreError,
+    load,
+    load_file,
+    lookup,
+    problems,
+    quoted,
+    save_file,
+    usable,
+)
 
 
 def write(home, name, text, folder="recipes"):
