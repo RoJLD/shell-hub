@@ -1,0 +1,3 @@
+- `HUB_LANG=fr` puts the help of `hub` and of every command in French. The other messages stay in English for now.
+- `hub <command> --help` says what the command does and gives examples.
+- An English README, a guide to write a recipe and a troubleshooting page (both guides in French).
