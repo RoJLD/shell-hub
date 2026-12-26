@@ -6,8 +6,8 @@
    props: {lot: "C", ref: "C2", priority: P1, done: "2026-12-26"}}
 - {id: wi-history-more-shells, type: WorkItem, status: done, title: "Read the history of cmd with Clink, of fish and of Nushell",
    props: {lot: "C", ref: "C3", priority: P1, done: "2026-12-26"}}
-- {id: wi-log-empty-searches, type: WorkItem, status: doing, title: "Record searches with no result, to know which recipes are missing",
-   props: {lot: "C", ref: "C4", priority: P1}}
+- {id: wi-log-empty-searches, type: WorkItem, status: done, title: "Record searches with no result, to know which recipes are missing",
+   props: {lot: "C", ref: "C4", priority: P1, done: "2026-12-26"}}
 - {id: wi-stats-gate-report, type: WorkItem, status: done, title: "hub stats --gate: the report of gate G1 (picks a day, recipes added, days of use)",
    props: {lot: "C", ref: "C5", priority: P1, done: "2026-12-26"}}
 - {id: wi-stats-by-recipe, type: WorkItem, status: done, title: "Recipes never picked, and most picked by shell",
