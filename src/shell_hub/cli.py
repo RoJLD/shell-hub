@@ -7,7 +7,7 @@ import importlib
 import pkgutil
 import sys
 
-from . import __version__, commands
+from . import __version__, commands, messages
 from .commands._common import detect_shell  # noqa: F401  (kept importable from here)
 from .store import StoreError
 
@@ -22,6 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
         module = importlib.import_module(f"{commands.__name__}.{info.name}")
         if hasattr(module, "register"):
             module.register(sub)
+    messages.dress(parser)
     return parser
 
 

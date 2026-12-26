@@ -1,5 +1,7 @@
 # shell-hub
 
+[English](README.en.md) · [Écrire une recette](docs/ecrire-une-recette.md) · [Dépannage](docs/depannage.md)
+
 Une mémoire de commandes favorites commune à tous les shells. Une recette est une intention
 (« voir qui écoute sur un port ») avec son écriture pour chaque shell. Les recettes vivent en YAML
 dans un dossier tenu dans git. `hub` les retrouve et pose la commande sur la ligne : il n'exécute
@@ -39,7 +41,8 @@ laisse PyYAML et le reste en place.
 
 Ctrl+G ouvre le choix. Ce qui est déjà tapé sur la ligne sert de recherche. `hub` demande les
 paramètres, puis remplace la ligne par la commande : c'est toi qui appuies sur Entrée. Si `fzf` est
-installé, il sert de liste ; sinon une liste numérotée s'affiche.
+installé, il sert de liste ; sinon une liste numérotée s'affiche. Si rien ne se passe, vois le
+[dépannage](docs/depannage.md#ctrlg).
 
 ## Commandes
 
@@ -57,7 +60,24 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche.
 | `hub history --shell pwsh` | Trie l'historique sans rien écrire : commandes fréquentes et encore utilisées, dossiers où l'on va, lignes écrites par les outils. `--sort count` ou `recent`, `--recent 2000` pour la fin du fichier |
 | `hub stats` | Compte les choix par jour, pour savoir si l'outil sert |
 
+`hub <commande> --help` donne les options de chaque commande et des exemples.
+
+## Réglages
+
+Ce sont des variables d'environnement, toutes facultatives.
+
+| Variable | Effet |
+| --- | --- |
+| `HUB_LANG` | `fr` met l'aide de `hub` en français ; sans elle, l'anglais. Les autres messages restent en anglais pour l'instant. Pour tous les shells de Windows : `setx HUB_LANG fr`, puis un nouveau terminal |
+| `HUB_HOME` | Le dossier du hub, à la place de `~/.hub` |
+| `HUB_SHELL` | Le shell pour lequel écrire, quand `--shell` n'est pas donné |
+| `HUB_NO_FZF` | Garde la liste numérotée même si `fzf` est installé |
+| `HUB_TRANSLATOR`, `HUB_MODEL` | Le traducteur et son modèle : voir [Traduire une recette](#traduire-une-recette) |
+
 ## Format d'une recette
+
+L'essentiel est ici ; tous les champs et les pièges de YAML sont dans
+[Écrire une recette](docs/ecrire-une-recette.md).
 
 ```yaml
 - id: port-listen
