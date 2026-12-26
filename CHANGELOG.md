@@ -4,6 +4,14 @@ The version lives in `src/shell_hub/__init__.py` and goes up with every change m
 can see, so that `hub --version` tells which one is installed. Entries are gathered from `changes/` by
 `python tools/release.py <version>`.
 
+## 0.6.0 (2026-12-26)
+
+- A search that no recipe answers is remembered from every picker (numbered list, built-in picker, fzf), as it
+  stood when the picker closed. Not when a recipe exists and only its program is missing.
+- `hub find` remembers a search that finds nothing, so that `hub stats` can show the recipes still to write.
+- `hub add --last` reads the history of every shell that `hub history` knows, fish and Nushell included.
+- `HUB_LANG=fr` now puts every message of the hub in French, not only the help: results, questions, errors and the picker.
+
 ## 0.5.0 (2026-12-26)
 
 - `hub history --add [WORD...]` turns a line of your history into a recipe: it proposes the parts that change (address,
