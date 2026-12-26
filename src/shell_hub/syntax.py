@@ -13,6 +13,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from .messages import t
 from .store import PARAM
 
 TIMEOUT = 30
@@ -87,7 +88,7 @@ def _error(name: str, program: str, command: str) -> str | None:
     lines = [x.strip(" \t×x") for x in done.stderr.decode("utf-8", "replace").splitlines() if x.strip()]
     if name == "nu":
         lines = lines[1:]  # the first one is the name of the error
-    return re.sub(r"^(\S*bash(\.exe)?: line \d+: |zsh: |fish: )", "", lines[0]) if lines else "syntax error"
+    return re.sub(r"^(\S*bash(\.exe)?: line \d+: |zsh: |fish: )", "", lines[0]) if lines else t("syntax error")
 
 
 def check(command: str, shell: str) -> tuple[list[str], list[str]]:
@@ -99,5 +100,5 @@ def check(command: str, shell: str) -> tuple[list[str], list[str]]:
         if "" in found:
             fine.append(name)
         elif None not in found:
-            errors.append(f"{name} cannot read it: {found[0]}")
+            errors.append(t("{name} cannot read it: {error}", name=name, error=found[0]))
     return fine, errors

@@ -16,7 +16,7 @@ If a lot needs a change in a file of another lot, it asks that lot; it does not 
 | C history | `history.py`, `usage.py`, `commands/history.py`, `commands/stats.py`, `tests/test_history.py` |
 | D model | `translate.py`, `commands/translate.py`, `commands/missing.py`, `tests/test_translate.py` |
 | E quality | `.github/`, `pyproject.toml`, `tests/smoke_seeds.py`, `secrets.py`, `tests/test_secrets.py`, `commands/doctor.py` |
-| F docs | `README.md`, `docs/` except `docs/specs/` |
+| F docs | `README.md`, `README.en.md`, `docs/` except `docs/specs/`, `messages.py`, `french.py`, `tests/test_messages.py`, `tests/test_docs.py` |
 
 `tests/conftest.py` and `tests/helpers.py` are shared: add to them, do not change what is there.
 
@@ -24,6 +24,14 @@ If a lot needs a change in a file of another lot, it asks that lot; it does not 
 
 `src/shell_hub/commands/<name>.py` with a `register(sub)` function is a command; `cli.py` finds it by itself.
 Adding a command never touches a shared file. Tests of a new command go in a new `tests/test_<name>.py`.
+
+## Every text in two languages
+
+A text the user reads goes through `t()` from `messages.py`, in English, with named values:
+`t("{id} added to {path}", id=recipe.id, path=path)`, never an f-string. Its French goes in `french.py`, under the
+same English text: any lot adds its own lines there, in the part of its module. The help texts of a command are
+translated when shown: write them as plain English, and add their French too. `python -m shell_hub.messages` lists
+the `t()` texts that have no French, and the tests fail while a `t()` text or a help text has none.
 
 ## No version, no changelog in a lot
 

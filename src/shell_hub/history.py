@@ -20,6 +20,7 @@ from contextlib import closing
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .messages import t
 from .secrets import looks_secret
 from .store import StoreError
 
@@ -129,7 +130,7 @@ def _nu_sqlite(path: Path) -> Iterator[Entry]:
         with closing(sqlite3.connect(uri, uri=True)) as db:
             rows = db.execute("select command_line, start_timestamp from history order by id").fetchall()
     except sqlite3.Error as exc:
-        raise StoreError(f"{path}: not a Nushell history that can be read ({exc})") from exc
+        raise StoreError(t("{path}: not a Nushell history that can be read ({exc})", path=path, exc=exc)) from exc
     for command, stamp in rows:
         if command:
             yield Entry(str(command), stamp // 1000 if stamp else None)
@@ -264,7 +265,7 @@ def sort_history(path: Path, recent: int | None = None, half_life: int | None = 
     entries = read_entries(path, shell)
     if since_days is not None:
         if entries and not any(e.at for e in entries):
-            raise StoreError(f"{path} has no dates: use --recent LINES instead")
+            raise StoreError(t("{path} has no dates: use --recent LINES instead", path=path))
         start = time.time() - since_days * DAY
         entries = [e for e in entries if e.at and e.at >= start]
     if recent:

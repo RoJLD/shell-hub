@@ -11,6 +11,7 @@ import re
 from collections import Counter
 
 from . import refused
+from .messages import t
 from .proposal import Review, review
 from .search import norm, score
 from .store import ID, PARAM, SHELLS, Recipe, StoreError, problems
@@ -54,15 +55,15 @@ def build_prompt(intent: str, shells: list[str]) -> str:
 def _object(answer: str) -> dict:
     text = clean(answer)
     if text.upper() == NONE:
-        raise StoreError("the model found no command for this")
+        raise StoreError(t("the model found no command for this"))
     start = text.find("{")
     try:
         found, _ = json.JSONDecoder(strict=False).raw_decode(text[max(start, 0):])
     except ValueError as exc:
-        raise StoreError("the model's answer is not the JSON that was asked for: try again, or another "
-                         "translator") from exc
+        raise StoreError(t("the model's answer is not the JSON that was asked for: try again, or another "
+                           "translator")) from exc
     if not isinstance(found, dict):
-        raise StoreError("the model's answer is not the JSON that was asked for: try again, or another translator")
+        raise StoreError(t("the model's answer is not the JSON that was asked for: try again, or another translator"))
     return found
 
 
@@ -113,7 +114,7 @@ def read_answer(answer: str, intent: str, shells: list[str],
     for shell in shells:
         command = given.get(shell)
         if not isinstance(command, str) or not command.strip() or command.strip().upper() == NONE:
-            left_out.append(f"{shell}: no spelling proposed")
+            left_out.append(t("{shell}: no spelling proposed", shell=shell))
             continue
         command = command.strip()
         found = review(command, shell, about(intent))
@@ -125,16 +126,17 @@ def read_answer(answer: str, intent: str, shells: list[str],
     used = {shell: frozenset(PARAM.findall(command)) for shell, command in variants.items()}
     common = Counter(used.values()).most_common(1)[0][0] if used else frozenset()
     for shell in [s for s, names in used.items() if names != common]:
-        left_out.append(f"{shell}: its parameters are not those of the other spellings: {variants.pop(shell)}")
+        left_out.append(t("{shell}: its parameters are not those of the other spellings: {command}", shell=shell,
+                          command=variants.pop(shell)))
         del seen[shell]
     if not variants:
-        raise StoreError("no usable spelling: " + "; ".join(left_out))
+        raise StoreError(t("no usable spelling: {reasons}", reasons="; ".join(left_out)))
     tags = raw.get("tags")
     recipe = Recipe(
         id=_id(raw.get("id"), intent, taken),
         intent=intent,
         variants=variants,
-        tags=[t for t in map(_text, tags if isinstance(tags, list) else []) if t][:4],
+        tags=[tag for tag in map(_text, tags if isinstance(tags, list) else []) if tag][:4],
         params=_params(raw.get("params"), {p for c in variants.values() for p in PARAM.findall(c)}),
         danger=raw.get("danger") is True or any(r.effects for r in seen.values()),
         notes=_text(raw.get("notes")),

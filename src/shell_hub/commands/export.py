@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from ..messages import t
 from ..store import (
     StoreError,
     dump,
@@ -25,7 +26,7 @@ def cmd_export(args: argparse.Namespace) -> int:
     if args.tag:
         chosen = [r for r in chosen if set(args.tag) & set(r.tags)]
     if not chosen:
-        raise StoreError("no recipe to export: name some, or pass --all to take those of the seeds and teams too")
+        raise StoreError(t("no recipe to export: name some, or pass --all to take those of the seeds and teams too"))
     leaks = [p for p in problems(chosen) if "secret" in p]
     if leaks:
         raise StoreError("; ".join(leaks))
@@ -33,12 +34,12 @@ def cmd_export(args: argparse.Namespace) -> int:
     if args.output:
         path = Path(args.output)
         if path.exists() and not args.force:
-            raise StoreError(f"{path} is already there: pass --force to replace it")
+            raise StoreError(t("{path} is already there: pass --force to replace it", path=path))
         try:
             path.write_text(text, encoding="utf-8", newline="\n")
         except OSError as exc:
             raise StoreError(f"{path}: {exc}") from exc
-        print(f"{len(chosen)} recipes written to {path}")
+        print(t("{count} recipes written to {path}", count=len(chosen), path=path))
     else:
         sys.stdout.write(text)
     return 0

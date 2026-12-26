@@ -1,0 +1,649 @@
+"""The French of what the hub says: English text -> French text. See messages.py for how it is used."""
+
+FRENCH = {
+    # The parser itself
+    "One memory of favourite commands for every shell.": "Une mémoire de commandes favorites pour tous les shells.",
+    "usage: ": "usage : ",
+    "positional arguments": "arguments",
+    "options": "options",
+    "show this help message and exit": "affiche cette aide et s'arrête",
+    "show program's version number and exit": "affiche la version et s'arrête",
+    "Examples:": "Exemples :",
+    # Help of the commands and of their options
+    "add a recipe to the store": "ajoute une recette au magasin",
+    "the command deletes or overwrites": "la commande supprime ou écrase",
+    "file of the store to add to (default: local.yaml)": "fichier du magasin où l'ajouter (par défaut : local.yaml)",
+    "add even when a variant looks like a secret": "ajoute même si une écriture ressemble à un secret",
+    "with --last, the value is replaced by {{name}} in the command":
+        "avec --last, la valeur est remplacée par {{name}} dans la commande",
+    "take the last command typed, from the shell's history file":
+        "prend la dernière commande tapée, dans l'historique du shell",
+    "with --last: the shell it was typed in": "avec --last : le shell où elle a été tapée",
+    "with --last: the history file to read": "avec --last : le fichier d'historique à lire",
+    "with --last: do not ask to confirm": "avec --last : ne demande pas de confirmer",
+    "the only values a parameter takes": "les seules valeurs qu'un paramètre accepte",
+    "a command whose lines are offered as values": "une commande dont les lignes sont proposées comme valeurs",
+    "the parameter is one path or one address": "le paramètre est un chemin ou une adresse",
+    "another name for the recipe": "un autre nom de la recette",
+    "a related recipe": "une recette voisine",
+    "a program the command calls": "un programme que la commande appelle",
+    "validate the stores": "valide les magasins de recettes",
+    "open a recipe in your editor; one from the seeds or a team becomes yours":
+        "ouvre une recette dans ton éditeur ; une recette de départ ou d'équipe devient la tienne",
+    "write recipes (yours by default) as one file to pass on":
+        "écrit des recettes (les tiennes par défaut) dans un fichier à transmettre",
+    "only the recipes with this tag": "seulement les recettes qui ont cette étiquette",
+    "also the recipes of the seeds and of teams": "aussi les recettes de départ et d'équipe",
+    "file to write (default: standard output; use this in PowerShell 5.1, whose > is not UTF-8)":
+        "fichier à écrire (par défaut : la sortie ; à utiliser dans PowerShell 5.1, dont le > n'est pas en UTF-8)",
+    "replace the file when it exists": "remplace le fichier s'il existe",
+    "add the recipes of an exported file to your store": "ajoute à ton magasin les recettes d'un fichier exporté",
+    "the file, or - for standard input": "le fichier, ou - pour l'entrée standard",
+    "take the file's version of a recipe you already have":
+        "prend la version du fichier pour une recette que tu as déjà",
+    "accept recipes whose values come from a command the hub runs":
+        "accepte les recettes dont les valeurs viennent d'une commande que le hub lance",
+    "show what would be imported, write nothing": "montre ce qui serait importé, n'écrit rien",
+    "rename a recipe, or move it to another file of your store":
+        "renomme une recette, ou la déplace dans un autre fichier de ton magasin",
+    "file of the store to move it to": "fichier du magasin où la mettre",
+    "remove a recipe of yours, or hide one from the seeds or a team":
+        "supprime une de tes recettes, ou cache une recette de départ ou d'équipe",
+    "show again a hidden recipe": "montre à nouveau une recette cachée",
+    "its id or one of its aliases": "son id ou un de ses autres noms",
+    "keep your recipes in a private git repo: commit, take, check for secrets, send":
+        "garde tes recettes dans un dépôt git privé : enregistre, reçoit, cherche les secrets, envoie",
+    "init: make the repo (with --remote, tie it to a remote); status: where it stands":
+        "init : crée le dépôt (avec --remote, le relie à un dépôt distant) ; status : où il en est",
+    "with init: the address of an empty private repo, or of yours":
+        "avec init : l'adresse d'un dépôt privé vide, ou du tien",
+    "send although something looks like a secret": "envoie même si quelque chose ressemble à un secret",
+    "send although anyone can read the remote": "envoie même si tout le monde peut lire le dépôt distant",
+    "what this machine and shell give the hub; changes nothing":
+        "ce que la machine et le shell offrent au hub ; ne change rien",
+    "search recipes; prints each match with this shell's spelling":
+        "cherche des recettes ; imprime chacune avec son écriture pour ce shell",
+    "also recipes this shell cannot run, or whose program is not installed":
+        "aussi les recettes que ce shell ne peut pas lancer, ou dont le programme n'est pas installé",
+    "how many commands to show": "nombre de commandes à montrer",
+    "score: often and still in use (default); count: most often; recent: last used first":
+        "score : fréquentes et encore utilisées (par défaut) ; count : les plus fréquentes ; "
+        "recent : les dernières utilisées d'abord",
+    "read only the last LINES of the file": "ne lit que les LINES dernières lignes du fichier",
+    "how many folders to show": "nombre de dossiers à montrer",
+    "show the lines left out as written by tools": "montre les lignes écartées car écrites par des outils",
+    "make your store, and take out the seed copies an older hub left in it":
+        "crée ton magasin, et retire les copies des recettes de départ laissées par un ancien hub",
+    "recipes with no spelling for a shell": "recettes sans écriture pour un shell",
+    "choose a recipe and print its command (used by the Ctrl+G binding)":
+        "choisit une recette et imprime sa commande (utilisé par Ctrl+G)",
+    "what to search (default: $HUB_QUERY)": "ce qu'il faut chercher (par défaut : $HUB_QUERY)",
+    "print the key binding script of a shell": "imprime le script du raccourci clavier d'un shell",
+    "one recipe, every spelling; with --shell or -p, the command alone":
+        "une recette, toutes ses écritures ; avec --shell ou -p, la commande seule",
+    "ask a model for a recipe's spelling in another shell, then confirm":
+        "demande à un modèle l'écriture pour un autre shell, puis fait confirmer",
+    "anthropic, or a command that reads stdin (default: $HUB_TRANSLATOR)":
+        "anthropic, ou une commande qui lit son entrée (par défaut : $HUB_TRANSLATOR)",
+    "propose again for a shell that has a spelling": "propose à nouveau pour un shell qui a déjà une écriture",
+    "print the proposal, record nothing": "imprime la proposition, n'enregistre rien",
+    "record that a recipe works in a shell": "note qu'une recette marche dans un shell",
+    "every recipe with no spelling for this shell": "toutes les recettes sans écriture pour ce shell",
+    "forget what was refused before, and ask again": "oublie ce qui a été refusé avant, et redemande",
+    "ask a model for a new recipe, then confirm":
+        "demande à un modèle une nouvelle recette, puis fait confirmer",
+    "what the command must do, in your words": "ce que la commande doit faire, avec tes mots",
+    "a shell to write for, repeatable (default: yours, bash, pwsh and cmd)":
+        "un shell pour lequel écrire, répétable (par défaut : le tien, bash, pwsh et cmd)",
+    "forget what was refused before for the same words": "oublie ce qui a été refusé avant pour les mêmes mots",
+    "print the recipe, record nothing": "imprime la recette, n'enregistre rien",
+    "ask a model what a command does, option by option":
+        "demande à un modèle ce que fait une commande, option par option",
+    "a command between quotes, a recipe id, or - to read it from stdin":
+        "une commande entre guillemets, l'id d'une recette, ou - pour lire l'entrée",
+    "the shell it is written for (default: yours)": "le shell pour lequel elle est écrite (par défaut : le tien)",
+    "install the latest version of hub": "installe la dernière version de hub",
+    "only say whether there is one, and how to install it": "dit seulement s'il y en a une, et comment l'installer",
+    "install this package instead of the latest": "installe ce paquet au lieu de la dernière version",
+    "sort a history file: commands worth keeping, places, tool noise":
+        "trie un historique : commandes à garder, dossiers, lignes des outils",
+    "how often the picker is used, for what, and what it lacks":
+        "combien de fois le choix est utilisé, pour quoi, et ce qui lui manque",
+    "choose a line (holding every WORD) and make it a recipe, after you confirm":
+        "choisit une ligne (contenant chaque WORD) et en fait une recette, après confirmation",
+    "print the lines that teach your frequent folders to zoxide; runs nothing":
+        "imprime les lignes qui apprennent tes dossiers fréquents à zoxide ; ne lance rien",
+    "only the last DAYS, when the shell writes dates":
+        "seulement les DAYS derniers jours, quand le shell écrit des dates",
+    "only what was done in this shell": "seulement ce qui a été fait dans ce shell",
+    "how many recipes to show for each shell": "nombre de recettes à montrer pour chaque shell",
+    "the report of gate G1: 30 days, picks a day, recipes added":
+        "le rapport de la porte G1 : 30 jours, choix par jour, recettes ajoutées",
+    "the recipes nobody picked": "les recettes que personne n'a choisies",
+    "the searches that found nothing": "les recherches sans résultat",
+    "forget what is older than DAYS days (0: everything)": "oublie ce qui a plus de DAYS jours (0 : tout)",
+    "make a recipe of a line that holds docker": "faire une recette d'une ligne qui contient docker",
+    "the recipes that serve no one": "les recettes qui ne servent à personne",
+    # Comments of the examples
+    "is there a newer version": "y a-t-il une version plus récente",
+    "install it, then run hub init once": "l'installer, puis lancer hub init une fois",
+    "one command per shell, recorded after a yes": "une commande par shell, enregistrée après un oui",
+    "a command seen somewhere": "une commande vue quelque part",
+    "a recipe": "une recette",
+    "everything cmd lacks, answered one by one": "tout ce qui manque à cmd, une réponse à la fois",
+    "one spelling per shell, one parameter with a default":
+        "une écriture par shell, un paramètre avec une valeur par défaut",
+    "a command that is the same everywhere": "une commande identique partout",
+    "exits with 1 when a recipe has a problem": "sort avec 1 quand une recette a un problème",
+    "from cmd, which the hub cannot detect": "depuis cmd, que le hub ne détecte pas",
+    "every word must match; accents and case do not count":
+        "chaque mot doit correspondre ; accents et casse ne comptent pas",
+    "every recipe, even with no spelling for this shell": "toutes les recettes, même sans écriture pour ce shell",
+    "what you still use, from the last 2000 lines": "ce que tu utilises encore, dans les 2000 dernières lignes",
+    "another file, most typed first": "un autre fichier, les plus tapées d'abord",
+    "the first time, and once after an upgrade from 0.3 or older":
+        "la première fois, et une fois après une mise à jour depuis la 0.3 ou avant",
+    "the last command typed, where 8080 becomes a parameter":
+        "la dernière commande tapée, où 8080 devient un paramètre",
+    "in $VISUAL or $EDITOR": "dans $VISUAL ou $EDITOR",
+    "your recipes about git, in one file": "tes recettes sur git, dans un fichier",
+    "read what a file holds before taking it": "lire ce que contient un fichier avant de le prendre",
+    "a new id": "un nouvel id",
+    "another file of your store": "un autre fichier de ton magasin",
+    "yours is removed, a seed is hidden": "la tienne est supprimée, une recette de départ est cachée",
+    "the first time, with an empty private repo": "la première fois, avec un dépôt privé vide",
+    "then, on each machine": "ensuite, sur chaque machine",
+    "what cmd cannot do yet": "ce que cmd ne sait pas encore faire",
+    "the choice, without the key binding": "le choix, sans le raccourci clavier",
+    "for ~/.bashrc": "pour ~/.bashrc",
+    "every spelling": "toutes les écritures",
+    "the command alone, filled in": "la commande seule, remplie",
+    "picks per day and the most picked recipes": "les choix par jour et les recettes les plus choisies",
+    "see a proposal without recording it": "voir une proposition sans l'enregistrer",
+    "with a local model": "avec un modèle local",
+    "after seeing it work": "après l'avoir vue marcher",
+    "take the mark back": "retirer la marque",
+    # Labels of hub doctor
+    "installed with": "installé avec",
+    "store": "magasin",
+    "store check": "contrôle du magasin",
+    "terminal": "terminal",
+    "stdin is a terminal": "entrée au clavier",
+    "translator": "traducteur",
+    "picks recorded": "choix enregistrés",
+    # Constants: the help line of the picker, the head of the file hub edit opens
+    "↑↓ move · Enter choose · Tab details · Esc cancel": "↑↓ déplacer · Entrée choisir · Tab détails · Échap annuler",
+    "# Save and close to record the recipe. Leave it as it is to change nothing.\n":
+        "# Sauve et ferme pour enregistrer la recette. Laisse-la telle quelle pour ne rien changer.\n",
+    # ask
+    "the model found no command for this": "le modèle n'a pas trouvé de commande pour cela",
+    "the model's answer is not the JSON that was asked for: try again, or another translator":
+        "la réponse du modèle n'est pas le JSON demandé : réessaie, ou prends un autre traducteur",
+    "{shell}: its parameters are not those of the other spellings: {command}":
+        "{shell} : ses paramètres ne sont pas ceux des autres écritures : {command}",
+    "no usable spelling: {reasons}": "aucune écriture utilisable : {reasons}",
+    "{shell}: no spelling proposed": "{shell} : aucune écriture proposée",
+    "for {shells}": "une recette pour {shells}",
+    "added {id} to {path}; run it, then `hub verify {id}`": "{id} ajoutée à {path} ; lance-la, puis `hub verify {id}`",
+    "say in a few words what the command must do": "dis en quelques mots ce que la commande doit faire",
+    "hub: already in the store: {id}: {intent}": "hub: déjà dans le magasin : {id} : {intent}",
+    "hub: left out, {line}": "hub: écarté, {line}",
+    "nothing recorded: these commands will not be proposed again":
+        "rien d'enregistré : ces commandes ne seront plus proposées",
+    "nothing recorded": "rien d'enregistré",
+    "  marked as dangerous: deletes, overwrites or kills":
+        "  marquée comme dangereuse : supprime, écrase ou arrête quelque chose",
+    "default {default}": "par défaut {default}",
+    "hub> record this recipe, not verified? [y]es, [n]o and never again, [Enter] later: ":
+        "hub> enregistrer cette recette, non vérifiée ? [o]ui, [n]on et plus jamais, [Entrée] plus tard : ",
+    "(none)": "(aucune)",
+    # common
+    "no recipe with id {name}": "aucune recette avec l'id {name}",
+    "no recipe in {folder}: run `hub init` first": "aucune recette dans {folder} : lance d'abord `hub init`",
+    "-p expects name=value, got {pair}": "-p attend nom=valeur, et a reçu {pair}",
+    # add
+    "added {id} to {path}": "{id} ajoutée à {path}",
+    "no history file found for {shell}: pass --history-file, or the command with --{shell}":
+        "aucun fichier d'historique trouvé pour {shell} : passe --history-file, ou la commande avec --{shell}",
+    "{path}: no command there": "{path} : aucune commande dans ce fichier",
+    "the last command looks like it holds a secret: add it by hand with a {{parameter}} instead":
+        "la dernière commande semble contenir un secret : ajoute-la à la main, avec un {{parameter}} à la place",
+    "last command in {path}:": "dernière commande dans {path} :",
+    "nothing added": "rien d'ajouté",
+    "a variant looks like it holds a secret: replace it with a {{parameter}}, or pass --force":
+        "une écriture semble contenir un secret : remplace-le par un {{parameter}}, ou passe --force",
+    "{id} already comes from {store}: `hub edit {id}` makes your version of it":
+        "{id} vient déjà de {store} : `hub edit {id}` en fait ta version",
+    "hub: not that one? {shell} may write its history only when it closes: run `{command}`, then this again":
+        "hub: ce n'est pas la bonne ? {shell} n'écrit parfois son historique qu'à la fermeture : lance `{command}`, "
+        "puis recommence",
+    "hub> make a recipe of it? [y/N] ": "hub> en faire une recette ? [o/N] ",
+    "--last gives the {shell} spelling: leave out --{shell}": "--last donne l'écriture pour {shell} : retire --{shell}",
+    # check
+    "{file}: {id}: see_also names {other}, which does not exist":
+        "{file} : {id} : see_also nomme {other}, qui n'existe pas",
+    "{recipes} recipes, {problems} problems ({origin}; yours are in {folder})":
+        "{recipes} recettes, {problems} problèmes ({origin} ; les tiennes sont dans {folder})",
+    "  {shell}: {runnable} runnable, {verified} verified": "  {shell} : {runnable} utilisables, {verified} vérifiées",
+    "{count} recipes of your store are copies of seeds, which upgrades cannot reach: run `hub init`":
+        "{count} recettes de ton magasin sont des copies de recettes de départ, que les mises à jour n'atteignent pas "
+        ": lance `hub init`",
+    # doctor
+    "{folder}: {recipes} recipes, {runnable} for {shell}, {verified} verified":
+        "{folder} : {recipes} recettes, {runnable} pour {shell}, {verified} vérifiées",
+    "not found: the numbered list is used": "introuvable : la liste numérotée est utilisée",
+    "opened directly": "ouvert directement",
+    "not opened: stdin and stderr are used": "pas ouvert : l'entrée et la sortie d'erreur sont utilisées",
+    "yes": "oui",
+    "no": "non",
+    "ok": "ok",
+    "{problems} problems: run `hub check`": "{problems} problèmes : lance `hub check`",
+    "unreadable: {exc}": "illisible : {exc}",
+    "none: set HUB_TRANSLATOR": "aucun : règle HUB_TRANSLATOR",
+    "(detected)": "(détecté)",
+    # edit
+    "no editor found: set EDITOR": "aucun éditeur trouvé : règle EDITOR",
+    "one recipe expected, {count} found": "une seule recette attendue, {count} trouvées",
+    "nothing changed (an editor that opens a window needs its wait option, such as `code --wait`)":
+        "rien n'a changé (un éditeur qui ouvre une fenêtre a besoin de son option d'attente, comme `code --wait`)",
+    "the spelling changed: no longer verified in {mark}": "l'écriture a changé : elle n'est plus vérifiée dans {mark}",
+    "{id} recorded in {path}": "{id} enregistrée dans {path}",
+    "{id} recorded in {path}: your version now wins over the one from {store}":
+        "{id} enregistrée dans {path} : ta version passe maintenant devant celle de {store}",
+    "editor not found: {name}": "éditeur introuvable : {name}",
+    "the editor ended with code {code}: nothing recorded, your text is in {draft}":
+        "l'éditeur s'est terminé avec le code {code} : rien d'enregistré, ton texte est dans {draft}",
+    "hub> edit again? [Y/n] ": "hub> modifier à nouveau ? [O/n] ",
+    "nothing recorded, your text is in {draft}": "rien d'enregistré, ton texte est dans {draft}",
+    # explain
+    "nothing to explain": "rien à expliquer",
+    "to explain this command": "expliquer cette commande",
+    "the model gave no explanation": "le modèle n'a pas donné d'explication",
+    "hub: the explanation says nothing of {left}": "hub: l'explication ne dit rien de {left}",
+    "hub: careful: this command holds characters a terminal does not show":
+        "hub: attention : cette commande contient des caractères qu'un terminal n'affiche pas",
+    "hub: careful: this command {effects}": "hub: attention : cette commande {effects}",
+    "{id} has no spelling for {shell}": "{id} n'a pas d'écriture pour {shell}",
+    # export
+    "no recipe to export: name some, or pass --all to take those of the seeds and teams too":
+        "aucune recette à exporter : nommes-en, ou passe --all pour prendre aussi celles de départ et d'équipe",
+    "{count} recipes written to {path}": "{count} recettes écrites dans {path}",
+    "{path} is already there: pass --force to replace it": "{path} existe déjà : passe --force pour le remplacer",
+    # find
+    "{count} more need a program not found here ({tools}): --all shows them":
+        "{count} autres demandent un programme absent d'ici ({tools}) : --all les montre",
+    "(no spelling for {shell})": "(pas d'écriture pour {shell})",
+    # history
+    "today": "aujourd'hui",
+    "hub> number (1-{last}), empty to cancel: ": "hub> numéro (1-{last}), vide pour annuler : ",
+    "What it does, in a few words: ": "Ce qu'elle fait, en quelques mots : ",
+    "id [{proposed}]: ": "id [{proposed}] : ",
+    "hub> record this recipe, not verified? [y/N] ": "hub> enregistrer cette recette, non vérifiée ? [o/N] ",
+    "added {id} to {path}; once seen to work: hub verify {id} --shell {shell}":
+        "{id} ajoutée à {path} ; une fois vue marcher : hub verify {id} --shell {shell}",
+    "{count} folders, {skipped} left out (relative, or not on this machine). Nothing was run: paste these lines to "
+    "teach them to zoxide (0.9.8 or later)":
+        "{count} dossiers, {skipped} écartés (relatifs, ou absents de cette machine). Rien n'a été lancé : colle ces "
+        "lignes pour les apprendre à zoxide (0.9.8 ou plus récent)",
+    "Commands, sorted by {sort} (= already a recipe)": "Commandes, triées par {sort} (= déjà une recette)",
+    "the last {total} lines": "les {total} dernières lignes",
+    "{total} lines": "{total} lignes",
+    "{lines} of the last {days:g} days": "{lines} des {days:g} derniers jours",
+    "{lines} read from {path}, {dropped} dropped as possible secrets; nothing was written":
+        "{lines} lues dans {path}, {dropped} écartées comme secrets possibles ; rien n'a été écrit",
+    "1 day ago": "il y a 1 jour",
+    "{days} days ago": "il y a {days} jours",
+    "Parts that may change. Enter keeps the name, another word renames it, - leaves the text as it is.":
+        "Les parties qui peuvent changer. Entrée garde le nom, un autre mot le change, - laisse le texte tel quel.",
+    "hub: no line of this history is left to add": "hub: aucune ligne de cet historique ne reste à ajouter",
+    "     … {count} more: hub history --add WORDS narrows":
+        "     … {count} de plus : hub history --add MOTS réduit la liste",
+    "hub: nothing recorded: a recipe needs its intent":
+        "hub: rien d'enregistré : une recette a besoin de son intention",
+    "Does it delete or overwrite? [Y/n] ": "Supprime-t-elle ou écrase-t-elle quelque chose ? [O/n] ",
+    "Does it delete or overwrite? [y/N] ": "Supprime-t-elle ou écrase-t-elle quelque chose ? [o/N] ",
+    "the intent looks like it holds a secret": "l'intention semble contenir un secret",
+    "{id}: id must be lowercase letters, digits and dashes":
+        "{id} : l'id ne prend que des minuscules sans accent, des chiffres et des tirets",
+    "{id} already exists: choose another id": "{id} existe déjà : choisis un autre id",
+    " (cmd keeps none without Clink)": " (cmd n'en garde pas sans Clink)",
+    "no history file found for {shell}{why}: pass --file":
+        "aucun fichier d'historique trouvé pour {shell}{why} : passe --file",
+    "just now": "à l'instant",
+    "{lines} lines ago": "il y a {lines} lignes",
+    "        last used {age}": "        dernière utilisation : {age}",
+    "\nPlaces: {moves} moves to {places} folders. A jump tool serves these better than a recipe: see hub history "
+    "--zoxide.":
+        "\nDossiers : {moves} déplacements vers {places} dossiers. Un outil de saut leur va mieux qu'une recette : "
+        "vois hub history --zoxide.",
+    "\nLeft out: {lines} lines that an editor, an agent or a virtual environment writes by itself.":
+        "\nÉcarté : {lines} lignes qu'un éditeur, un agent ou un environnement virtuel écrit de lui-même.",
+    "none typed at least {count} times": "aucune tapée au moins {count} fois",
+    "  a name is lowercase letters, digits and _":
+        "  un nom ne prend que des minuscules sans accent, des chiffres et _",
+    "(deletes or overwrites)": "(supprime ou écrase)",
+    "  {name} is already used": "  {name} est déjà pris",
+    "{path}: not a Nushell history that can be read ({exc})":
+        "{path} : ce n'est pas un historique Nushell lisible ({exc})",
+    "{path} has no dates: use --recent LINES instead": "{path} n'a pas de dates : utilise plutôt --recent LINES",
+    # import
+    "{path}: no recipe there": "{path} : aucune recette dans ce fichier",
+    "{id:<24} left out: {store} already has it (--replace to take this one)":
+        "{id:<24} écartée : {store} l'a déjà (--replace pour prendre celle-ci)",
+    "{taken} recipes would be imported, {skipped} left out; none is verified here yet":
+        "{taken} recettes seraient importées, {skipped} écartées ; aucune n'est encore vérifiée ici",
+    "{taken} recipes imported, {skipped} left out; none is verified here yet":
+        "{taken} recettes importées, {skipped} écartées ; aucune n'est encore vérifiée ici",
+    "standard input": "entrée standard",
+    "these recipes make the hub run a command to offer values; read them, then pass --allow-commands: ":
+        "ces recettes font lancer une commande au hub pour proposer des valeurs ; lis-les, puis passe "
+        "--allow-commands : ",
+    "nothing imported: ": "rien d'importé : ",
+    "(danger: deletes or overwrites)": "(danger : supprime ou écrase)",
+    # init
+    "{name}: {count} copies of seed recipes taken out, {kept} recipes of yours kept; the file as it was is {backup}":
+        "{name} : {count} copies de recettes de départ retirées, {kept} recettes à toi gardées ; le fichier d'origine "
+        "est {backup}",
+    "{folder}: your recipes; the {count} seed recipes are read from the installed hub":
+        "{folder} : tes recettes ; les {count} recettes de départ sont lues dans le hub installé",
+    "keep it in a private git repo:   hub sync init --remote <address>":
+        "dans un dépôt git privé :   hub sync init --remote <adresse>",
+    "PowerShell:       add to $PROFILE:   Invoke-Expression (& hub shell-init pwsh | Out-String)":
+        "PowerShell :      ajoute à $PROFILE :   Invoke-Expression (& hub shell-init pwsh | Out-String)",
+    "bash (Git Bash, WSL): add to ~/.bashrc:  eval \"$(hub shell-init bash)\"":
+        "bash (Git Bash, WSL) : ajoute à ~/.bashrc :  eval \"$(hub shell-init bash)\"",
+    "left as it is: {exc}": "laissé tel quel : {exc}",
+    # missing
+    "{count} recipes have no spelling for {shell}": "{count} recettes n'ont pas d'écriture pour {shell}",
+    "{id:<24} {intent}  (has: {variants})": "{id:<24} {intent}  (a : {variants})",
+    # mv
+    "{new_id} is in {path}": "{new_id} est dans {path}",
+    "give a new id, or --file to move the recipe to another file":
+        "donne un nouvel id, ou --file pour changer la recette de fichier",
+    "{old_id} comes from {store}: {new_id} is your copy of it, and {old_id} is hidden":
+        "{old_id} vient de {store} : {new_id} en est ta copie, et {old_id} est cachée",
+    # pick
+    "hub: nothing matches « {query} » for {shell}": "hub: rien ne correspond à « {query} » pour {shell}",
+    "     … {count} more: type more words to narrow":
+        "     … {count} de plus : tape d'autres mots pour réduire la liste",
+    "hub: {id} would match, but {tools} is not installed here":
+        "hub: {id} conviendrait, mais {tools} n'est pas installé ici",
+    "     … {count} more: type the value": "     … {count} de plus : tape la valeur",
+    " number or value": " numéro ou valeur",
+    " number, or any value": " numéro, ou toute autre valeur",
+    "hub: {name} needs a value": "hub: {name} a besoin d'une valeur",
+    "hub: {name} takes one of: {values}": "hub: {name} prend une de ces valeurs : {values}",
+    "hub: this command deletes or overwrites: read it before you press Enter":
+        "hub: cette commande supprime ou écrase : lis-la avant d'appuyer sur Entrée",
+    "hub: note: nobody has checked this one in {shell} yet. If it works: hub verify {id} --shell {shell}":
+        "hub: note : personne n'a encore vérifié celle-ci dans {shell}. Si elle marche : hub verify {id} --shell "
+        "{shell}",
+    # rm
+    "{id} comes from {store}: no longer shown; `hub rm --undo {id}` brings it back":
+        "{id} vient de {store} : elle n'est plus montrée ; `hub rm --undo {id}` la remet",
+    "{id}: back": "{id} : remise",
+    "removed {id} from {path}": "{id} supprimée de {path}",
+    "{id} is not a recipe you set aside": "{id} n'est pas une recette que tu as cachée",
+    "the one from {store} is back in its place: run `hub rm {id}` again to hide it":
+        "celle de {store} reprend sa place : relance `hub rm {id}` pour la cacher",
+    # show
+    "param {name}: default {default}": "paramètre {name} : par défaut {default}",
+    ", one of {values}": ", une valeur parmi {values}",
+    ", values offered by `{command}`": ", valeurs proposées par `{command}`",
+    "also called: {aliases}": "autres noms : {aliases}",
+    "tags: {tags}": "étiquettes : {tags}",
+    "\ndanger: deletes or overwrites": "\ndanger : supprime ou écrase",
+    "\nsee also:": "\nvoir aussi :",
+    "from: {store}, in place of the one from {others}": "origine : {store}, à la place de celle de {others}",
+    "from: {store}": "origine : {store}",
+    "needs in {key}: {tools}": "demande, pour {key} : {tools}",
+    "needs: {tools}": "demande : {tools}",
+    "\n[{key}] nothing on this system": "\n[{key}] rien sur ce système",
+    "verified in {shells}": "vérifiée dans {shells}",
+    "not verified": "non vérifiée",
+    # stats
+    "Gate G1, over {days} days": "Porte G1, sur {days} jours",
+    "  picks a day     {average:.2f}  (needs {needed:g})  {picks} picks":
+        "  choix par jour        {average:.2f}  (il en faut {needed:g})  {picks} choix",
+    "  days with use   {used} of {span}": "  jours d'utilisation   {used} sur {span}",
+    "  recipes added   {added}  (needs {needed})  yours, not the seeds":
+        "  recettes ajoutées     {added}  (il en faut {needed})  les tiennes, pas celles de départ",
+    "{count} searches found nothing: each may be a recipe to add":
+        "{count} recherches n'ont rien trouvé : chacune est peut-être une recette à ajouter",
+    "\n{never} recipes never picked (--never), {empty} searches found nothing (--empty)":
+        "\n{never} recettes jamais choisies (--never), {empty} recherches sans résultat (--empty)",
+    "  days measured   {span} of {total}, since {day}": "  jours mesurés         {span} sur {total}, depuis le {day}",
+    "  days measured   {span} of {total}, they start with the first pick":
+        "  jours mesurés         {span} sur {total}, ils commencent au premier choix",
+    "too early to decide: {days} days left to measure": "trop tôt pour décider : encore {days} jours à mesurer",
+    "{count} recipes never picked in {shell}": "{count} recettes jamais choisies dans {shell}",
+    "{count} recipes never picked": "{count} recettes jamais choisies",
+    "no search without a result recorded": "aucune recherche sans résultat enregistrée",
+    "{count} entries older than {days} days forgotten": "{count} entrées de plus de {days} jours oubliées",
+    "{picks} picks over {days} days with use, first {first}, last {last}":
+        "{picks} choix sur {days} jours d'utilisation, premier le {first}, dernier le {last}",
+    "{average:.1f} picks per day of use": "{average:.1f} choix par jour d'utilisation",
+    "G1 holds": "G1 est atteinte",
+    "G1 does not hold": "G1 n'est pas atteinte",
+    "--prune expects a number of days, 0 to forget everything":
+        "--prune attend un nombre de jours, 0 pour tout oublier",
+    "no pick recorded yet in {shell}": "aucun choix enregistré pour l'instant dans {shell}",
+    "no pick recorded yet": "aucun choix enregistré pour l'instant",
+    "\n{shell}: {count} picks": "\n{shell} : {count} choix",
+    # sync
+    "repo      {folder} ({branch})": "dépôt      {folder} ({branch})",
+    "remote    {address}": "distant    {address}",
+    "changed   {count} files not committed": "modifié    {count} fichiers pas encore enregistrés",
+    "{count} commits sent; {recipes} recipes of yours": "{count} commits envoyés ; {recipes} recettes à toi",
+    "git is not installed": "git n'est pas installé",
+    "git {command}: {answer}": "git {command} : {answer}",
+    "If it is not one: hub sync --not-secret": "Si ce n'en est pas un : hub sync --not-secret",
+    "{folder}: now a git repo": "{folder} : c'est maintenant un dépôt git",
+    "this machine and the remote both changed {files}: nothing was changed here. Settle it with: git -C \"{home}\" "
+    "pull --rebase":
+        "cette machine et le dépôt distant ont tous deux modifié {files} : rien n'a été changé ici. Règle-le avec : "
+        "git -C \"{home}\" pull --rebase",
+    "to send   {ahead} commits; to take {behind}, as of the last sync":
+        "à envoyer  {ahead} commits ; à recevoir {behind}, d'après la dernière synchronisation",
+    "{folder} is not a git repo yet: run `hub sync init --remote <address>`":
+        "{folder} n'est pas encore un dépôt git : lance `hub sync init --remote <adresse>`",
+    "a merge is under way in {folder}: finish it with git first":
+        "une fusion est en cours dans {folder} : termine-la d'abord avec git",
+    "committed": "enregistré",
+    "nothing new to commit": "rien de nouveau à enregistrer",
+    "no remote: kept on this machine only (hub sync init --remote <address>)":
+        "pas de dépôt distant : gardé sur cette machine seulement (hub sync init --remote <adresse>)",
+    "nothing sent: anyone can read this remote without signing in. Make it private, or pass --public if you want your "
+    "recipes read by all":
+        "rien d'envoyé : tout le monde peut lire ce dépôt distant sans se connecter. Rends-le privé, ou passe "
+        "--public si tu veux que tous lisent tes recettes",
+    "{path}: recipe {id}": "{path} : recette {id}",
+    "not an address: {remote}": "ce n'est pas une adresse : {remote}",
+    "--remote goes with init: hub sync init --remote <address>":
+        "--remote va avec init : hub sync init --remote <adresse>",
+    "Replace it with a {{parameter}} (hub edit), then sync again.":
+        "Remplace-le par un {{parameter}} (hub edit), puis relance hub sync.",
+    "It is in the history, even if the file no longer has it. These commits have not left this machine:\nto make one "
+    "clean commit of them, git -C \"{home}\" {command}, then sync again.":
+        "Il est dans l'historique de git, même si le fichier ne l'a plus. Ces commits n'ont pas quitté cette machine "
+        ":\npour en faire un seul commit propre, git -C \"{home}\" {command}, puis relance hub sync.",
+    "commit {commit}: {name}": "commit {commit} : {name}",
+    "none: hub sync init --remote <address>": "aucun : hub sync init --remote <adresse>",
+    "{name}: line {number}": "{name} : ligne {number}",
+    "nothing sent, this looks like a secret:": "rien d'envoyé, ceci ressemble à un secret :",
+    "the store": "le magasin",
+    # translate
+    "  [{target}] proposed:": "  [{target}] proposition :",
+    "[y]es, [n]o and never again, [Enter] later": "[o]ui, [n]on et plus jamais, [Entrée] plus tard",
+    "hub> record this spelling, not verified? {choices}: ":
+        "hub> enregistrer cette écriture, non vérifiée ? {choices} : ",
+    "{id}: {target} spelling recorded; run it, then `hub verify {id} --shell {target}`":
+        "{id} : écriture pour {target} enregistrée ; lance-la, puis `hub verify {id} --shell {target}`",
+    "hub: asking {translator} for {count} {target} spellings...":
+        "hub: demande de {count} écritures pour {target} à {translator}...",
+    "{yes} recorded, {no} refused, {rejected} without a usable proposal, {later} left for later":
+        "{yes} enregistrées, {no} refusées, {rejected} sans proposition utilisable, {later} laissées pour plus tard",
+    "  the recipe is not marked as dangerous yet: recording this spelling marks it":
+        "  la recette n'est pas encore marquée comme dangereuse : enregistrer cette écriture la marque",
+    ", [q]uit": ", [q]uitter",
+    "{id} already has a {target} spelling: pass --replace to propose another":
+        "{id} a déjà une écriture pour {target} : passe --replace pour en proposer une autre",
+    "hub: {count} left out: {translator} found no equivalent before (--retry asks again)":
+        "hub: {count} écartées : {translator} n'avait pas trouvé d'équivalent (--retry redemande)",
+    "nothing to propose for {target}": "rien à proposer pour {target}",
+    "{count} proposed, {rejected} without a usable proposal":
+        "{count} proposées, {rejected} sans proposition utilisable",
+    "none is verified: run each one, then `hub verify <id> --shell {target}`":
+        "aucune n'est vérifiée : lance chacune, puis `hub verify <id> --shell {target}`",
+    "give one recipe id, or --all": "donne l'id d'une recette, ou --all",
+    "--all only fills in missing spellings: --replace takes one recipe id":
+        "--all ne remplit que les écritures manquantes : --replace prend l'id d'une recette",
+    "nothing recorded: this spelling will not be proposed again":
+        "rien d'enregistré : cette écriture ne sera plus proposée",
+    "failed": "échec",
+    "answered": "réponse reçue",
+    "no translator: set HUB_TRANSLATOR (for example `ollama run <model>` or `claude -p`), or pip install "
+    "\"shell-hub[anthropic]\"":
+        "aucun traducteur : règle HUB_TRANSLATOR (par exemple `ollama run <modèle>` ou `claude -p`), ou pip install "
+        "\"shell-hub[anthropic]\"",
+    "for the {target} spelling of {id}": "l'écriture pour {target} de {id}",
+    "the model found no faithful equivalent in {target}": "le modèle n'a pas trouvé d'équivalent fidèle dans {target}",
+    "the proposal uses parameters the recipe does not have: {names}":
+        "la proposition utilise des paramètres que la recette n'a pas : {names}",
+    "the proposal drops parameters: {names}": "la proposition perd des paramètres : {names}",
+    "the model declined to answer": "le modèle a refusé de répondre",
+    "the model's answer was cut off": "la réponse du modèle a été coupée",
+    "the translator command is empty": "la commande du traducteur est vide",
+    "translator not found on PATH: {program}": "traducteur introuvable dans le PATH : {program}",
+    "the translator failed ({code}): {detail}": "le traducteur a échoué ({code}) : {detail}",
+    "the question looks like it holds a secret: nothing was sent":
+        "la demande semble contenir un secret : rien n'a été envoyé",
+    ", up to {seconds} seconds": ", jusqu'à {seconds} secondes",
+    "hub: asking {translator} {what}{wait}...": "hub: question à {translator} : {what}{wait}...",
+    "the anthropic translator needs: pip install \"shell-hub[anthropic]\"":
+        "le traducteur anthropic demande : pip install \"shell-hub[anthropic]\"",
+    "no valid Claude API credentials: run `ant auth login` or set ANTHROPIC_API_KEY":
+        "pas d'identifiants valides pour l'API Claude : lance `ant auth login` ou règle ANTHROPIC_API_KEY",
+    "the Claude API is rate limited: try again later": "l'API Claude limite le nombre de demandes : réessaie plus tard",
+    "the Claude API answered {status}: {message}": "l'API Claude a répondu {status} : {message}",
+    "the Claude API could not be reached": "l'API Claude est injoignable",
+    "the translator gave no answer in {seconds} seconds: {spec}":
+        "le traducteur n'a pas répondu en {seconds} secondes : {spec}",
+    "the translator could not be started: {exc}": "le traducteur n'a pas pu démarrer : {exc}",
+    "no output": "aucune sortie",
+    # update
+    "neither pip nor uv is there to install {source}": "ni pip ni uv n'est là pour installer {source}",
+    "Run `hub init` once to finish.": "Lance une fois `hub init` pour terminer.",
+    "cannot look for a new version: no release, and no version on main":
+        "impossible de chercher une nouvelle version : aucune version publiée, et aucune sur main",
+    "hub {version} is installed, {latest} is available": "hub {version} est installé, {latest} est disponible",
+    "this copy runs from a working folder: update it with git pull":
+        "cette copie tourne depuis un dossier de travail : mets-la à jour avec git pull",
+    "This copy is the Windows program. If scoop installed it: scoop update shell-hub\nOtherwise take the new one at "
+    "https://github.com/{repo}/releases/latest":
+        "Cette copie est le programme Windows. Si scoop l'a installée : scoop update shell-hub\nSinon, prends la "
+        "nouvelle sur https://github.com/{repo}/releases/latest",
+    "to install it: {command}": "pour l'installer : {command}",
+    "The update goes on in a new window. If none opens, paste this line:\n{command}":
+        "La mise à jour se poursuit dans une nouvelle fenêtre. Si aucune ne s'ouvre, colle cette ligne :\n{command}",
+    "the update failed (exit code {code}); hub {version} was installed before it":
+        "la mise à jour a échoué (code {code}) ; hub {version} était installé avant elle",
+    "hub {version} is installed.": "hub {version} est installé.",
+    "{source} is installed.": "{source} est installé.",
+    "cannot look for a new version: {url} answered {code}":
+        "impossible de chercher une nouvelle version : {url} a répondu {code}",
+    "cannot look for a new version: {exc}": "impossible de chercher une nouvelle version : {exc}",
+    "the last release has an unexpected name: {tag!r}": "la dernière version publiée a un nom inattendu : {tag!r}",
+    "cannot open a window for the update ({exc}); paste this line:\n{command}":
+        "impossible d'ouvrir une fenêtre pour la mise à jour ({exc}) ; colle cette ligne :\n{command}",
+    "hub {version} is up to date": "hub {version} est à jour",
+    "{command} did not start: {exc}": "{command} n'a pas démarré : {exc}",
+    "Waiting for hub to end...": "Attente de la fin de hub...",
+    "The update failed: the lines above say why.": "Mise a jour impossible : les lignes ci-dessus disent pourquoi.",
+    "Done. Run hub init once to finish.": "Fini. Lance une fois hub init pour terminer.",
+    # verify
+    "{id}: no longer verified in {mark}": "{id} : n'est plus vérifiée dans {mark}",
+    "{id}: verified in {mark}": "{id} : vérifiée dans {mark}",
+    # danger
+    "deletes": "supprime",
+    "overwrites": "écrase",
+    "kills": "arrête un processus ou la machine",
+    " and ": " et ",
+    # picker
+    "not a POSIX terminal": "pas un terminal POSIX",
+    "not a Windows console": "pas une console Windows",
+    "Git Bash's terminal is not a Windows console": "le terminal de Git Bash n'est pas une console Windows",
+    "HUB_NO_TTY is set": "HUB_NO_TTY est défini",
+    "  nothing matches: erase a word, or Esc": "  rien ne correspond : efface un mot, ou Échap",
+    "nowhere yet": "nulle part pour l'instant",
+    "no console": "pas de console",
+    "this console does not take escape sequences": "cette console n'accepte pas les séquences d'échappement",
+    "{shown} of {total}": "{shown} sur {total}",
+    "  checked in: {shells}": "  vérifiée dans : {shells}",
+    "deletes or overwrites": "supprime ou écrase",
+    # proposal
+    "the proposal looks like it holds a secret": "la proposition semble contenir un secret",
+    "the proposal holds characters a terminal does not show":
+        "la proposition contient des caractères qu'un terminal n'affiche pas",
+    "this proposal was already refused (--retry forgets the refusals)":
+        "cette proposition a déjà été refusée (--retry oublie les refus)",
+    "syntax read by {shells}, not run": "syntaxe lue par {shells}, sans lancer la commande",
+    "syntax not checked: no reader for {shell} here": "syntaxe non contrôlée : rien ici ne sait lire {shell}",
+    "careful: this command {effects}": "attention : cette commande {effects}",
+    # store
+    "parameter {name}: unknown key {key}": "paramètre {name} : clé inconnue {key}",
+    "{source}: a recipe must be a mapping": "{source} : une recette doit être un ensemble de clés et de valeurs",
+    "{who}: unknown keys {keys}": "{who} : clés inconnues {keys}",
+    "{who}: params must be a mapping": "{who} : params doit être un ensemble de clés et de valeurs",
+    "{who}: variants must be a mapping": "{who} : variants doit être un ensemble de clés et de valeurs",
+    "{source}: the file must hold a list of recipes": "{source} : le fichier doit contenir une liste de recettes",
+    "parameter {name}: choices and choices_from exclude each other":
+        "paramètre {name} : choices et choices_from s'excluent",
+    "{name}: not a file of the store": "{name} : pas un fichier du magasin",
+    "{id}: no spelling for {shell}": "{id} : pas d'écriture pour {shell}",
+    "{source}: format must be a whole number": "{source} : format doit être un nombre entier",
+    "{source}: written by a newer hub (format {written}, this one reads up to {format}): update hub":
+        "{source} : écrit par un hub plus récent (format {written}, celui-ci lit jusqu'à {format}) : mets hub à jour",
+    "{source}: unknown keys {keys}": "{source} : clés inconnues {keys}",
+    "{path}: not a UTF-8 file: save it again as UTF-8":
+        "{path} : ce fichier n'est pas en UTF-8 : enregistre-le à nouveau en UTF-8",
+    "parameter {name}: choices must be a list of values": "paramètre {name} : choices doit être une liste de valeurs",
+    "parameter {name}: choices_from must be a command on one line":
+        "paramètre {name} : choices_from doit être une commande sur une seule ligne",
+    "{where}: id must be lowercase letters, digits and dashes":
+        "{where} : l'id ne prend que des minuscules sans accent, des chiffres et des tirets",
+    "{where}: intent is empty": "{where} : l'intention est vide",
+    "{where}: no variant": "{where} : aucune écriture",
+    "{where}: parameter {name} is used but not declared": "{where} : le paramètre {name} est utilisé mais pas déclaré",
+    "{where}: parameter {name} is declared but not used": "{where} : le paramètre {name} est déclaré mais pas utilisé",
+    "cmd would replace %{name}% in this address: use another shell":
+        "cmd remplacerait %{name}% dans cette adresse : utilise un autre shell",
+    "{id}: parameter {name} has no value": "{id} : le paramètre {name} n'a pas de valeur",
+    "{id}: parameter {name} takes one of: {values}": "{id} : le paramètre {name} prend une de ces valeurs : {values}",
+    "parameter {name}: write each choice as text, between quotes for words such as yes or no":
+        "paramètre {name} : écris chaque choix comme du texte, entre guillemets pour des mots comme yes ou no",
+    "parameter {name}: choices_from looks like it holds a secret":
+        "paramètre {name} : choices_from semble contenir un secret",
+    "{where}: id already used in {file}": "{where} : id déjà utilisé dans {file}",
+    "{where}: alias {alias} must be lowercase letters, digits and dashes":
+        "{where} : l'alias {alias} ne prend que des minuscules sans accent, des chiffres et des tirets",
+    "{where}: needs names {key}, which has no variant": "{where} : needs nomme {key}, qui n'a pas d'écriture",
+    "{where}: unknown shell {shell}": "{where} : shell inconnu {shell}",
+    "{where}: unknown system in {shell}: use {systems}": "{where} : système inconnu dans {shell} : utilise {systems}",
+    "{where}: empty {shell} variant": "{where} : écriture {shell} vide",
+    "{where}: the {shell} variant holds a control character":
+        "{where} : l'écriture {shell} contient un caractère de contrôle",
+    "{where}: the {shell} variant looks like it holds a secret":
+        "{where} : l'écriture {shell} semble contenir un secret",
+    "{where}: verified names an unknown shell {shell}": "{where} : verified nomme un shell inconnu {shell}",
+    "parameter {name}: the default is not one of the choices":
+        "paramètre {name} : la valeur par défaut n'est pas dans choices",
+    "{where}: alias {alias} is the id of a recipe": "{where} : l'alias {alias} est l'id d'une recette",
+    "{where}: needs takes the name of a program, not {tool!r}":
+        "{where} : needs prend le nom d'un programme, pas {tool!r}",
+    "hub: left out, {exc}": "hub: écarté, {exc}",
+    "{where}: alias {alias} already used by {other}": "{where} : l'alias {alias} est déjà utilisé par {other}",
+    # syntax
+    "syntax error": "erreur de syntaxe",
+    "{name} cannot read it: {error}": "{name} ne sait pas la lire : {error}",
+}

@@ -6,6 +6,7 @@ import os
 import sys
 from pathlib import Path
 
+from ..messages import t
 from ..store import (
     FALLBACK,
     Recipe,
@@ -37,7 +38,7 @@ def one_line(command: str) -> str:
 def load_checked() -> list[Recipe]:
     recipes = load()
     if not recipes:
-        raise StoreError(f"no recipe in {store_dir()}: run `hub init` first")
+        raise StoreError(t("no recipe in {folder}: run `hub init` first", folder=store_dir()))
     return recipes
 
 
@@ -45,7 +46,7 @@ def find(recipes: list[Recipe], recipe_id: str) -> Recipe:
     for r in recipes:
         if r.id == recipe_id:
             return r
-    raise StoreError(f"no recipe with id {recipe_id}")
+    raise StoreError(t("no recipe with id {name}", name=recipe_id))
 
 
 def values(pairs: list[str]) -> dict[str, str]:
@@ -53,7 +54,7 @@ def values(pairs: list[str]) -> dict[str, str]:
     for pair in pairs or []:
         name, sep, value = pair.partition("=")
         if not sep:
-            raise StoreError(f"-p expects name=value, got {pair}")
+            raise StoreError(t("-p expects name=value, got {pair}", pair=pair))
         out[name] = value
     return out
 

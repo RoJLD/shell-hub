@@ -6,6 +6,7 @@ import argparse
 import sys
 
 from .. import danger, explain, translate
+from ..messages import t
 from ..proposal import hidden
 from ..store import FALLBACK, StoreError, load, lookup
 from ._common import SHELLS, detect_shell
@@ -15,7 +16,7 @@ def cmd_explain(args: argparse.Namespace) -> int:
     shell = args.shell or detect_shell()
     text = sys.stdin.read().strip() if args.command_or_id == "-" else args.command_or_id.strip()
     if not text:
-        raise StoreError("nothing to explain")
+        raise StoreError(t("nothing to explain"))
     try:
         recipe = lookup(load(), text)
     except StoreError:
@@ -26,26 +27,26 @@ def cmd_explain(args: argparse.Namespace) -> int:
             shell = next((s for s in FALLBACK if recipe.variant_for(s)), shell)
             found = recipe.variant_for(shell)
         if found is None:
-            raise StoreError(f"{recipe.id} has no spelling for {shell}")
+            raise StoreError(t("{id} has no spelling for {shell}", id=recipe.id, shell=shell))
         command = found[1]
         print(f"[{shell}] {command}\n")
     else:
         command = text
     translator = args.with_ or translate.default_translator()
     answer = explain.tidy(translate.ask_model(explain.build_prompt(command, shell, recipe), translator,
-                                              "to explain this command"))
+                                              t("to explain this command")))
     if not answer:
-        raise StoreError("the model gave no explanation")
+        raise StoreError(t("the model gave no explanation"))
     print(answer)
     sys.stdout.flush()
     left = explain.not_explained(command, shell, answer)
     if left:
-        print(f"hub: the explanation says nothing of {', '.join(left)}", file=sys.stderr)
+        print(t("hub: the explanation says nothing of {left}", left=', '.join(left)), file=sys.stderr)
     if hidden(command):
-        print("hub: careful: this command holds characters a terminal does not show", file=sys.stderr)
+        print(t("hub: careful: this command holds characters a terminal does not show"), file=sys.stderr)
     effects = danger.guess(command, shell)
     if effects:
-        print(f"hub: careful: this command {' and '.join(effects)}", file=sys.stderr)
+        print(t("hub: careful: this command {effects}", effects=danger.said(effects)), file=sys.stderr)
     return 0
 
 

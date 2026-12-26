@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 
+from .messages import t
+
 # Where a command name can stand: at the start, after a separator, or after a word that runs what follows.
 _START = (r"(?:^|[|;&({`!\n]|\b(?:sudo|doas|env|command|nohup|time|do|then|else|call|start|exec|busybox)\s"
           r"|\s-(?:exec|execdir|ok|okdir)\s|\bxargs\s(?:-\S+\s+(?:\d+\s+|\{\}\s+)?)*|(?:-c|-command|/c|/k)\s+[\"']?)"
@@ -74,6 +76,12 @@ def _redirects(command: str, shell: str) -> bool:
     # A `>` between quotes is text, unless another shell reads that text.
     bare = command if _NESTED.search(command) else _QUOTED.sub("q", command)
     return bool(_REDIRECT.search(_TESTS.sub("t", bare)))
+
+
+def said(effects: list[str]) -> str:
+    """What `guess` found, as words of a sentence."""
+    words = {"deletes": t("deletes"), "overwrites": t("overwrites"), "kills": t("kills")}
+    return t(" and ").join(words[e] for e in effects)
 
 
 def guess(command: str, shell: str) -> list[str]:

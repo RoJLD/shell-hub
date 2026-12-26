@@ -76,9 +76,11 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub translate <id> --to cmd` | Demande à un modèle l'écriture pour un autre shell, puis te demande de confirmer ; `--all` prend toutes les recettes qui n'en ont pas |
 | `hub ask "<ce que tu veux faire>"` | Demande à un modèle une nouvelle recette, puis te demande de confirmer |
 | `hub explain "<commande>"` | Demande à un modèle ce que fait une commande, ou une recette par son `id`, morceau par morceau |
-| `hub history --shell pwsh` | Trie l'historique sans rien écrire : commandes fréquentes et encore utilisées, dossiers où l'on va, lignes écrites par les outils. `--sort count` ou `recent`, `--recent 2000` pour la fin du fichier |
+| `hub history --shell pwsh` | Trie l'historique sans rien écrire : commandes fréquentes et encore utilisées, dossiers où l'on va, lignes écrites par les outils. `--sort count` ou `recent`, `--recent 2000` pour la fin du fichier, `--since 30` pour les derniers jours quand le shell écrit des dates (pas PowerShell) |
+| `hub history --add docker` | Fait une recette d'une ligne de l'historique qui contient ce mot, après confirmation |
+| `hub history --zoxide` | Imprime les lignes `zoxide add` qui apprennent tes dossiers fréquents à zoxide, à coller toi-même |
 | `hub update` | Installe la dernière version ; `--check` dit seulement s'il y en a une |
-| `hub stats` | Compte les choix par jour, pour savoir si l'outil sert |
+| `hub stats` | Compte les choix par jour et par shell, pour savoir si l'outil sert. `--never` liste les recettes jamais choisies, `--prune 90` oublie ce qui a plus de 90 jours |
 
 `hub <commande> --help` donne les options de chaque commande et des exemples.
 
@@ -88,7 +90,7 @@ Ce sont des variables d'environnement, toutes facultatives.
 
 | Variable | Effet |
 | --- | --- |
-| `HUB_LANG` | `fr` met l'aide de `hub` en français ; sans elle, l'anglais. `hub explain` répond aussi dans cette langue, ou sans elle dans celle du système. Les autres messages restent en anglais pour l'instant. Pour tous les shells de Windows : `setx HUB_LANG fr`, puis un nouveau terminal |
+| `HUB_LANG` | `fr` met l'aide et les messages de `hub` en français ; sans elle, l'anglais. `hub explain` répond aussi dans cette langue, ou sans elle dans celle du système. Seules les erreurs sur une option mal écrite restent en partie en anglais. Pour tous les shells de Windows : `setx HUB_LANG fr`, puis un nouveau terminal |
 | `HUB_HOME` | Le dossier du hub, à la place de `~/.hub` |
 | `HUB_SHELL` | Le shell pour lequel écrire, quand `--shell` n'est pas donné |
 | `HUB_PICKER` | `fzf`, `builtin` (le sélecteur intégré) ou `list` (la liste numérotée) impose la façon de choisir |

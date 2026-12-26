@@ -18,6 +18,7 @@ from importlib import metadata
 from pathlib import Path
 
 from .. import __version__
+from ..messages import t
 from ..store import StoreError
 
 REPO = "RoJLD/shell-hub"
@@ -35,9 +36,9 @@ def fetch(url: str) -> str | None:
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return None
-        raise StoreError(f"cannot look for a new version: {url} answered {exc.code}") from exc
+        raise StoreError(t("cannot look for a new version: {url} answered {code}", url=url, code=exc.code)) from exc
     except OSError as exc:
-        raise StoreError(f"cannot look for a new version: {exc}") from exc
+        raise StoreError(t("cannot look for a new version: {exc}", exc=exc)) from exc
 
 
 def latest() -> tuple[str, str]:
@@ -46,12 +47,12 @@ def latest() -> tuple[str, str]:
     if answer is not None:
         tag = str(json.loads(answer).get("tag_name", ""))
         if not re.fullmatch("v" + VERSION.pattern, tag):
-            raise StoreError(f"the last release has an unexpected name: {tag!r}")
+            raise StoreError(t("the last release has an unexpected name: {tag!r}", tag=tag))
         wheel = f"shell_hub-{tag[1:]}-py3-none-any.whl"
         return tag[1:], f"https://github.com/{REPO}/releases/download/{tag}/{wheel}"
     found = re.search(rf'__version__ = "({VERSION.pattern})"', fetch(ON_MAIN) or "")
     if not found:
-        raise StoreError("cannot look for a new version: no release, and no version on main")
+        raise StoreError(t("cannot look for a new version: no release, and no version on main"))
     return found.group(1), f"https://github.com/{REPO}/archive/refs/heads/main.zip"
 
 
@@ -87,7 +88,7 @@ def install_command(how: str, source: str) -> list[str]:
         return [sys.executable, "-m", "pip", "install", "--upgrade", source]
     if shutil.which("uv"):
         return ["uv", "pip", "install", "--python", sys.executable, "--upgrade", source]
-    raise StoreError(f"neither pip nor uv is there to install {source}")
+    raise StoreError(t("neither pip nor uv is there to install {source}", source=source))
 
 
 def windows() -> bool:
@@ -107,16 +108,17 @@ def in_a_window(command: list[str]) -> None:
     line = written(command).replace("%", "%%")
     script = Path(tempfile.mkdtemp(prefix="hub-update-")) / "update.cmd"
     script.write_text("\r\n".join([
-        "@echo off", "chcp 65001 >nul", "title hub update", "echo Waiting for hub to end...",
+        "@echo off", "chcp 65001 >nul", "title hub update", "echo " + t("Waiting for hub to end..."),
         "ping -n 3 127.0.0.1 >nul", line,
-        "if errorlevel 1 (echo The update failed: the lines above say why.) else (",
-        "echo Done. Run hub init once to finish.)",
+        "if errorlevel 1 (echo " + t("The update failed: the lines above say why.") + ") else (",
+        "echo " + t("Done. Run hub init once to finish.") + ")",
         "if not defined HUB_NO_TTY pause", '(goto) 2>nul & rd /s /q "%~dp0"', ""]), encoding="utf-8", newline="")
     try:
         subprocess.Popen(["cmd", "/d", "/c", str(script)], cwd=Path.home(),
                          creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
     except OSError as exc:
-        raise StoreError(f"cannot open a window for the update ({exc}); paste this line:\n{written(command)}") from exc
+        raise StoreError(t("cannot open a window for the update ({exc}); paste this line:\n{command}",
+                           exc=exc, command=written(command))) from exc
 
 
 def cmd_update(args: argparse.Namespace) -> int:
@@ -127,32 +129,34 @@ def cmd_update(args: argparse.Namespace) -> int:
     else:
         version, source = latest()
         if _number(version) <= _number(__version__):
-            print(f"hub {__version__} is up to date")
+            print(t("hub {version} is up to date", version=__version__))
             return 0
-        print(f"hub {__version__} is installed, {version} is available")
+        print(t("hub {version} is installed, {latest} is available", version=__version__, latest=version))
     if how == "source":
-        raise StoreError("this copy runs from a working folder: update it with git pull")
+        raise StoreError(t("this copy runs from a working folder: update it with git pull"))
     if how == "exe":
-        print("This copy is the Windows program. If scoop installed it: scoop update shell-hub\n"
-              f"Otherwise take the new one at https://github.com/{REPO}/releases/latest")
+        print(t("This copy is the Windows program. If scoop installed it: scoop update shell-hub\nOtherwise take the "
+                "new one at https://github.com/{repo}/releases/latest", repo=REPO))
         return 0
     command = install_command(how, source)
     if args.check:
-        print(f"to install it: {written(command)}")
+        print(t("to install it: {command}", command=written(command)))
         return 0
     if windows():
         in_a_window(command)
-        print(f"The update goes on in a new window. If none opens, paste this line:\n{written(command)}")
+        print(t("The update goes on in a new window. If none opens, paste this line:\n{command}",
+                command=written(command)))
         return 0
     print(written(command), flush=True)
     try:
         code = subprocess.run(command).returncode
     except OSError as exc:
-        raise StoreError(f"{command[0]} did not start: {exc}") from exc
+        raise StoreError(t("{command} did not start: {exc}", command=command[0], exc=exc)) from exc
     if code:
-        raise StoreError(f"the update failed (exit code {code}); hub {__version__} was installed before it")
-    print(f"hub {version} is installed." if version else f"{args.source} is installed.",
-          "Run `hub init` once to finish.")
+        raise StoreError(t("the update failed (exit code {code}); hub {version} was installed before it", code=code,
+                           version=__version__))
+    print(t("hub {version} is installed.", version=version) if version
+          else t("{source} is installed.", source=args.source), t("Run `hub init` once to finish."))
     return 0
 
 

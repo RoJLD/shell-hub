@@ -16,6 +16,7 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from .messages import t
 from .search import rank
 from .store import Recipe
 
@@ -77,7 +78,7 @@ def marks(recipe: Recipe, shell: str) -> str:
 
 
 def label(recipe: Recipe, shell: str) -> str:
-    tags = "  " + " ".join(f"#{t}" for t in recipe.tags) if recipe.tags else ""
+    tags = "  " + " ".join(f"#{tag}" for tag in recipe.tags) if recipe.tags else ""
     return f"{marks(recipe, shell)} {recipe.intent}  [{recipe.id}]{tags}"
 
 
@@ -90,7 +91,8 @@ def frame(picker: Picker, width: int = 100, rows: int = ROWS) -> list[str]:
     """The lines to draw, always the same number of them so that a redraw covers the last one."""
     width = max(20, width - 1)
     total = len(picker.matches)
-    lines = [_cut(f"hub> {picker.query}▏  {total} of {len(picker.recipes)} · {HELP}", width)]
+    lines = [_cut(f"hub> {picker.query}▏  "
+                  + t("{shown} of {total}", shown=total, total=len(picker.recipes)) + f" · {t(HELP)}", width)]
     first = max(0, picker.selected - rows + 1)  # past the last row, the list follows the selection
     shown = picker.matches[first: first + rows]
     for offset, recipe in enumerate(shown):
@@ -99,13 +101,14 @@ def frame(picker: Picker, width: int = 100, rows: int = ROWS) -> list[str]:
     lines += [""] * (rows - len(shown))
     current = picker.current()
     if current is None:
-        lines += [_cut("  nothing matches: erase a word, or Esc", width), "", ""]
+        lines += [_cut(t("  nothing matches: erase a word, or Esc"), width), "", ""]
     else:
         found = current.variant_for(picker.shell)
         lines.append(_cut(f"  {found[1] if found else ''}", width))
         if picker.details:
-            checked = ", ".join(current.verified) or "nowhere yet"
-            lines.append(_cut(f"  checked in: {checked}" + ("  · deletes or overwrites" if current.danger else ""), width))
+            checked = ", ".join(current.verified) or t("nowhere yet")
+            lines.append(_cut(t("  checked in: {shells}", shells=checked)
+                              + ("  · " + t("deletes or overwrites") if current.danger else ""), width))
             lines.append(_cut(f"  {current.notes}" if current.notes else "", width))
         else:
             lines += ["", ""]
@@ -146,7 +149,7 @@ def decode_windows(read: Callable[[], str]) -> str:
 
 def _posix_session():
     if sys.platform == "win32":
-        raise Unavailable("not a POSIX terminal")
+        raise Unavailable(t("not a POSIX terminal"))
     import codecs
     import select
     import termios
@@ -188,9 +191,9 @@ def _posix_session():
 
 def _windows_session():
     if sys.platform != "win32":
-        raise Unavailable("not a Windows console")
+        raise Unavailable(t("not a Windows console"))
     if os.environ.get("MSYSTEM"):
-        raise Unavailable("Git Bash's terminal is not a Windows console")
+        raise Unavailable(t("Git Bash's terminal is not a Windows console"))
     try:
         import ctypes
         import msvcrt
@@ -200,9 +203,9 @@ def _windows_session():
         kernel = ctypes.windll.kernel32
         mode = ctypes.c_uint32()
         if not kernel.GetConsoleMode(handle, ctypes.byref(mode)):
-            raise OSError("no console")
+            raise OSError(t("no console"))
         if not kernel.SetConsoleMode(handle, mode.value | 0x0004):  # escape sequences understood
-            raise OSError("this console does not take escape sequences")
+            raise OSError(t("this console does not take escape sequences"))
     except (ImportError, OSError, AttributeError) as exc:
         raise Unavailable(str(exc)) from exc
 
@@ -220,7 +223,7 @@ def _windows_session():
 def run(picker: Picker) -> Recipe | None:
     """Draw the picker on the terminal and return the chosen recipe, or None when cancelled."""
     if os.environ.get("HUB_NO_TTY"):
-        raise Unavailable("HUB_NO_TTY is set")
+        raise Unavailable(t("HUB_NO_TTY is set"))
     next_key, write, close, fd = _windows_session() if sys.platform == "win32" else _posix_session()
     height = 0
     try:

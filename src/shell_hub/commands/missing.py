@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 
+from ..messages import t
 from ._common import SHELLS, detect_shell, load_checked
 
 
@@ -12,8 +13,8 @@ def cmd_missing(args: argparse.Namespace) -> int:
     shell = args.shell or detect_shell()
     missing = [r for r in load_checked() if r.variant_for(shell) is None]
     for r in missing:
-        print(f"{r.id:<24} {r.intent}  (has: {', '.join(r.variants)})")
-    print(f"{len(missing)} recipes have no spelling for {shell}", file=sys.stderr)
+        print(t("{id:<24} {intent}  (has: {variants})", id=r.id, intent=r.intent, variants=', '.join(r.variants)))
+    print(t("{count} recipes have no spelling for {shell}", count=len(missing), shell=shell), file=sys.stderr)
     return 0
 
 

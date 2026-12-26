@@ -53,6 +53,7 @@ from pathlib import Path
 
 import yaml
 
+from .messages import t
 from .secrets import looks_secret
 
 FORMAT = 2  # the format this version writes, and the newest it reads
@@ -149,7 +150,7 @@ def _quoted_address(value: str, shell: str) -> str:
         known = {name.upper() for name in os.environ} | _CMD_NAMES
         for name in _CMD_VARIABLE.findall(value):
             if name.upper() in known:
-                raise StoreError(f"cmd would replace %{name}% in this address: use another shell")
+                raise StoreError(t("cmd would replace %{name}% in this address: use another shell", name=name))
     if _PLAIN_ADDRESS.fullmatch(value):
         return value
     quote = "'" if shell in _POSIX or shell == "pwsh" else '"'
@@ -248,7 +249,7 @@ class Recipe:
         """The command for this shell with its parameters filled in."""
         found = self.variant_for(shell)
         if found is None:
-            raise StoreError(f"{self.id}: no spelling for {shell}")
+            raise StoreError(t("{id}: no spelling for {shell}", id=self.id, shell=shell))
         values = values or {}
 
         def fill(match: re.Match) -> str:
@@ -256,11 +257,12 @@ class Recipe:
             spec = self.params.get(name) or {}
             value = values.get(name, spec.get("default"))
             if value is None:
-                raise StoreError(f"{self.id}: parameter {name} has no value")
+                raise StoreError(t("{id}: parameter {name} has no value", id=self.id, name=name))
             value = str(value)
             fixed = self.fixed_choices(name)
             if fixed and value not in fixed:
-                raise StoreError(f"{self.id}: parameter {name} takes one of: {', '.join(fixed)}")
+                raise StoreError(t("{id}: parameter {name} takes one of: {values}", id=self.id, name=name,
+                                   values=', '.join(fixed)))
             if not spec.get("quote"):
                 return value
             if _inside_quotes(match.string[:match.start()], shell):
@@ -352,7 +354,7 @@ def lookup(recipes: list[Recipe], name: str) -> Recipe:
     for r in recipes:
         if name in r.aliases:
             return r
-    raise StoreError(f"no recipe with id {name}")
+    raise StoreError(t("no recipe with id {name}", name=name))
 
 
 def _names(raw: object) -> list[str]:
@@ -361,18 +363,18 @@ def _names(raw: object) -> list[str]:
 
 def _recipe(raw: object, source: Path | None) -> Recipe:
     if not isinstance(raw, dict):
-        raise StoreError(f"{source}: a recipe must be a mapping")
+        raise StoreError(t("{source}: a recipe must be a mapping", source=source))
     who = f"{source}: {raw.get('id', '?')}"
     unknown = {str(k) for k in raw} - {"id", "intent", "aliases", "tags", "see_also", "needs", "params", "variants",
                                        "verified", "danger", "notes"}
     if unknown:
-        raise StoreError(f"{who}: unknown keys {sorted(unknown)}")
+        raise StoreError(t("{who}: unknown keys {keys}", who=who, keys=sorted(unknown)))
     params = raw.get("params") or {}
     if not isinstance(params, dict):
-        raise StoreError(f"{who}: params must be a mapping")
+        raise StoreError(t("{who}: params must be a mapping", who=who))
     variants = raw.get("variants") or {}
     if not isinstance(variants, dict):
-        raise StoreError(f"{who}: variants must be a mapping")
+        raise StoreError(t("{who}: variants must be a mapping", who=who))
     needs = raw.get("needs") or {}
     return Recipe(
         id=str(raw.get("id") or ""),
@@ -408,14 +410,14 @@ def parse(text: str, source: Path | None = None) -> list[Recipe]:
         unknown = {str(k) for k in data} - {"format", "recipes"}
         written, data = data["format"], data.get("recipes") or []
         if not isinstance(written, int) or isinstance(written, bool) or written < 1:
-            raise StoreError(f"{source}: format must be a whole number")
+            raise StoreError(t("{source}: format must be a whole number", source=source))
         if written > FORMAT:
-            raise StoreError(f"{source}: written by a newer hub (format {written}, this one reads up to {FORMAT}): "
-                             "update hub")
+            raise StoreError(t("{source}: written by a newer hub (format {written}, this one reads up to {format}): "
+                               "update hub", source=source, written=written, format=FORMAT))
         if unknown:
-            raise StoreError(f"{source}: unknown keys {sorted(unknown)}")
+            raise StoreError(t("{source}: unknown keys {keys}", source=source, keys=sorted(unknown)))
     if not isinstance(data, list):
-        raise StoreError(f"{source}: the file must hold a list of recipes")
+        raise StoreError(t("{source}: the file must hold a list of recipes", source=source))
     for step in range(written, FORMAT):
         data = _MIGRATIONS[step](data)
     return [_recipe(raw, source) for raw in data]
@@ -427,7 +429,7 @@ def read_text(path: Path) -> str:
         return path.read_text(encoding="utf-8-sig")
     except UnicodeDecodeError as exc:
         # `>` and Set-Content in Windows PowerShell 5.1 write UTF-16 or the local code page
-        raise StoreError(f"{path}: not a UTF-8 file: save it again as UTF-8") from exc
+        raise StoreError(t("{path}: not a UTF-8 file: save it again as UTF-8", path=path)) from exc
     except OSError as exc:
         raise StoreError(f"{path}: {exc}") from exc
 
@@ -497,7 +499,7 @@ def load(directory: Path | None = None, hidden: bool = False, broken: list[str] 
                 if not name.startswith("team:"):
                     raise
                 if broken is None:
-                    print(f"hub: left out, {exc}", file=sys.stderr)
+                    print(t("hub: left out, {exc}", exc=exc), file=sys.stderr)
                 else:
                     broken.append(str(exc))
         kept = []
@@ -521,24 +523,25 @@ def load(directory: Path | None = None, hidden: bool = False, broken: list[str] 
 
 def _param_problems(name: str, spec: dict) -> list[str]:
     """What is wrong with the description of one parameter."""
-    out = [f"parameter {name}: unknown key {key}" for key in sorted(str(k) for k in set(spec) - PARAM_KEYS)]
+    out = [t("parameter {name}: unknown key {key}", name=name, key=key) for key in sorted(str(k) for k in set(spec) - PARAM_KEYS)]
     if "choices" in spec and "choices_from" in spec:
-        out.append(f"parameter {name}: choices and choices_from exclude each other")
+        out.append(t("parameter {name}: choices and choices_from exclude each other", name=name))
     if "choices" in spec:
         fixed = spec["choices"]
         if not isinstance(fixed, list) or not fixed:
-            out.append(f"parameter {name}: choices must be a list of values")
+            out.append(t("parameter {name}: choices must be a list of values", name=name))
         elif not all(isinstance(c, (str, int, float)) and not isinstance(c, bool) for c in fixed):
             # YAML reads yes, no, on and off as true or false
-            out.append(f"parameter {name}: write each choice as text, between quotes for words such as yes or no")
+            out.append(t("parameter {name}: write each choice as text, between quotes for words such as yes or no",
+                         name=name))
         elif spec.get("default") is not None and str(spec["default"]) not in [str(c) for c in fixed]:
-            out.append(f"parameter {name}: the default is not one of the choices")
+            out.append(t("parameter {name}: the default is not one of the choices", name=name))
     if "choices_from" in spec:
         command = spec["choices_from"]
         if not isinstance(command, str) or not command.strip() or len(command.splitlines()) > 1:
-            out.append(f"parameter {name}: choices_from must be a command on one line")
+            out.append(t("parameter {name}: choices_from must be a command on one line", name=name))
         elif looks_secret(command):
-            out.append(f"parameter {name}: choices_from looks like it holds a secret")
+            out.append(t("parameter {name}: choices_from looks like it holds a secret", name=name))
     return out
 
 
@@ -557,52 +560,56 @@ def problems(recipes: list[Recipe]) -> list[str]:
     for r in recipes:
         where = f"{r.source.name if r.source else '?'}: {r.id or '?'}"
         if not ID.match(r.id):
-            out.append(f"{where}: id must be lowercase letters, digits and dashes")
+            out.append(t("{where}: id must be lowercase letters, digits and dashes", where=where))
         elif r.id in seen:
-            out.append(f"{where}: id already used in {seen[r.id].name if seen[r.id] else '?'}")
+            out.append(t("{where}: id already used in {file}", where=where,
+                         file=seen[r.id].name if seen[r.id] else '?'))
         else:
             seen[r.id] = r.source
         if not r.intent.strip():
-            out.append(f"{where}: intent is empty")
+            out.append(t("{where}: intent is empty", where=where))
         for alias in r.aliases:
             if not ID.match(alias):
-                out.append(f"{where}: alias {alias} must be lowercase letters, digits and dashes")
+                out.append(t("{where}: alias {alias} must be lowercase letters, digits and dashes", where=where,
+                             alias=alias))
             elif alias in ids:
-                out.append(f"{where}: alias {alias} is the id of a recipe")
+                out.append(t("{where}: alias {alias} is the id of a recipe", where=where, alias=alias))
             elif aliases.setdefault(alias, r.id) != r.id:
-                out.append(f"{where}: alias {alias} already used by {aliases[alias]}")
+                out.append(t("{where}: alias {alias} already used by {other}", where=where, alias=alias,
+                             other=aliases[alias]))
         if not any(command.strip() for command in r.variants.values()):
-            out.append(f"{where}: no variant")
+            out.append(t("{where}: no variant", where=where))
         for key, tools in r.needs.items():
             if key and key not in r.variants:
-                out.append(f"{where}: needs names {key}, which has no variant")
+                out.append(t("{where}: needs names {key}, which has no variant", where=where, key=key))
             for tool in tools:
                 if not re.fullmatch(r"[\w.+-]+", tool):
-                    out.append(f"{where}: needs takes the name of a program, not {tool!r}")
+                    out.append(t("{where}: needs takes the name of a program, not {tool!r}", where=where, tool=tool))
         used: set[str] = set()
         for shell, command in r.variants.items():
             base, at, system = shell.partition("@")
             if base not in SHELLS:
-                out.append(f"{where}: unknown shell {shell}")
+                out.append(t("{where}: unknown shell {shell}", where=where, shell=shell))
             if at and system not in SYSTEMS:
-                out.append(f"{where}: unknown system in {shell}: use {', '.join(SYSTEMS)}")
+                out.append(t("{where}: unknown system in {shell}: use {systems}", where=where, shell=shell,
+                             systems=', '.join(SYSTEMS)))
             if not at and not command.strip():
-                out.append(f"{where}: empty {shell} variant")
+                out.append(t("{where}: empty {shell} variant", where=where, shell=shell))
             if any(ord(c) < 32 and c not in "\n\t" or ord(c) == 127 for c in command):
-                out.append(f"{where}: the {shell} variant holds a control character")
+                out.append(t("{where}: the {shell} variant holds a control character", where=where, shell=shell))
             if looks_secret(command):
-                out.append(f"{where}: the {shell} variant looks like it holds a secret")
+                out.append(t("{where}: the {shell} variant looks like it holds a secret", where=where, shell=shell))
             used.update(PARAM.findall(command))
         for name in sorted(used - set(r.params)):
-            out.append(f"{where}: parameter {name} is used but not declared")
+            out.append(t("{where}: parameter {name} is used but not declared", where=where, name=name))
         for name in sorted(set(r.params) - used):
-            out.append(f"{where}: parameter {name} is declared but not used")
+            out.append(t("{where}: parameter {name} is declared but not used", where=where, name=name))
         for name, spec in r.params.items():
             out.extend(f"{where}: {line}" for line in _param_problems(name, spec))
         for shell in r.verified:
             base, at, system = shell.partition("@")
             if base not in FALLBACK or (at and system not in SYSTEMS):
-                out.append(f"{where}: verified names an unknown shell {shell}")
+                out.append(t("{where}: verified names an unknown shell {shell}", where=where, shell=shell))
     return out
 
 
@@ -652,7 +659,7 @@ def store_file(name: str) -> Path:
     """The path of a file of the personal store, from the name a person gives."""
     path = store_dir() / (name if name.endswith(".yaml") else name + ".yaml")
     if not path.resolve().is_relative_to(store_dir().resolve()):
-        raise StoreError(f"{name}: not a file of the store")
+        raise StoreError(t("{name}: not a file of the store", name=name))
     return path
 
 

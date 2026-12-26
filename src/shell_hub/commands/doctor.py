@@ -8,6 +8,7 @@ import shutil
 import sys
 
 from .. import __version__, translate, usage
+from ..messages import t
 from ..store import (
     StoreError,
     load,
@@ -23,30 +24,32 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     shell = args.shell or detect_shell()
     rows = [("hub", __version__), ("python", f"{sys.version.split()[0]} ({sys.platform})"),
             ("installed with", installed_with()),
-            ("shell", f"{shell}" + ("" if args.shell or os.environ.get("HUB_SHELL") else " (detected)")),
+            ("shell", shell + ("" if args.shell or os.environ.get("HUB_SHELL") else " " + t("(detected)"))),
             ("MSYSTEM", os.environ.get("MSYSTEM") or "-"),
             ("WSL", os.environ.get("WSL_DISTRO_NAME") or "-")]
     try:
         recipes = load()
         runnable = sum(1 for r in recipes if r.variant_for(shell))
         verified = sum(1 for r in recipes if shell in r.verified)
-        rows.append(("store", f"{store_dir()}: {len(recipes)} recipes, {runnable} for {shell}, {verified} verified"))
+        rows.append(("store", t("{folder}: {recipes} recipes, {runnable} for {shell}, {verified} verified",
+                                folder=store_dir(), recipes=len(recipes), runnable=runnable, shell=shell,
+                                verified=verified)))
         found = problems(recipes)
-        rows.append(("store check", "ok" if not found else f"{len(found)} problems: run `hub check`"))
+        rows.append(("store check", t("ok") if not found else t("{problems} problems: run `hub check`", problems=len(found))))
     except StoreError as exc:
-        rows.append(("store", f"unreadable: {exc}"))
-    rows.append(("fzf", shutil.which("fzf") or "not found: the numbered list is used"))
+        rows.append(("store", t("unreadable: {exc}", exc=exc)))
+    rows.append(("fzf", shutil.which("fzf") or t("not found: the numbered list is used")))
     tty = Tty()
-    rows.append(("terminal", "opened directly" if tty._opened else "not opened: stdin and stderr are used"))
+    rows.append(("terminal", t("opened directly") if tty._opened else t("not opened: stdin and stderr are used")))
     tty.close()
-    rows.append(("stdin is a terminal", str(sys.stdin.isatty())))
+    rows.append(("stdin is a terminal", t("yes") if sys.stdin.isatty() else t("no")))
     try:
         rows.append(("translator", translate.default_translator()))
     except StoreError:
-        rows.append(("translator", "none: set HUB_TRANSLATOR"))
+        rows.append(("translator", t("none: set HUB_TRANSLATOR")))
     rows.append(("picks recorded", str(len(usage.entries()))))
     for name, value in rows:
-        print(f"{name:<20} {value}")
+        print(f"{t(name):<20} {value}")
     return 0
 
 

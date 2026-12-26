@@ -6,6 +6,7 @@ import unicodedata
 from dataclasses import dataclass, field
 
 from . import danger, refused, syntax
+from .messages import t
 from .secrets import looks_secret
 
 
@@ -17,10 +18,10 @@ class Review:
 
     def notes(self, shell: str) -> list[str]:
         """What a person should know before saying yes."""
-        out = [f"syntax read by {' and '.join(self.readers)}, not run" if self.readers
-               else f"syntax not checked: no reader for {shell} here"]
+        out = [t("syntax read by {shells}, not run", shells=t(" and ").join(self.readers)) if self.readers
+               else t("syntax not checked: no reader for {shell} here", shell=shell)]
         if self.effects:
-            out.append(f"careful: this command {' and '.join(self.effects)}")
+            out.append(t("careful: this command {effects}", effects=danger.said(self.effects)))
         return out
 
 
@@ -32,11 +33,11 @@ def hidden(text: str) -> bool:
 def review(command: str, shell: str, about: str) -> Review:
     out = Review()
     if looks_secret(command):
-        out.problems.append("the proposal looks like it holds a secret")
+        out.problems.append(t("the proposal looks like it holds a secret"))
     if hidden(command):
-        out.problems.append("the proposal holds characters a terminal does not show")
+        out.problems.append(t("the proposal holds characters a terminal does not show"))
     if refused.same(command) in map(refused.same, refused.commands(about, shell)):
-        out.problems.append("this proposal was already refused (--retry forgets the refusals)")
+        out.problems.append(t("this proposal was already refused (--retry forgets the refusals)"))
     if not out.problems:
         out.readers, out.problems = syntax.check(command, shell)
     out.effects = danger.guess(command, shell)

@@ -23,6 +23,7 @@ import subprocess
 import sys
 
 from . import refused
+from .messages import t
 from .secrets import looks_secret
 from .store import PARAM, Recipe, StoreError
 
@@ -88,18 +89,18 @@ def clean(answer: str) -> str:
 def check(recipe: Recipe, target: str, proposal: str) -> list[str]:
     """Why a proposal cannot be recorded; empty when it can."""
     if not proposal or proposal.upper() == NONE:
-        return [f"the model found no faithful equivalent in {target}"]
+        return [t("the model found no faithful equivalent in {target}", target=target)]
     out = []
     used = set(PARAM.findall(proposal))
     unknown = sorted(used - set(recipe.params))
     if unknown:
-        out.append(f"the proposal uses parameters the recipe does not have: {', '.join(unknown)}")
+        out.append(t("the proposal uses parameters the recipe does not have: {names}", names=', '.join(unknown)))
     source = set()
     for command in recipe.variants.values():
         source.update(PARAM.findall(command))
     missing = sorted(source - used)
     if missing:
-        out.append(f"the proposal drops parameters: {', '.join(missing)}")
+        out.append(t("the proposal drops parameters: {names}", names=', '.join(missing)))
     return out
 
 
@@ -107,7 +108,7 @@ def _via_anthropic(prompt: str) -> str:
     try:
         import anthropic
     except ImportError as exc:
-        raise StoreError('the anthropic translator needs: pip install "shell-hub[anthropic]"') from exc
+        raise StoreError(t('the anthropic translator needs: pip install "shell-hub[anthropic]"')) from exc
     client = anthropic.Anthropic()
     try:
         response = client.beta.messages.create(
@@ -119,17 +120,18 @@ def _via_anthropic(prompt: str) -> str:
             messages=[{"role": "user", "content": prompt}],
         )
     except anthropic.AuthenticationError as exc:
-        raise StoreError("no valid Claude API credentials: run `ant auth login` or set ANTHROPIC_API_KEY") from exc
+        raise StoreError(t("no valid Claude API credentials: run `ant auth login` or set ANTHROPIC_API_KEY")) from exc
     except anthropic.RateLimitError as exc:
-        raise StoreError("the Claude API is rate limited: try again later") from exc
+        raise StoreError(t("the Claude API is rate limited: try again later")) from exc
     except anthropic.APIStatusError as exc:
-        raise StoreError(f"the Claude API answered {exc.status_code}: {exc.message}") from exc
+        raise StoreError(t("the Claude API answered {status}: {message}", status=exc.status_code,
+                           message=exc.message)) from exc
     except anthropic.APIConnectionError as exc:
-        raise StoreError("the Claude API could not be reached") from exc
+        raise StoreError(t("the Claude API could not be reached")) from exc
     if response.stop_reason == "refusal":
-        raise StoreError("the model declined to answer")
+        raise StoreError(t("the model declined to answer"))
     if response.stop_reason == "max_tokens":
-        raise StoreError("the model's answer was cut off")
+        raise StoreError(t("the model's answer was cut off"))
     return "".join(block.text for block in response.content if block.type == "text")
 
 
@@ -147,21 +149,23 @@ def _via_command(spec: str, prompt: str) -> str:
     if os.name == "nt":  # the non-POSIX split keeps the quotes around a quoted path
         argv = [a[1:-1] if len(a) >= 2 and a[0] == a[-1] == '"' else a for a in argv]
     if not argv:
-        raise StoreError("the translator command is empty")
+        raise StoreError(t("the translator command is empty"))
     program = shutil.which(argv[0])
     if program is None:
-        raise StoreError(f"translator not found on PATH: {argv[0]}")
+        raise StoreError(t("translator not found on PATH: {program}", program=argv[0]))
     try:
         done = subprocess.run([program, *argv[1:]], input=prompt, capture_output=True, text=True,
                               encoding="utf-8", errors="replace", timeout=TIMEOUT)
     except subprocess.TimeoutExpired as exc:
-        raise StoreError(f"the translator gave no answer in {TIMEOUT} seconds: {spec}") from exc
+        raise StoreError(t("the translator gave no answer in {seconds} seconds: {spec}", seconds=TIMEOUT,
+                           spec=spec)) from exc
     except OSError as exc:
-        raise StoreError(f"the translator could not be started: {exc}") from exc
+        raise StoreError(t("the translator could not be started: {exc}", exc=exc)) from exc
     if done.returncode != 0:
         # `ollama run` draws its waiting sign on stderr, before the error
-        detail = (printable(done.stderr) or printable(done.stdout)).strip().splitlines()[-1:] or ["no output"]
-        raise StoreError(f"the translator failed ({done.returncode}): {detail[0]}")
+        detail = (printable(done.stderr) or printable(done.stdout)).strip().splitlines()[-1:] or [t("no output")]
+        raise StoreError(t("the translator failed ({code}): {detail}", code=done.returncode,
+                           detail=detail[0]))
     return done.stdout
 
 
@@ -178,22 +182,23 @@ def default_translator() -> str:
     if shutil.which("claude"):
         return "claude -p"
     raise StoreError(
-        "no translator: set HUB_TRANSLATOR (for example `ollama run <model>` or `claude -p`), "
-        'or pip install "shell-hub[anthropic]"'
+        t("no translator: set HUB_TRANSLATOR (for example `ollama run <model>` or `claude -p`), "
+          'or pip install "shell-hub[anthropic]"')
     )
 
 
 def ask_model(prompt: str, translator: str, what: str = "") -> str:
     """The model's raw answer. `what` is said on stderr while the person waits."""
     if looks_secret(prompt):
-        raise StoreError("the question looks like it holds a secret: nothing was sent")
+        raise StoreError(t("the question looks like it holds a secret: nothing was sent"))
     if what:
-        wait = "" if translator == "anthropic" else f", up to {TIMEOUT} seconds"
-        print(f"hub: asking {translator} {what}{wait}...", file=sys.stderr, flush=True)
+        wait = "" if translator == "anthropic" else t(", up to {seconds} seconds", seconds=TIMEOUT)
+        print(t("hub: asking {translator} {what}{wait}...", translator=translator, what=what, wait=wait),
+              file=sys.stderr, flush=True)
     return _via_anthropic(prompt) if translator == "anthropic" else _via_command(translator, prompt)
 
 
 def propose(recipe: Recipe, target: str, translator: str | None = None, quiet: bool = False) -> str:
     """The model's proposal for this shell, cleaned; not yet checked."""
-    what = "" if quiet else f"for the {target} spelling of {recipe.id}"
+    what = "" if quiet else t("for the {target} spelling of {id}", target=target, id=recipe.id)
     return clean(ask_model(build_prompt(recipe, target), translator or default_translator(), what))
