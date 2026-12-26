@@ -1,5 +1,5 @@
 - `hub update` installs the latest version with the tool that installed this one (pip, pipx or uv); `--check` only
-  says whether there is one. On Windows, a hub installed by pipx or uv gets the line to paste instead.
+  says whether there is one. On Windows it goes on in a new window, since hub cannot be replaced while it runs.
 - Each version comes with packages on its GitHub release: a wheel for pipx or uv, and a Windows program that scoop
   installs without Python.
 - More secrets are recognised, so left out of `hub history` and refused by `hub add`: tokens of some thirty services,

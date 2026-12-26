@@ -73,6 +73,7 @@ jobs:
         run: |
           export PIPX_HOME="$RUNNER_TEMP/pipx" PIPX_BIN_DIR="$RUNNER_TEMP/pipx-bin" HUB_HOME="$RUNNER_TEMP/hub"
           export PATH="$PIPX_BIN_DIR:$PATH"
+          export PIPX_DEFAULT_PYTHON=/usr/bin/python3  # pipx does not trust /opt, where setup-python puts its own
           pipx install dist/*.whl
           test "$(hub --version)" = "hub $(python tools/packages.py version)"
           hub init

@@ -11,6 +11,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from importlib import metadata
@@ -98,6 +99,26 @@ def written(command: list[str]) -> str:
     return subprocess.list2cmdline(command) if windows() else shlex.join(command)
 
 
+def in_a_window(command: list[str]) -> None:
+    """Run the command in a console of its own, once this program is over.
+
+    Windows does not let anyone replace hub.exe while it runs, so it cannot wait for its own update.
+    """
+    line = written(command).replace("%", "%%")
+    script = Path(tempfile.mkdtemp(prefix="hub-update-")) / "update.cmd"
+    script.write_text("\r\n".join([
+        "@echo off", "chcp 65001 >nul", "title hub update", "echo Waiting for hub to end...",
+        "ping -n 3 127.0.0.1 >nul", line,
+        "if errorlevel 1 (echo The update failed: the lines above say why.) else (",
+        "echo Done. hub init --refresh brings the corrected seed recipes.)",
+        "if not defined HUB_NO_TTY pause", '(goto) 2>nul & rd /s /q "%~dp0"', ""]), encoding="utf-8", newline="")
+    try:
+        subprocess.Popen(["cmd", "/d", "/c", str(script)], cwd=Path.home(),
+                         creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+    except OSError as exc:
+        raise StoreError(f"cannot open a window for the update ({exc}); paste this line:\n{written(command)}") from exc
+
+
 def cmd_update(args: argparse.Namespace) -> int:
     how = installed_with()
     if args.source:
@@ -119,9 +140,9 @@ def cmd_update(args: argparse.Namespace) -> int:
     if args.check:
         print(f"to install it: {written(command)}")
         return 0
-    if windows() and how in ("pipx", "uv"):
-        # They delete the environment this very program runs from, which Windows refuses while it runs.
-        print(f"Windows cannot replace hub while it runs. Paste this line:\n{written(command)}")
+    if windows():
+        in_a_window(command)
+        print(f"The update goes on in a new window. If none opens, paste this line:\n{written(command)}")
         return 0
     print(written(command), flush=True)
     try:

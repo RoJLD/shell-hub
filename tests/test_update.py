@@ -20,6 +20,7 @@ def ran(monkeypatch):
 
     monkeypatch.setattr(update.subprocess, "run", run)
     monkeypatch.setattr(update, "installed_with", lambda: "pip")
+    monkeypatch.setattr(update, "windows", lambda: False)
     return calls
 
 
@@ -75,21 +76,31 @@ def test_a_working_folder_is_left_alone(ran, monkeypatch, capsys):
 
 @pytest.mark.parametrize("how, first", [("pipx", ["pipx", "install", "--force"]),
                                         ("uv", ["uv", "tool", "install", "--force"])])
-@pytest.mark.parametrize("system", ["nt", "posix"])
-def test_pipx_and_uv_are_run_except_on_windows(ran, monkeypatch, capsys, how, first, system):
+def test_pipx_and_uv_update_what_they_installed(ran, monkeypatch, how, first):
     answers(monkeypatch, release="v99.0.0")
     monkeypatch.setattr(update, "installed_with", lambda: how)
-    monkeypatch.setattr(update, "windows", lambda: system == "nt")
     assert main(["update"]) == 0
-    if system == "nt":
-        assert not ran and "Paste this line" in capsys.readouterr().out
-    else:
-        assert ran[0][:len(first)] == first and "shell-hub" in ran[0][-1]
+    assert ran[0][:len(first)] == first and "shell-hub" in ran[0][-1]
+
+
+def test_on_windows_the_update_waits_for_hub_to_end(ran, monkeypatch, capsys, tmp_path):
+    answers(monkeypatch, release="v99.0.0")
+    monkeypatch.setattr(update, "windows", lambda: True)
+    monkeypatch.setattr(update.tempfile, "mkdtemp", lambda prefix: str(tmp_path))
+    opened = []
+    monkeypatch.setattr(update.subprocess, "Popen", lambda command, **_: opened.append(command))
+    monkeypatch.setattr(update.sys, "executable", r"C:\100%\python.exe")
+    assert main(["update"]) == 0
+    script = (tmp_path / "update.cmd").read_text(encoding="utf-8")
+    assert not ran and opened == [["cmd", "/d", "/c", str(tmp_path / "update.cmd")]]
+    assert script.index("ping") < script.index(r"C:\100%%\python.exe -m pip install --upgrade https://")
+    assert "paste this line" in capsys.readouterr().out
 
 
 def test_a_failed_install_is_reported(monkeypatch, capsys):
     answers(monkeypatch, release="v99.0.0")
     monkeypatch.setattr(update, "installed_with", lambda: "pip")
+    monkeypatch.setattr(update, "windows", lambda: False)
     monkeypatch.setattr(update.subprocess, "run", lambda c, **_: subprocess.CompletedProcess(c, 1))
     assert main(["update"]) == 2
     captured = capsys.readouterr()
