@@ -13,8 +13,8 @@ from __future__ import annotations
 import os
 import shutil
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable
 
 from .search import rank
 from .store import Recipe
@@ -145,6 +145,8 @@ def decode_windows(read: Callable[[], str]) -> str:
 # --- terminal ---------------------------------------------------------------------------------------------------
 
 def _posix_session():
+    if sys.platform == "win32":
+        raise Unavailable("not a POSIX terminal")
     import codecs
     import select
     import termios
@@ -185,6 +187,8 @@ def _posix_session():
 
 
 def _windows_session():
+    if sys.platform != "win32":
+        raise Unavailable("not a Windows console")
     if os.environ.get("MSYSTEM"):
         raise Unavailable("Git Bash's terminal is not a Windows console")
     try:
@@ -217,7 +221,7 @@ def run(picker: Picker) -> Recipe | None:
     """Draw the picker on the terminal and return the chosen recipe, or None when cancelled."""
     if os.environ.get("HUB_NO_TTY"):
         raise Unavailable("HUB_NO_TTY is set")
-    next_key, write, close, fd = _windows_session() if os.name == "nt" else _posix_session()
+    next_key, write, close, fd = _windows_session() if sys.platform == "win32" else _posix_session()
     height = 0
     try:
         write("\n\x1b[?25l")  # leave the prompt line; hide the cursor while drawing
