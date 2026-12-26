@@ -153,3 +153,57 @@ def test_powershell_binding_keeps_quotes_and_accents(tmp_path, line):
                           capture_output=True, timeout=120, stdin=subprocess.DEVNULL)
     assert out.is_file(), done.stderr.decode("cp850", "replace")
     assert out.read_text(encoding="utf-8") == f"[{line}]|850|"
+
+
+def test_a_search_with_no_recipe_is_remembered(probes, monkeypatch, capsys):
+    seen = []
+    monkeypatch.setattr(usage, "record_empty", lambda query, shell: seen.append((query, shell)))
+    monkeypatch.setattr("sys.stdin", io.StringIO("\n"))
+    assert main(["pick", "--shell", "bash", "--query=licorne rose"]) == 1
+    assert seen == [("licorne rose", "bash")]
+    assert main(["pick", "--shell", "bash", "--query=zzprobe"]) == 1  # cancelled, but a recipe matched
+    assert main(["pick", "--shell", "bash", "--query=zztool"]) == 1  # the recipe exists, its program is missing
+    assert main(["pick", "--shell", "bash", "--query="]) == 1
+    assert seen == [("licorne rose", "bash")]
+
+
+def test_the_search_typed_in_a_picker_is_remembered_when_it_closes(probes, monkeypatch):
+    from shell_hub import picker
+    from shell_hub.commands import pick
+
+    seen = []
+    monkeypatch.setattr(usage, "record_empty", lambda query, shell: seen.append(query))
+    monkeypatch.setattr(pick, "_ways", lambda: ["builtin", "list"])
+
+    def typed_then_cancelled(state):
+        for char in "licorne":
+            state.key(char)
+        return None
+
+    monkeypatch.setattr(picker, "run", typed_then_cancelled)
+    assert main(["pick", "--shell", "bash", "--query="]) == 1
+    assert seen == ["licorne"]
+
+    monkeypatch.setattr(pick, "_ways", lambda: ["fzf"])
+    monkeypatch.setattr(pick, "_choose_fzf", lambda ranked, shell, query: (None, "dragon vert"))
+    assert main(["pick", "--shell", "bash", "--query="]) == 1
+    monkeypatch.setattr(pick, "_choose_fzf", lambda ranked, shell, query: (None, "zzprobe"))
+    assert main(["pick", "--shell", "bash", "--query="]) == 1
+    assert seen == ["licorne", "dragon vert"]
+
+
+def test_fzf_gives_back_what_was_typed(probes, monkeypatch):
+    from shell_hub.commands import pick
+    from shell_hub.store import load
+
+    recipes = [r for r in load() if r.id.startswith("probe-")]
+
+    class Done:
+        def __init__(self, code, out):
+            self.returncode, self.stdout = code, out
+
+    monkeypatch.setattr(pick.subprocess, "run", lambda argv, **kw: Done(1, "licorne\n") if "--print-query" in argv else None)
+    assert pick._choose_fzf(recipes, "bash", "") == (None, "licorne")
+    monkeypatch.setattr(pick.subprocess, "run", lambda argv, **kw: Done(0, "zz\nprobe-port\tSonde\techo\n"))
+    chosen, typed = pick._choose_fzf(recipes, "bash", "")
+    assert chosen.id == "probe-port" and typed == "zz"
