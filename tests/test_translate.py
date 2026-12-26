@@ -3,11 +3,12 @@ import sys
 import types
 
 import pytest
-from helpers import by_id, fake_translator
+from helpers import asked, by_id, fake_model, fake_translator
 
-from shell_hub import translate
+from shell_hub import refused, translate
 from shell_hub.cli import main
-from shell_hub.store import load, problems
+from shell_hub.secrets import looks_secret
+from shell_hub.store import StoreError, load, problems
 
 
 def test_missing_lists_recipes_without_spelling(hub_home, capsys):
@@ -102,3 +103,129 @@ def test_translate_says_it_is_waiting(hub_home, tmp_path, capsys):
     assert main(["translate", "tail-follow", "--to", "cmd", "--with", with_, "--dry-run"]) == 0
     err = capsys.readouterr().err
     assert "hub: asking" in err and "up to 180 seconds" in err
+
+
+def test_clean_drops_what_a_reasoning_model_writes_first():
+    assert translate.clean("Thinking...\nThe user wants\n\n...done thinking.\n\ndir /a\n") == "dir /a"
+    assert translate.clean("<think>\nhm\n</think>\n\n```\ndir /a\n```") == "dir /a"
+
+
+def test_a_secret_is_never_sent(hub_home):
+    with pytest.raises(StoreError, match="nothing was sent"):
+        translate.ask_model("curl --token abcdef123456", "no-such-program-xyz")
+
+
+def test_no_seed_question_looks_like_a_secret(hub_home):
+    for recipe in load():
+        assert not looks_secret(translate.build_prompt(recipe, "nu")), recipe.id
+
+
+def test_translate_refuses_a_command_its_shell_cannot_read(hub_home, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr("shell_hub.syntax.check", lambda command, shell: ([], [f"{shell} cannot read it: oops"]))
+    with_ = fake_translator(tmp_path, "type {{file}} & rem {{lines}}")
+    assert main(["translate", "tail-follow", "--to", "cmd", "--with", with_]) == 2
+    assert "cannot read it: oops" in capsys.readouterr().err
+
+
+def test_translate_refuses_hidden_characters(hub_home, tmp_path, capsys):
+    with_ = fake_model(tmp_path, {"Translate": "type {{file}} \u202e {{lines}}"})
+    assert main(["translate", "tail-follow", "--to", "cmd", "--with", with_]) == 2
+    assert "does not show" in capsys.readouterr().err
+
+
+def test_a_dangerous_spelling_marks_the_recipe(hub_home, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin", io.StringIO("y\n"))
+    with_ = fake_translator(tmp_path, "del {{file}} & rem {{lines}}")
+    assert main(["translate", "tail-follow", "--to", "cmd", "--with", with_]) == 0
+    assert "careful: this command deletes" in capsys.readouterr().err
+    assert by_id(load(), "tail-follow").danger
+
+
+def test_a_refused_proposal_does_not_come_back(hub_home, tmp_path, monkeypatch, capsys):
+    ask = ["translate", "tail-follow", "--to", "cmd", "--with", fake_model(tmp_path, {"Translate": "type {{file}} {{lines}}"})]
+    monkeypatch.setattr("sys.stdin", io.StringIO("n\n"))
+    assert main(ask) == 1
+    assert refused.commands("tail-follow", "cmd") == ["type {{file}} {{lines}}"]
+    assert main(ask) == 2
+    assert "already refused" in capsys.readouterr().err
+    first, second = asked(tmp_path)
+    assert "A person refused" not in first
+    assert "find another way:\ntype {{file}} {{lines}}\n" in second
+    monkeypatch.setattr("sys.stdin", io.StringIO("y\n"))
+    assert main([*ask, "--retry"]) == 0
+
+
+def test_enter_refuses_nothing(hub_home, tmp_path, monkeypatch):
+    monkeypatch.setattr("sys.stdin", io.StringIO("\n"))
+    with_ = fake_translator(tmp_path, "type {{file}} {{lines}}")
+    assert main(["translate", "tail-follow", "--to", "cmd", "--with", with_]) == 1
+    assert refused.commands("tail-follow", "cmd") == []
+
+
+def _missing_in_cmd():
+    return [r for r in load() if r.variant_for("cmd") is None]
+
+
+def test_translate_all_reviews_each_missing_spelling(hub_home, tmp_path, monkeypatch, capsys):
+    missing = _missing_in_cmd()
+    ids = [r.id for r in missing]
+    assert "tail-follow" in ids and "disk-usage" in ids and "json-field" in ids and len(ids) >= 5
+    answers = {f"for: {r.intent}\n": "rem " + " ".join("{{" + p + "}}" for p in r.params) for r in missing}
+    answers[f"for: {by_id(missing, 'json-field').intent}\n"] = "NONE"
+    with_ = fake_model(tmp_path, answers)
+    kept = [i for i in ids if i != "json-field"]
+    monkeypatch.setattr("sys.stdin", io.StringIO("y\nn\n" + "\n" * len(ids)))
+    assert main(["translate", "--all", "--to", "cmd", "--with", with_]) == 0
+    out = capsys.readouterr()
+    assert f"1 recorded, 1 refused, 1 without a usable proposal, {len(ids) - 3} left for later" in out.out
+    assert "json-field: the model found no faithful equivalent" in out.err
+    assert "cmd" in by_id(load(), kept[0]).variants and "cmd" not in by_id(load(), kept[1]).variants
+    assert problems(load()) == []
+
+    # The recipe without an equivalent is not asked about again, unless told to.
+    before = len(asked(tmp_path))
+    assert main(["translate", "--all", "--to", "cmd", "--with", with_, "--dry-run"]) == 0
+    assert "1 left out" in capsys.readouterr().err
+    assert len(asked(tmp_path)) - before == len(ids) - 2
+    before = len(asked(tmp_path))
+    assert main(["translate", "--all", "--to", "cmd", "--with", with_, "--dry-run", "--retry"]) == 0
+    assert len(asked(tmp_path)) - before == len(ids) - 1
+
+
+def test_no_equivalent_holds_for_one_translator_only(hub_home):
+    refused.remember_no_equivalent("tail-follow", "cmd", "a small one")
+    assert refused.no_equivalent("tail-follow", "cmd", "a small one")
+    assert not refused.no_equivalent("tail-follow", "cmd", "a better one")
+
+
+def test_the_error_of_a_translator_is_shown_without_its_escapes(hub_home, tmp_path):
+    script = tmp_path / "broken.py"
+    script.write_text("import sys\nsys.stderr.write('\\x1b[?25l\\x1b[1Gwait\\x1b[K\\nError: aborted')\nsys.exit(1)\n")
+    with pytest.raises(StoreError) as caught:
+        translate.ask_model("x", f'"{sys.executable}" "{script}"')
+    assert str(caught.value) == "the translator failed (1): Error: aborted"
+
+
+def test_translate_all_can_be_left(hub_home, tmp_path, monkeypatch, capsys):
+    before = len(_missing_in_cmd())
+    answers = {f"for: {r.intent}\n": "rem " + " ".join("{{" + p + "}}" for p in r.params) for r in _missing_in_cmd()}
+    monkeypatch.setattr("sys.stdin", io.StringIO("q\n"))
+    assert main(["translate", "--all", "--to", "cmd", "--with", fake_model(tmp_path, answers)]) == 1
+    assert f"{before} left for later" in capsys.readouterr().out
+    assert len(_missing_in_cmd()) == before
+
+
+def test_translate_all_survives_one_failure_and_stops_when_all_fail(hub_home, tmp_path, capsys):
+    one = by_id(load(), "tail-follow")
+    with_ = fake_model(tmp_path, {f"for: {one.intent}\n": "rem {{file}} {{lines}}"})
+    assert main(["translate", "--all", "--to", "cmd", "--with", with_, "--dry-run"]) == 0
+    out = capsys.readouterr()
+    assert out.out.split() == ["tail-follow", "rem", "{{file}}", "{{lines}}"]
+    assert "the translator failed" in out.err
+    assert main(["translate", "--all", "--to", "cmd", "--with", "no-such-program-xyz"]) == 2
+
+
+@pytest.mark.parametrize("argv", [["--to", "cmd"], ["tail-follow", "--all", "--to", "cmd"],
+                                  ["--all", "--replace", "--to", "cmd"]])
+def test_translate_wants_one_recipe_or_all(hub_home, argv, capsys):
+    assert main(["translate", *argv]) == 2
