@@ -264,7 +264,7 @@ recipes:
   variants:
     bash: cp -r {{path}} {{dest}}
     pwsh: Copy-Item {{path}} {{dest}} -Recurse
-    cmd: xcopy /e /i /y {{path}} {{dest}}
+    cmd: xcopy /e /i {{path}} {{dest}}
     nu: cp -r {{path}} {{dest}}
   verified:
   - bash

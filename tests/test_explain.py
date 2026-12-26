@@ -72,3 +72,10 @@ def test_language(monkeypatch):
     assert explain.build_prompt("ls", "bash").endswith("Language of the answer: fr.")
     monkeypatch.setenv("HUB_LANG", "C.UTF-8")
     assert explain.language() == "English"
+
+
+def test_explain_finds_a_recipe_by_its_alias(hub_home, tmp_path, capsys):
+    from shell_hub.store import Recipe, put
+    put(Recipe(id="mine", intent="essai", variants={"bash": "ls -a"}, aliases=["other"]))
+    assert main(["explain", "other", "--shell", "bash", *with_answer(tmp_path, "-a  all")]) == 0
+    assert capsys.readouterr().out.startswith("[bash] ls -a")

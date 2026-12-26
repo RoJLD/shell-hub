@@ -7,7 +7,7 @@ import sys
 
 from .. import danger, explain, translate
 from ..proposal import hidden
-from ..store import FALLBACK, StoreError, load
+from ..store import FALLBACK, StoreError, load, lookup
 from ._common import SHELLS, detect_shell
 
 
@@ -16,11 +16,14 @@ def cmd_explain(args: argparse.Namespace) -> int:
     text = sys.stdin.read().strip() if args.command_or_id == "-" else args.command_or_id.strip()
     if not text:
         raise StoreError("nothing to explain")
-    recipe = next((r for r in load() if r.id == text), None)
+    try:
+        recipe = lookup(load(), text)
+    except StoreError:
+        recipe = None
     if recipe:
         found = recipe.variant_for(shell)
         if found is None and not args.shell:  # no spelling for the shell in use: any of them says what it does
-            shell = next(s for s in FALLBACK if recipe.variant_for(s))
+            shell = next((s for s in FALLBACK if recipe.variant_for(s)), shell)
             found = recipe.variant_for(shell)
         if found is None:
             raise StoreError(f"{recipe.id} has no spelling for {shell}")

@@ -12,9 +12,8 @@ from ..proposal import hidden
 from ..store import (
     StoreError,
     load,
-    load_file,
-    save_file,
-    store_dir,
+    put,
+    store_file,
 )
 from ._common import SHELLS, Tty, detect_shell, one_line
 from .translate import NO, YES
@@ -25,7 +24,8 @@ def cmd_ask(args: argparse.Namespace) -> int:
     if not intent or hidden(intent):
         raise StoreError("say in a few words what the command must do")
     shells = list(dict.fromkeys(args.shell or ask.default_shells(detect_shell())))
-    recipes = load()
+    store_file(args.file)  # a wrong name is said before the wait
+    recipes = load(hidden=True)
     for r in ask.close_to(intent, recipes):
         print(f"hub: already in the store: {r.id}: {r.intent}", file=sys.stderr)
     if args.retry:
@@ -33,13 +33,12 @@ def cmd_ask(args: argparse.Namespace) -> int:
             refused.forget(ask.about(intent), shell)
     translator = args.with_ or translate.default_translator()
     answer = translate.ask_model(ask.build_prompt(intent, shells), translator, f"for {', '.join(shells)}")
-    recipe, seen, left_out = ask.read_answer(answer, intent, shells, {r.id for r in recipes})
+    recipe, seen, left_out = ask.read_answer(answer, intent, shells, {n for r in recipes for n in (r.id, *r.aliases)})
     for line in left_out:
         print(f"hub: left out, {one_line(line)}", file=sys.stderr)
     if args.dry_run:
         print(yaml.safe_dump([recipe.to_dict()], allow_unicode=True, sort_keys=False, width=100), end="")
         return 0
-    path = store_dir() / (args.file if args.file.endswith(".yaml") else args.file + ".yaml")
     tty = Tty()
     try:
         tty.say(f"{recipe.id}: {recipe.intent}")
@@ -66,8 +65,7 @@ def cmd_ask(args: argparse.Namespace) -> int:
     if reply not in YES:
         print("nothing recorded")
         return 1
-    save_file(path, (load_file(path) if path.is_file() else []) + [recipe])
-    print(f"added {recipe.id} to {path}; run it, then `hub verify {recipe.id}`")
+    print(f"added {recipe.id} to {put(recipe, args.file)}; run it, then `hub verify {recipe.id}`")
     return 0
 
 

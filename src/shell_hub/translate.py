@@ -45,7 +45,7 @@ _FENCE = re.compile(r"^```[\w-]*\n(.*?)\n```$", re.DOTALL)
 
 
 def build_prompt(recipe: Recipe, target: str) -> str:
-    known = "\n".join(f"[{shell}]\n{command}" for shell, command in recipe.variants.items())
+    known = "\n".join(f"[{shell}]\n{command}" for shell, command in recipe.variants.items() if command.strip())
     name = SHELL_NAMES.get(target, target)
     turned_down = refused_text(refused.commands(recipe.id, target))
     params = ", ".join("{{" + name + "}}" for name in recipe.params) or "none"

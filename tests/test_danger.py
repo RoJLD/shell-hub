@@ -52,6 +52,7 @@ def test_guess_names_what_the_command_does(shell, command, expected):
     ("bash", "ls rm"),
     ("bash", "ls >> log"),
     ("bash", "ls > /dev/null 2>&1"),
+    ("bash@windows", "(echo > /dev/tcp/host/80)"),
     ("cmd", "dir > nul"),
     ("pwsh", "Get-Process > $null"),
     ("bash", "awk '$3 > 5' f"),

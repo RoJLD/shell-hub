@@ -61,7 +61,7 @@ _KILLS = [
 ]
 
 # `> file`, but not `>> file`, `2>&1`, `> /dev/null`, nor the arrow and the comparison `=>`, `->`, `>=`.
-_REDIRECT = re.compile(r"(?<![>=<-])(?:\d|&|\*)?>(?![>=&(])\|?\s*(?!/dev/(null|stdout|stderr|tty)\b|nul\b|\$null\b)\S",
+_REDIRECT = re.compile(r"(?<![>=<-])(?:\d|&|\*)?>(?![>=&(])\|?\s*(?!/dev/(null|stdout|stderr|tty|tcp|udp)\b|nul\b|\$null\b)\S",
                        re.IGNORECASE)
 _QUOTED = re.compile(r"\"(?:\\.|`.|[^\"\\`])*\"|'[^']*'", re.DOTALL)
 _TESTS = re.compile(r"\[\[.*?\]\]|\(\(.*?\)\)", re.DOTALL)
@@ -78,6 +78,7 @@ def _redirects(command: str, shell: str) -> bool:
 
 def guess(command: str, shell: str) -> list[str]:
     """What this command seems to do: "deletes", "overwrites", "kills"; empty when nothing shows."""
+    shell = shell.partition("@")[0]  # bash@macos is bash
     out = []
     if any(p.search(command) for p in _DELETES):
         out.append("deletes")

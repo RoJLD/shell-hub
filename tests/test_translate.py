@@ -229,3 +229,38 @@ def test_translate_all_survives_one_failure_and_stops_when_all_fail(hub_home, tm
                                   ["--all", "--replace", "--to", "cmd"]])
 def test_translate_wants_one_recipe_or_all(hub_home, argv, capsys):
     assert main(["translate", *argv]) == 2
+
+
+def _put(**changes):
+    from shell_hub.store import Recipe, put
+    put(Recipe(**{"id": "mine", "intent": "essai", "variants": {"bash": "ls"}, **changes}))
+
+
+def test_translate_a_seed_makes_a_personal_recipe(hub_home, tmp_path, monkeypatch):
+    before = by_id(load(), "tail-follow")
+    assert before.store == "seeds"
+    seed_file = before.source.read_bytes()
+    monkeypatch.setattr("sys.stdin", io.StringIO("y\n"))
+    with_ = fake_translator(tmp_path, "type {{file}} {{lines}}")
+    assert main(["translate", "tail-follow", "--to", "cmd", "--with", with_]) == 0
+    after = by_id(load(), "tail-follow")
+    assert after.store == "personal" and "cmd" in after.variants and before.source.read_bytes() == seed_file
+
+
+def test_a_replaced_spelling_loses_its_mark_and_no_other(hub_home, tmp_path, monkeypatch):
+    _put(variants={"bash": "ls", "bash@macos": "ls -G", "pwsh": "dir"}, verified=["bash", "zsh", "bash@macos", "pwsh"])
+    monkeypatch.setattr("sys.stdin", io.StringIO("y\n"))
+    monkeypatch.setenv("HUB_SYSTEM", "macos")
+    with_ = fake_translator(tmp_path, "ls -a")
+    assert main(["translate", "mine", "--to", "bash", "--replace", "--with", with_]) == 0
+    recipe = by_id(load(), "mine")
+    assert recipe.variants["bash"] == "ls -a" and recipe.verified == ["bash@macos", "pwsh"]
+
+
+def test_an_empty_spelling_is_neither_sent_nor_missing(hub_home, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("HUB_SYSTEM", "windows")
+    _put(variants={"bash": "ls", "bash@windows": ""})
+    assert "[bash@windows]" not in translate.build_prompt(by_id(load(), "mine"), "cmd")
+    with_ = fake_model(tmp_path, {"Translate": "true"})
+    main(["translate", "--all", "--to", "bash", "--with", with_, "--dry-run"])
+    assert "mine" not in capsys.readouterr().out

@@ -11,10 +11,11 @@ from ..proposal import Review, review
 from ..store import (
     Recipe,
     StoreError,
-    load_file,
-    save_file,
+    current_system,
+    lookup,
+    put,
 )
-from ._common import SHELLS, Tty, find, load_checked, one_line
+from ._common import SHELLS, Tty, load_checked, one_line
 
 YES = ("y", "yes", "o", "oui")
 NO = ("n", "no", "non")
@@ -33,7 +34,8 @@ def _confirm(tty: Tty, recipe: Recipe, target: str, proposal: str, seen: Review,
     """Show a proposal and act on the answer: "yes", "no", "later" or "quit"."""
     tty.say(f"{recipe.id}: {recipe.intent}")
     for shell, command in recipe.variants.items():
-        tty.say(f"  [{shell}] {one_line(command)}")
+        if command.strip():
+            tty.say(f"  [{shell}] {one_line(command)}")
     tty.say(f"  [{target}] proposed:")
     tty.say(f"      {one_line(proposal)}")
     for note in seen.notes(target):
@@ -49,19 +51,29 @@ def _confirm(tty: Tty, recipe: Recipe, target: str, proposal: str, seen: Review,
         return "no"
     if answer.lower() not in YES:
         return "later"
-    in_file = load_file(recipe.source)
-    for r in in_file:
-        if r.id == recipe.id:
-            r.variants[target] = proposal
-            r.verified = [s for s in r.verified if r.variant_for(s) and r.variant_for(s)[0] != target]
-            r.danger = r.danger or bool(seen.effects)
-    save_file(recipe.source, in_file)
+    recipe.variants[target] = proposal
+    recipe.verified = [mark for mark in recipe.verified if _spelling(recipe, mark) not in (None, target)]
+    recipe.danger = recipe.danger or bool(seen.effects)
+    put(recipe)  # a recipe of the seeds or of a team becomes a personal one
     return "yes"
+
+
+def _spelling(recipe: Recipe, mark: str) -> str | None:
+    """The spelling a mark such as bash or bash@macos speaks of."""
+    shell, _, system = mark.partition("@")
+    found = recipe.variant_for(shell, system)
+    return found[0] if found else None
+
+
+def _lacks(recipe: Recipe, target: str) -> bool:
+    """True when nothing is written for this shell; an empty spelling says that there is none on this system."""
+    written = (target, f"{target}@{current_system()}")
+    return recipe.variant_for(target) is None and not any(key in recipe.variants for key in written)
 
 
 def _one(args: argparse.Namespace) -> int:
     target = args.to
-    recipe = find(load_checked(), args.id)
+    recipe = lookup(load_checked(), args.id)
     if target in recipe.variants and not args.replace:
         raise StoreError(f"{recipe.id} already has a {target} spelling: pass --replace to propose another")
     if args.retry:
@@ -93,7 +105,7 @@ def _one(args: argparse.Namespace) -> int:
 def _all(args: argparse.Namespace) -> int:
     target = args.to
     translator = args.with_ or translate.default_translator()
-    missing = [r for r in load_checked() if r.variant_for(target) is None]
+    missing = [r for r in load_checked() if _lacks(r, target)]
     if args.retry:
         for r in missing:
             refused.forget(r.id, target)

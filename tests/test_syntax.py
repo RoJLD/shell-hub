@@ -64,5 +64,5 @@ def test_the_bash_that_starts_wsl_is_left_alone(monkeypatch, tmp_path):
 def test_every_seed_is_read_by_its_shell():
     for recipe in load(Path(str(resources.files("shell_hub").joinpath("seeds")))):
         for shell, command in recipe.variants.items():
-            if shell != "pwsh":  # one PowerShell start per seed is slow; CI runs those seeds for real
-                assert syntax.check(command, shell)[1] == [], recipe.id
+            if command.strip() and not shell.startswith("pwsh"):  # one PowerShell start per seed is slow; CI runs those seeds for real
+                assert syntax.check(command, shell.partition("@")[0])[1] == [], recipe.id
