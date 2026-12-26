@@ -3,9 +3,16 @@
 # Ctrl+G opens the picker; what is typed on the line is the search.
 # The chosen command is placed on the line, never run.
 __hub_pick() {
-  local cmd
-  cmd=$(hub pick --shell bash --query="$READLINE_LINE") || return
-  if [ -n "$cmd" ]; then
+  local cmd saved=
+  # bash leaves the terminal raw while a bind -x function runs: typed keys are not shown and Enter
+  # does not end a line. Give the picker an ordinary terminal, then put bash's settings back.
+  if command -v stty >/dev/null 2>&1; then
+    saved=$(stty -g </dev/tty 2>/dev/null) && stty sane </dev/tty 2>/dev/null
+  fi
+  cmd=$(hub pick --shell bash --query="$READLINE_LINE")
+  local status=$?
+  [ -n "$saved" ] && stty "$saved" </dev/tty 2>/dev/null
+  if [ $status -eq 0 ] && [ -n "$cmd" ]; then
     READLINE_LINE=$cmd
     READLINE_POINT=${#cmd}
   fi

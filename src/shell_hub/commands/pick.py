@@ -7,7 +7,7 @@ import os
 import shutil
 import subprocess
 
-from .. import usage
+from .. import picker, usage
 from ..search import rank
 from ..store import (
     Recipe,
@@ -34,7 +34,7 @@ def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15) ->
     shown = ranked[:limit]
     tty.say()  # leave the prompt line, where the search is still typed
     for i, r in enumerate(shown, 1):
-        tty.say(f"{i:>3}  {r.intent}  [{r.id}]")
+        tty.say(f"{i:>3} {picker.label(r, shell)}")
         tty.say(f"     {one_line(r.variant_for(shell)[1])}")
     if len(ranked) > limit:
         tty.say(f"     … {len(ranked) - limit} more: type more words to narrow")
@@ -42,6 +42,19 @@ def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15) ->
     if not answer or not answer.isdigit() or not 1 <= int(answer) <= len(shown):
         return None
     return shown[int(answer) - 1]
+
+
+def _ways() -> list[str]:
+    """Which pickers to try, in order. HUB_PICKER=fzf, builtin or list forces one; the list always ends it."""
+    forced = os.environ.get("HUB_PICKER", "").lower()
+    if os.environ.get("HUB_NO_TTY") or forced == "list":
+        return ["list"]
+    if forced == "builtin":
+        return ["builtin", "list"]
+    has_fzf = shutil.which("fzf") and not os.environ.get("HUB_NO_FZF")
+    if forced == "fzf" and has_fzf:
+        return ["fzf"]
+    return (["fzf"] if has_fzf else ["builtin"]) + ["list"]
 
 
 def cmd_pick(args: argparse.Namespace) -> int:
@@ -53,16 +66,27 @@ def cmd_pick(args: argparse.Namespace) -> int:
     ranked = rank(query, recipes, shell, usage.counts())
     tty = Tty()
     try:
-        if not ranked:
+        if not ranked and _ways()[0] != "builtin":
             tty.say(f"hub: nothing matches « {query} » for {shell}")
             return 1
-        use_fzf = shutil.which("fzf") and not os.environ.get("HUB_NO_FZF") and not os.environ.get("HUB_NO_TTY")
-        if use_fzf:
-            # fzf does its own matching: give it every recipe, the best first.
-            rest = [r for r in rank("", recipes, shell, usage.counts()) if r not in ranked]
-            chosen = _choose_fzf(ranked + rest, shell, query)
-        else:
-            chosen = _choose_list(ranked, shell, tty)
+        counts = usage.counts()
+        chosen = None
+        for way in _ways():
+            if way == "fzf":
+                # fzf does its own matching: give it every recipe, the best first.
+                rest = [r for r in rank("", recipes, shell, counts) if r not in ranked]
+                chosen = _choose_fzf(ranked + rest, shell, query)
+            elif way == "builtin":
+                try:
+                    chosen = picker.run(picker.Picker(recipes, shell, counts, query))
+                except picker.Unavailable:
+                    continue
+            elif not ranked:
+                tty.say(f"hub: nothing matches « {query} » for {shell}")
+                return 1
+            else:
+                chosen = _choose_list(ranked, shell, tty)
+            break
         if chosen is None:
             return 1
         values = {}
