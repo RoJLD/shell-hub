@@ -81,7 +81,7 @@ def test_add_verify_and_secret_refusal(hub_home, capsys):
 def test_seeds_verified_marks_match_the_smoke_run(hub_home):
     recipes = load()
     assert set(by_id(recipes, "list-hidden").verified) >= {"bash", "pwsh", "cmd"}
-    assert by_id(recipes, "kill-pid").verified == []
+    assert by_id(recipes, "wsl-list").verified == []
 
 
 PLAIN = [
@@ -314,12 +314,12 @@ def test_every_field_survives_a_round_trip(tmp_path):
 
 
 def test_a_mark_on_a_seed_makes_no_copy_and_falls_with_the_spelling(hub_home):
-    assert main(["verify", "kill-pid", "--shell", "bash"]) == 0
-    recipe = by_id(load(), "kill-pid")
+    assert main(["verify", "ssh-key-create", "--shell", "bash"]) == 0
+    recipe = by_id(load(), "ssh-key-create")
     assert recipe.store == "seeds" and recipe.is_verified("bash")
     marks = hub_home / "marks.yaml"
-    marks.write_text(marks.read_text(encoding="utf-8").replace("kill -9", "kill -15"), encoding="utf-8")
-    assert not by_id(load(), "kill-pid").is_verified("bash")
+    marks.write_text(marks.read_text(encoding="utf-8").replace("ssh-keygen", "ssh-other"), encoding="utf-8")
+    assert not by_id(load(), "ssh-key-create").is_verified("bash")
     assert main(["verify", "list-hidden", "--shell", "bash", "--undo"]) == 0
     assert not by_id(load(), "list-hidden").is_verified("bash")
 

@@ -50,13 +50,13 @@ def test_two_machines_share_a_store(remote, machine):
     machine("two")
     assert main(["sync", "init", "--remote", str(remote)]) == 0
     assert by_id(load(), "first")
-    assert main(["verify", "kill-pid", "--shell", "bash"]) == 0
+    assert main(["verify", "ssh-key-create", "--shell", "bash"]) == 0
     assert main(["sync"]) == 0
 
     machine("one")
     assert main(["mv", "first", "--file", "work"]) == 0
     assert main(["sync"]) == 0
-    assert by_id(load(), "kill-pid").is_verified("bash")
+    assert by_id(load(), "ssh-key-create").is_verified("bash")
     assert main(["sync"]) == 0
     assert main(["sync", "status"]) == 0
 

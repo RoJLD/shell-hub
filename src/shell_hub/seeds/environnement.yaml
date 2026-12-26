@@ -117,6 +117,11 @@ recipes:
     fish: source ~/.config/fish/config.fish
     pwsh: . $PROFILE
     nu: exec nu
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
 - id: venv-create
   intent: Créer un environnement virtuel Python
   tags:
@@ -140,6 +145,8 @@ recipes:
   - fish
   - pwsh
   - nu
+  - cmd
+  - bash@windows
 - id: venv-activate
   intent: Activer l'environnement virtuel Python du dossier
   tags:

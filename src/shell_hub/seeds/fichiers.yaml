@@ -111,6 +111,10 @@ recipes:
     bash: tail -n {{lines}} -f {{file}}
     pwsh: Get-Content {{file}} -Wait -Tail {{lines}}
     nu: tail -n {{lines}} -f {{file}}
+  verified:
+  - bash
+  - zsh
+  - fish
 - id: disk-usage
   intent: Mesurer la taille d'un dossier
   tags:
@@ -268,6 +272,7 @@ recipes:
   - fish
   - pwsh
   - nu
+  - cmd
 - id: recent-files
   intent: Trouver les fichiers modifiés récemment
   tags:
@@ -322,6 +327,7 @@ recipes:
   - fish
   - pwsh
   - nu
+  - cmd
 - id: list-archive
   intent: Voir le contenu d'une archive sans l'extraire
   tags:
@@ -342,6 +348,7 @@ recipes:
   - fish
   - pwsh
   - nu
+  - cmd
   notes: 'Le tar de Linux ne lit pas les .zip : y utiliser unzip -l.'
 - id: compare-files
   intent: Comparer deux fichiers
@@ -367,6 +374,7 @@ recipes:
   - fish
   - pwsh
   - nu
+  - cmd
 - id: replace-text
   intent: Remplacer un texte dans un fichier
   tags:
@@ -475,6 +483,7 @@ recipes:
   - fish
   - pwsh
   - nu
+  - cmd
   danger: true
 - id: open-folder
   intent: Ouvrir un dossier dans l'explorateur de fichiers

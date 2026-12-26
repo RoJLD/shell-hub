@@ -27,6 +27,11 @@ recipes:
     bash@macos: lsof -nP -iTCP:{{port}} -sTCP:LISTEN
     bash@windows: netstat -ano | grep LISTENING | grep ':{{port}} '
     nu@linux: ss -ltnp | lines | find ':{{port}} '
+  verified:
+  - zsh
+  - fish
+  - pwsh
+  - cmd
   notes: 'Git Bash n''a pas ss : son écriture y passe par netstat.'
 - id: download
   intent: Télécharger un fichier
@@ -48,6 +53,12 @@ recipes:
     cmd: curl -fL -o {{file}} {{url}}
     pwsh: Invoke-WebRequest {{url}} -OutFile {{file}}
     nu: http get {{url}} | save {{file}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - cmd
 - id: dns-lookup
   intent: Résoudre un nom de domaine
   tags:
@@ -69,6 +80,12 @@ recipes:
     cmd: nslookup {{host}}
     bash@windows: nslookup {{host}}
     nu: nslookup {{host}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - cmd
 - id: http-headers
   intent: Voir les en-têtes de réponse d'une adresse
   tags:
@@ -84,6 +101,12 @@ recipes:
     cmd: curl -sI {{url}}
     pwsh: curl.exe -sI {{url}}
     nu: curl -sI {{url}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - cmd
   notes: 'Dans Windows PowerShell 5.1, « curl » est un alias de Invoke-WebRequest : d''où curl.exe.'
 - id: ping-host
   intent: Voir si une machine répond
@@ -124,6 +147,9 @@ recipes:
     nu: sys net | get ip | flatten | select address protocol
   verified:
   - nu
+  - cmd
+  - bash@windows
+  - pwsh@windows
 - id: test-port
   intent: Voir si un port d'une autre machine est ouvert
   tags:

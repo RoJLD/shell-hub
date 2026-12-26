@@ -126,6 +126,7 @@ recipes:
   - fish
   - pwsh
   - nu
+  - cmd
 - id: git-file-history
   intent: Voir l'histoire d'un fichier, renommages compris
   tags:
@@ -146,6 +147,7 @@ recipes:
   - fish
   - pwsh
   - nu
+  - cmd
 - id: git-switch-branch
   intent: Changer de branche
   tags:
@@ -165,6 +167,7 @@ recipes:
   - fish
   - pwsh
   - nu
+  - cmd
 - id: git-discard-file
   intent: Annuler les changements d'un fichier non envoyés au commit
   tags:
@@ -182,4 +185,5 @@ recipes:
   - fish
   - pwsh
   - nu
+  - cmd
   danger: true

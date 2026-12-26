@@ -33,7 +33,15 @@ recipes:
     pwsh: Stop-Process -Id {{pid}} -Force
     cmd: taskkill /PID {{pid}} /F
     nu: kill --force {{pid}}
+    bash@windows: taskkill //PID {{pid}} //F
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - cmd
   danger: true
+  notes: 'Dans Git Bash, donner le numéro Windows : la colonne WINPID de ps, ou celui que rend netstat.'
 - id: kill-name
   intent: Tuer les processus d'un programme par son nom
   tags:
@@ -51,6 +59,12 @@ recipes:
     cmd: taskkill /IM {{name}}.exe /F
     bash@windows: taskkill //IM {{name}}.exe //F
     nu: ps | where name =~ '{{name}}' | each { |p| kill --force $p.pid }
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - cmd
   danger: true
 - id: which
   intent: Localiser le programme lancé par une commande
