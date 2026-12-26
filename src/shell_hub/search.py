@@ -46,6 +46,7 @@ def score(query: str, recipe: Recipe, shell: str | None = None) -> float:
     fields = (
         (3.0, norm(recipe.intent)),
         (3.0, norm(recipe.id)),
+        (3.0, norm(" ".join(recipe.aliases))),
         (2.0, norm(" ".join(recipe.tags))),
         (1.0, norm(" ".join(commands))),
     )

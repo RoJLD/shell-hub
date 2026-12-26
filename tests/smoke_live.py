@@ -153,8 +153,6 @@ def kill_pid(box: Box) -> None:
 
 
 def kill_name(box: Box) -> None:
-    if box.runner == "gitbash":
-        raise Skip("Git Bash has no pkill")
     if box.shell == "pwsh" and sys.platform == "darwin":
         raise Skip("macOS names a process after the file behind the link")
     killed(box, lambda _: {"name": "hubsleeper"})

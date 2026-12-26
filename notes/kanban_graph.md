@@ -2,19 +2,15 @@
 
 # Work board (generated from the graph)
 
-105 work items: todo 93, done 12. Startable now: 84. Cannot proceed: 9.
+105 work items: doing 2, todo 58, blocked 1, done 44. Startable now: 56. Cannot proceed: 3.
 
 ## Startable now
 
-- [ ] wi-add-last-command — hub add --last: make a recipe of the last command typed (ms-j1-command-memory)
 - [ ] wi-agent-session-log — A log of what an agent ran in a session (ms-j4-cockpit-and-agents)
 - [ ] wi-agent-states — Show the state of coding agents' sessions: working, blocked, done (ms-j4-cockpit-and-agents)
 - [ ] wi-agent-waiting-notice — Notify when an agent waits for an answer (ms-j4-cockpit-and-agents)
-- [ ] wi-aliases-and-see-also — Recipe aliases and related recipes (ms-j1-command-memory)
-- [ ] wi-ask-for-a-recipe — hub ask "intent": the model proposes a new recipe, a person confirms (ms-j1-command-memory)
 - [ ] wi-attach-to-wave — Attach a kernel session to a Wave Terminal block (ms-j3-session-kernel)
 - [ ] wi-brick-or-separate-tool — Decide: a brick of the Brain or a separate tool (ms-j4-cockpit-and-agents)
-- [ ] wi-builtin-picker — Built-in picker without fzf: arrows, filter while typing, Escape to cancel (ms-j1-command-memory)
 - [ ] wi-capture-osc-133 — Capture each command and its exit code through OSC 133 marks (ms-j3-session-kernel)
 - [ ] wi-choose-g4-server — Choose the server of gate G4 (ms-j4-cockpit-and-agents)
 - [ ] wi-clink-binding — Key binding for cmd with Clink (ms-j1-command-memory)
@@ -23,14 +19,9 @@
 - [ ] wi-command-blocks — Command blocks: a command and its output as one unit (ms-j5-opening)
 - [ ] wi-conpty-prototype — One-week prototype: a PowerShell session that outlives its window (ConPTY) (ms-j2-wave-and-brain)
 - [ ] wi-durable-local-sessions — Durable sessions for PowerShell, Git Bash and WSL (ms-j3-session-kernel)
-- [ ] wi-edit-rm-mv — hub edit, hub rm, hub mv (ms-j1-command-memory)
-- [ ] wi-explain-a-command — hub explain: explain a command, option by option (ms-j1-command-memory)
 - [ ] wi-explorer-shortcut — A shortcut that opens a file explorer (yazi) and writes the cd on the line (ms-j2-wave-and-brain)
-- [ ] wi-export-import — hub export and hub import of a set of recipes as one file (ms-j1-command-memory)
 - [ ] wi-fish-binding — Key binding for fish (ms-j1-command-memory)
-- [ ] wi-format-version — Format version number and automatic migration (ms-j1-command-memory)
 - [ ] wi-frequent-folders — Frequent folders: hand them to a jump tool (zoxide) instead of making recipes (ms-j1-command-memory)
-- [ ] wi-guess-danger — Guess the danger of a proposal (delete, overwrite) and mark it (ms-j1-command-memory)
 - [ ] wi-guide-write-a-recipe — Guide: how to write a recipe, with the full format (ms-j1-command-memory)
 - [ ] wi-help-examples — Examples in the help of each command (ms-j1-command-memory)
 - [ ] wi-history-dates — Read dates where the shell writes them (zsh, bash with timestamps) (ms-j1-command-memory)
@@ -40,27 +31,18 @@
 - [ ] wi-install-for-others — Documentation and install for other users of the Brain, version 1.0 (ms-j5-opening)
 - [ ] wi-kernel-service — The local service that owns sessions, with an API on a local socket (ms-j3-session-kernel)
 - [ ] wi-layouts-by-project — Layouts kept as files: a project reopens its sessions and commands (ms-j5-opening)
-- [ ] wi-lint-and-types — Lint and type check in CI (ruff, mypy) (ms-j1-command-memory)
 - [ ] wi-log-empty-searches — Record searches with no result, to know which recipes are missing (ms-j1-command-memory)
 - [ ] wi-mcp-server — An MCP server so that an agent opens and reads a session in the open (ms-j4-cockpit-and-agents)
 - [ ] wi-messages-two-languages — Tool messages in French or English from a setting (ms-j1-command-memory)
 - [ ] wi-multiline-commands — Place commands of several lines correctly in each shell (ms-j1-command-memory)
 - [ ] wi-nushell-binding — Key binding for Nushell (ms-j1-command-memory)
-- [ ] wi-param-choices-format — Recipe format for parameters with choices and for dynamic choices (ms-j1-command-memory)
 - [ ] wi-pick-to-clipboard — Option to copy to the clipboard instead of placing on the line (ms-j1-command-memory)
-- [ ] wi-picker-marks — Show verified, danger and tags in the picker list (ms-j1-command-memory)
-- [ ] wi-private-recipe-store — hub sync: keep the personal store in a private git repo (init, commit, pull, push) (ms-j1-command-memory)
 - [ ] wi-project-recipes — Recipes that belong to a project, kept in the project's repo (ms-j2-wave-and-brain)
-- [ ] wi-pty-binding-tests — Test Ctrl+G in a real terminal in CI: PowerShell 7, bash, zsh (ms-j1-command-memory)
-- [ ] wi-published-packages — Packages published with each version (GitHub release), install with pipx (ms-j1-command-memory)
-- [ ] wi-python-3-14 — Python 3.14 in the matrix (ms-j1-command-memory)
 - [ ] wi-read-brain-lot — Read the Brain's current lot, read only, and show it in the picker (ms-j2-wave-and-brain)
 - [ ] wi-readme-english — An English README beside the French one (ms-j1-command-memory)
 - [ ] wi-recipes-by-project — Rank recipes by project from the current git repo (ms-j2-wave-and-brain)
 - [ ] wi-recipes-from-history — hub history --add: turn a line of history into a recipe, parameters guessed, a person confirms (ms-j1-command-memory)
 - [ ] wi-remember-param-values — Remember the last value of each parameter and offer it (ms-j1-command-memory)
-- [ ] wi-remember-refused-proposals — Keep refused proposals so they are not proposed again (ms-j1-command-memory)
-- [ ] wi-required-tool — A "needs" field: hide a recipe whose tool is not installed (ms-j1-command-memory)
 - [ ] wi-resume-after-reboot — Resume after a reboot: reopen folder and environment (ms-j3-session-kernel)
 - [ ] wi-scrollback-storage — Store scrollback, with the secrets filter and a retention time (ms-j3-session-kernel)
 - [ ] wi-search-session-output — Search in the output of sessions (ms-j3-session-kernel)
@@ -68,103 +50,93 @@
 - [ ] wi-service-autostart — Start the service with the Windows session (ms-j3-session-kernel)
 - [ ] wi-session-to-lot — Link a session to a lot of the Brain and show its pending decisions (ms-j4-cockpit-and-agents)
 - [ ] wi-several-machines — One view over several machines (ms-j5-opening)
-- [ ] wi-several-stores — Several stores read together: personal, team, seeds, in an order of precedence (ms-j1-command-memory)
 - [ ] wi-share-recipes — Share recipes between users of the Brain (ms-j5-opening)
-- [ ] wi-sixty-seeds — From 37 to 60 generic seed recipes (ms-j1-command-memory)
-- [ ] wi-smoke-zsh-fish — Run the seeds in zsh and fish in CI (ms-j1-command-memory)
 - [ ] wi-socket-security — Security model of the socket: who may connect, and how (ms-j3-session-kernel)
 - [ ] wi-ssh-and-tmux — SSH sessions, attached to tmux or Zellij when the server has them (ms-j4-cockpit-and-agents)
 - [ ] wi-stats-by-recipe — Recipes never picked, and most picked by shell (ms-j1-command-memory)
 - [ ] wi-stats-gate-report — hub stats --gate: the report of gate G1 (picks a day, recipes added, days of use) (ms-j1-command-memory)
-- [ ] wi-syntax-check-proposal — Check the syntax of a proposal with the target shell when installed, without running it (ms-j1-command-memory)
 - [ ] wi-terminal-keys — A key in Windows Terminal and in the VS Code terminal (ms-j2-wave-and-brain)
-- [ ] wi-test-coverage — Measure test coverage (ms-j1-command-memory)
-- [ ] wi-translate-all-missing — hub translate --all: propose every missing spelling of a shell in one go (ms-j1-command-memory)
-- [ ] wi-translate-with-a-real-model — Run ollama and the Claude API for real, and record what the model gets wrong (ms-j1-command-memory)
 - [ ] wi-troubleshooting-page — Troubleshooting page: Ctrl+G, encoding, profiles, WSL (ms-j1-command-memory)
 - [ ] wi-two-weeks-no-lost-session — Two weeks of daily use without a lost session (gate G3) (ms-j3-session-kernel)
 - [ ] wi-usage-log-rotation — Rotate and prune the usage log (ms-j1-command-memory)
-- [ ] wi-variants-by-system — Spellings by system for one shell (bash on macOS and on Linux) (ms-j1-command-memory)
-- [ ] wi-verify-seeds-ci-cannot-run — See by hand the 15 seeds CI does not run: they kill, need a network, a daemon or a terminal (ms-j1-command-memory)
+- [ ] wi-verify-ctrl-g-on-windows — See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL (ms-j1-command-memory)
 - [ ] wi-wave-palette — Open the picker from Wave Terminal through its wsh command (ms-j2-wave-and-brain)
-- [ ] wi-wider-secret-patterns — Wider secret detection: common tokens, private keys, URLs with a password (ms-j1-command-memory)
 - [ ] wi-zoxide-link — Link with zoxide for frequent folders (ms-j2-wave-and-brain)
-- [ ] wi-zsh-fish-nu-spellings — zsh, fish and Nushell spellings where they differ from bash (ms-j1-command-memory)
 
 ## ms-j1-command-memory — J1 Command memory (to 2027-01-31) [pending]
 
 Trigger: G1: over 30 days, hub stats shows at least one pick a day on average and 20 recipes added; otherwise the project stops
-Items: 69 (done 12, todo 57). Critical path: wi-builtin-picker → wi-picker-preview.
+Items: 69 (blocked 1, doing 2, done 44, todo 22). Critical path: wi-stats-gate-report → wi-measure-one-month.
 
-- [ ] wi-add-last-command — hub add --last: make a recipe of the last command typed  ← startable
-- [ ] wi-aliases-and-see-also — Recipe aliases and related recipes  ← startable
-- [ ] wi-ask-for-a-recipe — hub ask "intent": the model proposes a new recipe, a person confirms  ← startable
-- [ ] wi-builtin-picker — Built-in picker without fzf: arrows, filter while typing, Escape to cancel  ← startable
+- [ ] wi-translate-with-a-real-model — Run ollama and the Claude API for real, and record what the model gets wrong  ← doing
+- [ ] wi-verify-seeds-ci-cannot-run — See by hand the 15 seeds CI does not run: they kill, need a network, a daemon or a terminal  ← doing
 - [ ] wi-clink-binding — Key binding for cmd with Clink  ← startable
-- [ ] wi-edit-rm-mv — hub edit, hub rm, hub mv  ← startable
-- [ ] wi-explain-a-command — hub explain: explain a command, option by option  ← startable
-- [ ] wi-export-import — hub export and hub import of a set of recipes as one file  ← startable
 - [ ] wi-fish-binding — Key binding for fish  ← startable
-- [ ] wi-format-version — Format version number and automatic migration  ← startable
 - [ ] wi-frequent-folders — Frequent folders: hand them to a jump tool (zoxide) instead of making recipes  ← startable
-- [ ] wi-guess-danger — Guess the danger of a proposal (delete, overwrite) and mark it  ← startable
 - [ ] wi-guide-write-a-recipe — Guide: how to write a recipe, with the full format  ← startable
 - [ ] wi-help-examples — Examples in the help of each command  ← startable
 - [ ] wi-history-dates — Read dates where the shell writes them (zsh, bash with timestamps)  ← startable
 - [ ] wi-history-more-shells — Read the history of cmd with Clink, of fish and of Nushell  ← startable
-- [ ] wi-hub-update — hub update: upgrade without remembering the pip command  ← blocked by wi-published-packages [todo]
-- [ ] wi-lint-and-types — Lint and type check in CI (ruff, mypy)  ← startable
 - [ ] wi-log-empty-searches — Record searches with no result, to know which recipes are missing  ← startable
 - [ ] wi-measure-one-month — Measure 30 days of use with hub stats and decide G1  ← blocked by wi-stats-gate-report [todo]
 - [ ] wi-messages-two-languages — Tool messages in French or English from a setting  ← startable
 - [ ] wi-multiline-commands — Place commands of several lines correctly in each shell  ← startable
 - [ ] wi-nushell-binding — Key binding for Nushell  ← startable
-- [ ] wi-param-choices-format — Recipe format for parameters with choices and for dynamic choices  ← startable
-- [ ] wi-pick-param-choices — Parameters with choices in the picker: a fixed list, or one a command produces  ← blocked by wi-param-choices-format [todo]
 - [ ] wi-pick-to-clipboard — Option to copy to the clipboard instead of placing on the line  ← startable
-- [ ] wi-picker-marks — Show verified, danger and tags in the picker list  ← startable
-- [ ] wi-picker-preview — A key to read the full card of a recipe from the list  ← blocked by wi-builtin-picker [todo]
-- [ ] wi-private-recipe-store — hub sync: keep the personal store in a private git repo (init, commit, pull, push)  ← startable
-- [ ] wi-pty-binding-tests — Test Ctrl+G in a real terminal in CI: PowerShell 7, bash, zsh  ← startable
-- [ ] wi-published-packages — Packages published with each version (GitHub release), install with pipx  ← startable
-- [ ] wi-python-3-14 — Python 3.14 in the matrix  ← startable
 - [ ] wi-readme-english — An English README beside the French one  ← startable
 - [ ] wi-recipes-from-history — hub history --add: turn a line of history into a recipe, parameters guessed, a person confirms  ← startable
 - [ ] wi-remember-param-values — Remember the last value of each parameter and offer it  ← startable
-- [ ] wi-remember-refused-proposals — Keep refused proposals so they are not proposed again  ← startable
-- [ ] wi-required-tool — A "needs" field: hide a recipe whose tool is not installed  ← startable
 - [ ] wi-search-synonyms-typos — Search: French and English synonyms, tolerance to typos  ← startable
-- [ ] wi-secret-check-before-push — Check the store for secrets before every push  ← blocked by wi-private-recipe-store [todo]
-- [ ] wi-seeds-read-from-package — Read the seeds from the package instead of copying them, so an upgrade brings them  ← blocked by wi-several-stores [todo]
-- [ ] wi-several-stores — Several stores read together: personal, team, seeds, in an order of precedence  ← startable
-- [ ] wi-sixty-seeds — From 37 to 60 generic seed recipes  ← startable
-- [ ] wi-smoke-zsh-fish — Run the seeds in zsh and fish in CI  ← startable
 - [ ] wi-stats-by-recipe — Recipes never picked, and most picked by shell  ← startable
 - [ ] wi-stats-gate-report — hub stats --gate: the report of gate G1 (picks a day, recipes added, days of use)  ← startable
-- [ ] wi-syntax-check-proposal — Check the syntax of a proposal with the target shell when installed, without running it  ← startable
-- [ ] wi-test-coverage — Measure test coverage  ← startable
-- [ ] wi-translate-all-missing — hub translate --all: propose every missing spelling of a shell in one go  ← startable
-- [ ] wi-translate-with-a-real-model — Run ollama and the Claude API for real, and record what the model gets wrong  ← startable
 - [ ] wi-troubleshooting-page — Troubleshooting page: Ctrl+G, encoding, profiles, WSL  ← startable
 - [ ] wi-usage-log-rotation — Rotate and prune the usage log  ← startable
-- [ ] wi-variants-by-system — Spellings by system for one shell (bash on macOS and on Linux)  ← startable
-- [ ] wi-verify-ctrl-g-on-windows — See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL  ← blocked by wi-pty-binding-tests [todo]
-- [ ] wi-verify-seeds-ci-cannot-run — See by hand the 15 seeds CI does not run: they kill, need a network, a daemon or a terminal  ← startable
-- [ ] wi-wider-secret-patterns — Wider secret detection: common tokens, private keys, URLs with a password  ← startable
-- [ ] wi-winget-scoop — winget and scoop packages  ← blocked by wi-published-packages [todo]
-- [ ] wi-zsh-fish-nu-spellings — zsh, fish and Nushell spellings where they differ from bash  ← startable
+- [ ] wi-verify-ctrl-g-on-windows — See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL  ← startable
+- [ ] wi-winget-scoop — winget and scoop packages  ← external blocker
+- [x] wi-add-last-command — hub add --last: make a recipe of the last command typed
+- [x] wi-aliases-and-see-also — Recipe aliases and related recipes
+- [x] wi-ask-for-a-recipe — hub ask "intent": the model proposes a new recipe, a person confirms
+- [x] wi-builtin-picker — Built-in picker without fzf: arrows, filter while typing, Escape to cancel
 - [x] wi-change-notes-per-lot — One change note per lot in changes/, gathered into CHANGELOG.md at merge
 - [x] wi-ci-three-systems — CI: the tests on Linux, Windows and macOS
+- [x] wi-edit-rm-mv — hub edit, hub rm, hub mv
+- [x] wi-explain-a-command — hub explain: explain a command, option by option
+- [x] wi-export-import — hub export and hub import of a set of recipes as one file
+- [x] wi-format-version — Format version number and automatic migration
 - [x] wi-graph-per-lot — One node file and one edge file per lot, holding the whole inventory
+- [x] wi-guess-danger — Guess the danger of a proposal (delete, overwrite) and mark it
 - [x] wi-hub-cli-and-recipe-format — The hub command and the recipe format: find, show, pick, add, verify, check
 - [x] wi-hub-doctor — hub doctor: what a machine and a shell give the hub, for the Git Bash and WSL trials
+- [x] wi-hub-update — hub update: upgrade without remembering the pip command
+- [x] wi-lint-and-types — Lint and type check in CI (ruff, mypy)
 - [x] wi-macos-ci-apart — macOS in its own workflow, so a missing runner does not mark the main CI as failed
+- [x] wi-param-choices-format — Recipe format for parameters with choices and for dynamic choices
+- [x] wi-pick-param-choices — Parameters with choices in the picker: a fixed list, or one a command produces
+- [x] wi-picker-marks — Show verified, danger and tags in the picker list
+- [x] wi-picker-preview — A key to read the full card of a recipe from the list
+- [x] wi-private-recipe-store — hub sync: keep the personal store in a private git repo (init, commit, pull, push)
+- [x] wi-pty-binding-tests — Test Ctrl+G in a real terminal in CI: PowerShell 7, bash, zsh
+- [x] wi-published-packages — Packages published with each version (GitHub release), install with pipx
+- [x] wi-python-3-14 — Python 3.14 in the matrix
+- [x] wi-remember-refused-proposals — Keep refused proposals so they are not proposed again
+- [x] wi-required-tool — A "needs" field: hide a recipe whose tool is not installed
 - [x] wi-rules-for-lots — Write the rules for parallel lots in CONTRIBUTING.md
+- [x] wi-secret-check-before-push — Check the store for secrets before every push
 - [x] wi-seed-recipes — 37 seed recipes spelled for bash, PowerShell and cmd
+- [x] wi-seeds-read-from-package — Read the seeds from the package instead of copying them, so an upgrade brings them
+- [x] wi-several-stores — Several stores read together: personal, team, seeds, in an order of precedence
+- [x] wi-sixty-seeds — From 37 to 60 generic seed recipes
+- [x] wi-smoke-zsh-fish — Run the seeds in zsh and fish in CI
 - [x] wi-split-cli-by-command — Split cli.py into one module per command, each registering itself
 - [x] wi-split-tests-by-area — Split the tests into one file per area
+- [x] wi-syntax-check-proposal — Check the syntax of a proposal with the target shell when installed, without running it
+- [x] wi-test-coverage — Measure test coverage
+- [x] wi-translate-all-missing — hub translate --all: propose every missing spelling of a shell in one go
 - [x] wi-translate-by-model — hub translate: a model proposes a spelling for another shell, a person confirms
+- [x] wi-variants-by-system — Spellings by system for one shell (bash on macOS and on Linux)
 - [x] wi-verify-seed-spellings — Run the seeds for real in CI (bash, Git Bash, PowerShell 5.1 and 7, cmd) and mark verified the 22 that pass
+- [x] wi-wider-secret-patterns — Wider secret detection: common tokens, private keys, URLs with a password
+- [x] wi-zsh-fish-nu-spellings — zsh, fish and Nushell spellings where they differ from bash
 
 ## ms-j2-wave-and-brain — J2 Wave and Brain (February and March 2027) [pending]
 
