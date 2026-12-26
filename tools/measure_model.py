@@ -32,7 +32,7 @@ def measure(recipe: Recipe, translator: str) -> dict:
     known = recipe.variants["pwsh"]
     hidden = copy.deepcopy(recipe)
     hidden.variants = {k: v for k, v in recipe.variants.items() if k.partition("@")[0] != "pwsh"}
-    row = {"id": recipe.id, "known": known}
+    row: dict = {"id": recipe.id, "known": known}
     start = time.monotonic()
     try:
         answer = translate.propose(hidden, "pwsh", translator, quiet=True)
