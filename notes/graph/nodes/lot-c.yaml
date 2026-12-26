@@ -1,20 +1,20 @@
 # Lot C: history, usage and measure. Only the thread that holds this lot edits this file.
 # Owns: history.py, usage.py, commands/history.py, commands/stats.py, tests/test_history.py
-- {id: wi-recipes-from-history, type: WorkItem, status: todo, title: "hub history --add: turn a line of history into a recipe, parameters guessed, a person confirms",
-   props: {lot: "C", ref: "C1", priority: P1}}
-- {id: wi-history-dates, type: WorkItem, status: todo, title: "Read dates where the shell writes them (zsh, bash with timestamps)",
-   props: {lot: "C", ref: "C2", priority: P1}}
-- {id: wi-history-more-shells, type: WorkItem, status: todo, title: "Read the history of cmd with Clink, of fish and of Nushell",
-   props: {lot: "C", ref: "C3", priority: P1}}
-- {id: wi-log-empty-searches, type: WorkItem, status: todo, title: "Record searches with no result, to know which recipes are missing",
+- {id: wi-recipes-from-history, type: WorkItem, status: done, title: "hub history --add: turn a line of history into a recipe, parameters guessed, a person confirms",
+   props: {lot: "C", ref: "C1", priority: P1, done: "2026-12-26"}}
+- {id: wi-history-dates, type: WorkItem, status: done, title: "Read dates where the shell writes them (zsh, bash with timestamps)",
+   props: {lot: "C", ref: "C2", priority: P1, done: "2026-12-26"}}
+- {id: wi-history-more-shells, type: WorkItem, status: done, title: "Read the history of cmd with Clink, of fish and of Nushell",
+   props: {lot: "C", ref: "C3", priority: P1, done: "2026-12-26"}}
+- {id: wi-log-empty-searches, type: WorkItem, status: doing, title: "Record searches with no result, to know which recipes are missing",
    props: {lot: "C", ref: "C4", priority: P1}}
-- {id: wi-stats-gate-report, type: WorkItem, status: todo, title: "hub stats --gate: the report of gate G1 (picks a day, recipes added, days of use)",
-   props: {lot: "C", ref: "C5", priority: P1}}
-- {id: wi-stats-by-recipe, type: WorkItem, status: todo, title: "Recipes never picked, and most picked by shell",
-   props: {lot: "C", ref: "C6", priority: P1}}
-- {id: wi-usage-log-rotation, type: WorkItem, status: todo, title: "Rotate and prune the usage log",
-   props: {lot: "C", ref: "C7", priority: P1}}
-- {id: wi-frequent-folders, type: WorkItem, status: todo, title: "Frequent folders: hand them to a jump tool (zoxide) instead of making recipes",
-   props: {lot: "C", ref: "C8", priority: P1}}
+- {id: wi-stats-gate-report, type: WorkItem, status: done, title: "hub stats --gate: the report of gate G1 (picks a day, recipes added, days of use)",
+   props: {lot: "C", ref: "C5", priority: P1, done: "2026-12-26"}}
+- {id: wi-stats-by-recipe, type: WorkItem, status: done, title: "Recipes never picked, and most picked by shell",
+   props: {lot: "C", ref: "C6", priority: P1, done: "2026-12-26"}}
+- {id: wi-usage-log-rotation, type: WorkItem, status: done, title: "Rotate and prune the usage log",
+   props: {lot: "C", ref: "C7", priority: P1, done: "2026-12-26"}}
+- {id: wi-frequent-folders, type: WorkItem, status: done, title: "Frequent folders: hand them to a jump tool (zoxide) instead of making recipes",
+   props: {lot: "C", ref: "C8", priority: P1, done: "2026-12-26"}}
 - {id: wi-measure-one-month, type: WorkItem, status: todo, title: "Measure 30 days of use with hub stats and decide G1",
    props: {lot: "C", ref: "C9", priority: P1}}
