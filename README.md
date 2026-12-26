@@ -11,22 +11,27 @@ C'est le premier pas du hub de shells : la mémoire de commandes seule, sans noy
 
 ## Installer
 
-Python 3.10 ou plus récent.
+| Où | Commande |
+| --- | --- |
+| Partout, avec [pipx](https://pipx.pypa.io) et Python 3.10 ou plus récent | `pipx install git+https://github.com/RoJLD/shell-hub` |
+| Partout, avec pip | `python -m pip install git+https://github.com/RoJLD/shell-hub` |
+| Windows sans Python, avec [scoop](https://scoop.sh) | `scoop install https://github.com/RoJLD/shell-hub/releases/latest/download/shell-hub.json` |
+
+Puis, une fois :
 
 ```
-pip install .
 hub init
 ```
 
-Pour mettre à jour sans toucher aux autres paquets de la machine :
+Pour mettre à jour, `hub update` installe la dernière version avec l'outil qui a servi à installer celle-ci (pip,
+pipx ou uv) ; `hub update --check` dit seulement s'il y en a une. Sous Windows, la mise à jour se poursuit dans une
+nouvelle fenêtre. Une copie installée par scoop se met à jour avec `scoop update shell-hub`.
+
+`hub update` existe depuis la version 0.4.0. Depuis une version plus ancienne installée avec pip, une dernière fois :
 
 ```
 python -m pip install --force-reinstall --no-deps git+https://github.com/RoJLD/shell-hub
-hub --version
 ```
-
-`--force-reinstall` remplace le paquet même si le numéro de version n'a pas changé, et `--no-deps`
-laisse PyYAML et le reste en place.
 
 `hub init` crée ton magasin, `~/.hub/recipes` (ou `$HUB_HOME/recipes`). Les 60 recettes de départ sont lues dans
 le paquet installé et suivent donc ses mises à jour. En venant de la version 0.3 ou d'avant, lance `hub init` une
@@ -69,6 +74,7 @@ installé, il sert de liste ; sinon une liste numérotée s'affiche. Si rien ne 
 | `hub ask "<ce que tu veux faire>"` | Demande à un modèle une nouvelle recette, puis te demande de confirmer |
 | `hub explain "<commande>"` | Demande à un modèle ce que fait une commande, ou une recette par son `id`, morceau par morceau |
 | `hub history --shell pwsh` | Trie l'historique sans rien écrire : commandes fréquentes et encore utilisées, dossiers où l'on va, lignes écrites par les outils. `--sort count` ou `recent`, `--recent 2000` pour la fin du fichier |
+| `hub update` | Installe la dernière version ; `--check` dit seulement s'il y en a une |
 | `hub stats` | Compte les choix par jour, pour savoir si l'outil sert |
 
 `hub <commande> --help` donne les options de chaque commande et des exemples.
@@ -149,16 +155,16 @@ Avec `anthropic`, le repli automatique vers un autre modèle en cas de refus est
 ## Secrets
 
 Une écriture qui ressemble à un secret (jeton, mot de passe, clé) est refusée par `hub add` et
-signalée par `hub check`. `hub history` écarte ces lignes avant de compter. Le journal d'usage
-(`~/.hub/usage.jsonl`) ne garde que la date, l'identifiant de la recette et le shell.
+signalée par `hub check`. Une commande qui nomme son secret sans le contenir (`--token $TOKEN`,
+`{{password}}`) est acceptée. `hub history` écarte les lignes qui semblent contenir un secret avant de
+compter. Le journal d'usage (`~/.hub/usage.jsonl`) ne garde que la date, l'identifiant de la recette et le shell.
 
 ## État
 
 - La CI tourne sous Linux, Windows et macOS : la suite `pytest`, puis la plupart des recettes de départ exécutées
-  pour de bon dans bash, Git Bash, Windows PowerShell 5.1, PowerShell 7 et cmd. Celles qui y ont marché sont
+  pour de bon dans bash, Git Bash, Windows PowerShell 5.1, PowerShell 7, cmd, zsh et fish. Celles qui y ont marché sont
   marquées vérifiées, shell par shell.
-- Les autres demandent un réseau, un service, un terminal ou un programme absent de la CI. Elles restent non
-  vérifiées : `hub check` en donne le compte.
+- `hub check` donne, pour chaque shell, le nombre de recettes vérifiées.
 - Pas encore vu à la main : Ctrl+G dans PowerShell, Git Bash, WSL et zsh, et l'appel réel d'un
   modèle par `hub translate`. `hub doctor` dit ce que la machine et le shell offrent au hub.
 - Sous WSL, `hub` s'installe à part, dans le Python de la distribution.

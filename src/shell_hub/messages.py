@@ -124,7 +124,12 @@ FRENCH = {
     "a command between quotes, a recipe id, or - to read it from stdin":
         "une commande entre guillemets, l'id d'une recette, ou - pour lire l'entrée",
     "the shell it is written for (default: yours)": "le shell pour lequel elle est écrite (par défaut : le tien)",
+    "install the latest version of hub": "installe la dernière version de hub",
+    "only say whether there is one, and how to install it": "dit seulement s'il y en a une, et comment l'installer",
+    "install this package instead of the latest": "installe ce paquet au lieu de la dernière version",
     # Comments of the examples
+    "is there a newer version": "y a-t-il une version plus récente",
+    "install it, then run hub init once": "l'installer, puis lancer hub init une fois",
     "one command per shell, recorded after a yes": "une commande par shell, enregistrée après un oui",
     "a command seen somewhere": "une commande vue quelque part",
     "a recipe": "une recette",
@@ -218,6 +223,10 @@ EXAMPLES = {
         ("hub translate tail-follow --to cmd --with 'ollama run mistral'", "with a local model"),
         ("hub translate --all --to cmd", "everything cmd lacks, answered one by one"),
     ),
+    "update": (
+        ("hub update --check", "is there a newer version"),
+        ("hub update", "install it, then run hub init once"),
+    ),
     "verify": (
         ("hub verify port-listen --shell bash", "after seeing it work"),
         ("hub verify port-listen --shell bash --undo", "take the mark back"),
@@ -285,7 +294,8 @@ def untranslated(package: Path | None = None) -> list[str]:
     for path in sorted(package.rglob("*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "t" and node.args
-                    and isinstance(node.args[0], ast.Constant) and node.args[0].value not in FRENCH):
+                    and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)
+                    and node.args[0].value not in FRENCH):
                 out.append(f"{path.relative_to(package).as_posix()}:{node.lineno}: {node.args[0].value}")
     return out
 

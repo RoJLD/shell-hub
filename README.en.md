@@ -11,22 +11,27 @@ This is the first step of the hub of shells: the command memory alone, without t
 
 ## Install
 
-Python 3.10 or later.
+| Where | Command |
+| --- | --- |
+| Anywhere, with [pipx](https://pipx.pypa.io) and Python 3.10 or later | `pipx install git+https://github.com/RoJLD/shell-hub` |
+| Anywhere, with pip | `python -m pip install git+https://github.com/RoJLD/shell-hub` |
+| Windows without Python, with [scoop](https://scoop.sh) | `scoop install https://github.com/RoJLD/shell-hub/releases/latest/download/shell-hub.json` |
+
+Then, once:
 
 ```
-pip install .
 hub init
 ```
 
-To upgrade without touching the other packages of the machine:
+To upgrade, `hub update` installs the latest version with the tool that installed this one (pip, pipx or uv);
+`hub update --check` only says whether there is one. On Windows the upgrade goes on in a new window. A copy
+installed by scoop is upgraded with `scoop update shell-hub`.
+
+`hub update` exists since version 0.4.0. From an older version installed with pip, one last time:
 
 ```
 python -m pip install --force-reinstall --no-deps git+https://github.com/RoJLD/shell-hub
-hub --version
 ```
-
-`--force-reinstall` replaces the package even when the version number has not changed, and `--no-deps` leaves
-PyYAML and the rest in place.
 
 `hub init` makes your store, `~/.hub/recipes` (or `$HUB_HOME/recipes`). The 60 seed recipes are read from the
 installed package, so they follow its upgrades; their intents are in French. Coming from version 0.3 or older, run
@@ -68,6 +73,7 @@ a numbered list otherwise.
 | `hub ask "<what you want to do>"` | Asks a model for a new recipe, then asks you to confirm |
 | `hub explain "<command>"` | Asks a model what a command does, or a recipe by its `id`, piece by piece |
 | `hub history --shell pwsh` | Sorts the history and writes nothing: commands typed often and still in use, folders you go to, lines written by tools. `--sort count` or `recent`, `--recent 2000` for the end of the file |
+| `hub update` | Installs the latest version; `--check` only says whether there is one |
 | `hub stats` | Counts the picks per day, to know whether the tool is of use |
 
 `hub <command> --help` gives the options of each command, with examples.
@@ -143,15 +149,15 @@ data retention on the account.
 ## Secrets
 
 A spelling that looks like a secret (token, password, key) is refused by `hub add` and reported by `hub check`.
-`hub history` drops such lines before counting. The usage log (`~/.hub/usage.jsonl`) keeps only the date, the
+A command that names its secret without holding it (`--token $TOKEN`, `{{password}}`) is accepted.
+`hub history` drops the lines that seem to hold a secret before counting. The usage log (`~/.hub/usage.jsonl`) keeps only the date, the
 recipe's id and the shell.
 
 ## Status
 
 - CI runs on Linux, Windows and macOS: the `pytest` suite, then most of the seed recipes for real in bash, Git Bash,
-  Windows PowerShell 5.1, PowerShell 7 and cmd. Those seen working there are marked verified, shell by shell.
-- The others need a network, a service, a terminal or a program that CI does not have. They stay unverified:
-  `hub check` counts them.
+  Windows PowerShell 5.1, PowerShell 7, cmd, zsh and fish. Those seen working there are marked verified, shell by shell.
+- `hub check` gives, for each shell, the number of verified recipes.
 - Not yet seen by hand: Ctrl+G in PowerShell, Git Bash, WSL and zsh, and a real model call by `hub translate`.
 - Under WSL, `hub` is installed separately, in the Python of the distribution.
 

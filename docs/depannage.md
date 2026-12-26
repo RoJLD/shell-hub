@@ -21,9 +21,13 @@ ouvre un nouveau terminal.
 outil `hub` de GitHub. Pour voir lequel passe en premier : `Get-Command hub -All` dans PowerShell, `type -a hub`
 dans bash et zsh, `where hub` dans cmd.
 
-**Une correction annoncée n'est pas là.** Compare `hub --version` avec le [journal](../CHANGELOG.md), réinstalle
-avec `--force-reinstall --no-deps` ([commande complète](../README.md#installer)). Les recettes de départ suivent le
+**Une correction annoncée n'est pas là.** Compare `hub --version` avec le [journal](../CHANGELOG.md), puis lance
+`hub update`. Avant la 0.4.0, cette commande n'existe pas : voir [Installer](../README.md#installer). Les recettes de départ suivent le
 paquet ; si tu viens de la version 0.3 ou d'avant, lance `hub init` une fois pour retirer leurs anciennes copies.
+
+**`hub update` n'a rien changé sous Windows.** La mise à jour se fait dans une nouvelle fenêtre, une fois `hub`
+terminé. Si aucune ne s'est ouverte, colle la ligne que `hub update` a affichée. Pour une copie installée par scoop :
+`scoop update shell-hub`.
 
 ## Ctrl+G
 
@@ -125,7 +129,7 @@ pipx ensurepath
 pipx install git+https://github.com/RoJLD/shell-hub
 ```
 
-Ouvre un nouveau terminal ensuite. Pour mettre à jour : la dernière ligne, avec `--force`.
+Ouvre un nouveau terminal ensuite. Pour mettre à jour : `hub update`.
 
 **Les recettes de Windows n'apparaissent pas.** WSL a son propre dossier `~/.hub`. Pour partager celui de Windows,
 mets cette ligne dans le `~/.bashrc` de WSL, avant celle du hub, avec ton nom d'utilisateur Windows :
