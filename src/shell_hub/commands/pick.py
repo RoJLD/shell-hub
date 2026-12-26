@@ -14,19 +14,21 @@ from ..store import Recipe, usable
 from ._common import SHELLS, Tty, detect_shell, find, load_checked, one_line
 
 
-def _choose_fzf(ranked: list[Recipe], shell: str, query: str) -> Recipe | None:
+def _choose_fzf(ranked: list[Recipe], shell: str, query: str) -> tuple[Recipe | None, str]:
+    """(the recipe chosen in fzf or None, what was typed in fzf when it closed)."""
     lines = [f"{r.id}\t{r.intent}\t{one_line(r.variant_for(shell)[1])}" for r in ranked]
     try:
         done = subprocess.run(
             ["fzf", "--delimiter", "\t", "--with-nth", "2,3", "--query", query, "--height", "40%",
-             "--reverse", "--prompt", "hub> "],
+             "--reverse", "--prompt", "hub> ", "--print-query"],
             input="\n".join(lines), stdout=subprocess.PIPE, text=True, encoding="utf-8",
         )
     except OSError:
-        return None
-    if done.returncode != 0 or not done.stdout.strip():
-        return None
-    return find(ranked, done.stdout.split("\t", 1)[0].strip())
+        return None, query
+    typed, _, picked = done.stdout.partition("\n")
+    if done.returncode != 0 or not picked.strip():
+        return None, typed
+    return find(ranked, picked.split("\t", 1)[0].strip()), typed
 
 
 def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15) -> Recipe | None:
@@ -43,7 +45,17 @@ def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15) ->
     return shown[int(answer) - 1]
 
 
+def _note_empty(query: str, shell: str, recipes: list[Recipe], lacking: list[Recipe]) -> None:
+    """Remember a search no recipe answers, so that `hub stats` can tell which recipes are missing.
+
+    Not when a recipe exists and only its program is missing here: the recipe is not what lacks.
+    """
+    if query.strip() and not rank(query, recipes, shell) and not rank(query, lacking, shell):
+        usage.record_empty(query, shell)
+
+
 def _nothing(tty: Tty, query: str, shell: str, lacking: list[Recipe]) -> None:
+    _note_empty(query, shell, [], lacking)
     tty.say(f"hub: nothing matches « {query} » for {shell}")
     for r in rank(query, lacking, shell)[:3] if query.strip() else []:
         tty.say(f"hub: {r.id} would match, but {', '.join(r.missing_tools(shell))} is not installed here")
@@ -111,12 +123,17 @@ def cmd_pick(args: argparse.Namespace) -> int:
             if way == "fzf":
                 # fzf does its own matching: give it every recipe, the best first.
                 rest = [r for r in rank("", recipes, shell, counts) if r not in ranked]
-                chosen = _choose_fzf(ranked + rest, shell, query)
+                chosen, typed = _choose_fzf(ranked + rest, shell, query)
+                if chosen is None:
+                    _note_empty(typed, shell, recipes, lacking)
             elif way == "builtin":
+                state = picker.Picker(recipes, shell, counts, query)
                 try:
-                    chosen = picker.run(picker.Picker(recipes, shell, counts, query))
+                    chosen = picker.run(state)
                 except picker.Unavailable:
                     continue
+                if chosen is None:  # the search as it stood when the picker closed, not each key on the way
+                    _note_empty(state.query, shell, recipes, lacking)
             elif not ranked:
                 _nothing(tty, query, shell, lacking)
                 return 1
