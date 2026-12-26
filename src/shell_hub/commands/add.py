@@ -6,7 +6,7 @@ import argparse
 import re
 from pathlib import Path
 
-from ..history import history_file
+from ..history import history_file, read_entries
 from ..messages import t
 from ..secrets import looks_secret
 from ..store import (
@@ -20,51 +20,16 @@ from ..store import (
 )
 from ._common import Tty, detect_shell, one_line, values
 
-_ZSH_ENTRY = re.compile(r"^: \d+:\d+;")
 _HUB = re.compile(r"^(?:\S*[\\/])?hub(?:\.exe)?(?:\s|$)")
-
-
-def _zsh_text(raw: bytes) -> str:
-    """zsh writes some bytes of an accented letter as 0x83 followed by the byte xor 32."""
-    out, escaped = bytearray(), False
-    for byte in raw:
-        if escaped:
-            out.append(byte ^ 32)
-            escaped = False
-        elif byte == 0x83:
-            escaped = True
-        else:
-            out.append(byte)
-    return out.decode("utf-8", "replace")
 
 
 def last_command(path: Path, shell: str) -> str | None:
     """The last command of a history file that is not a call to the hub itself."""
     try:
-        raw = path.read_bytes()
+        entries = read_entries(path, shell)
     except OSError as exc:
         raise StoreError(f"{path}: {exc}") from exc
-    text = _zsh_text(raw) if shell == "zsh" else raw.decode("utf-8", "replace")
-    more = {"pwsh": "`", "zsh": "\\"}.get(shell)  # what ends a line that goes on
-    commands: list[str] = []
-    going_on = False
-    for line in text.split("\n"):
-        line = line.rstrip("\r")
-        if shell == "zsh" and not going_on:
-            line = _ZSH_ENTRY.sub("", line)
-        if shell == "bash" and re.fullmatch(r"#\d+", line):  # a date, with HISTTIMEFORMAT
-            continue
-        goes_on = bool(more) and line.endswith(more)
-        body = line[:-1] if goes_on else line
-        if going_on:
-            commands[-1] += "\n" + body
-        else:
-            commands.append(body)
-        going_on = goes_on
-    for command in reversed(commands):
-        if command.strip() and not _HUB.match(command.strip()):
-            return command.strip()
-    return None
+    return next((e.text for e in reversed(entries) if not _HUB.match(e.text)), None)
 
 
 def _with_params(command: str, params: dict[str, dict]) -> str:
