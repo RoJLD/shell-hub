@@ -2,7 +2,7 @@
 
 Not a pytest file: CI runs it once per system (`python tests/smoke_seeds.py`). Each shell gets a fresh sandbox (a few
 files and a small git repo), every case renders a seed with safe values and runs it; a non-zero exit is a failure.
-Recipes that kill, need a network, a daemon or a terminal are not run here.
+Recipes that kill, need a network, a daemon or a terminal are run by `tests/smoke_live.py`.
 
     python tests/smoke_seeds.py [--json FILE]
 """
@@ -20,6 +20,7 @@ import tempfile
 import zipfile
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 from shell_hub.store import load
 
@@ -72,9 +73,11 @@ EXPECTED = {
 
 # (recipe id, runner) pairs that cannot pass, with the reason.
 SKIP = {
-    ("biggest-files", "bash@darwin"): "needs GNU find, as the recipe's note says",
+    (recipe, f"{runner}@darwin"): why
+    for recipe, why in {"biggest-files": "needs GNU find, as the recipe's note says"}.items()
+    for runner in ("bash", "zsh", "fish")
 }
-NEEDS = {("json-field", "bash"): "jq"}
+NEEDS = {("json-field", shell): "jq" for shell in ("bash", "zsh", "fish")}
 
 
 def runners() -> dict[str, tuple[str, list[str], str]]:
@@ -85,15 +88,16 @@ def runners() -> dict[str, tuple[str, list[str], str]]:
         if git_bash.is_file():
             found["gitbash"] = ("bash", [str(git_bash)], ".sh")
         for name in ("pwsh", "powershell"):
-            if shutil.which(name):
-                found[name] = ("pwsh", [shutil.which(name), "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
+            if path := shutil.which(name):
+                found[name] = ("pwsh", [path, "-NoProfile", "-NonInteractive", "-ExecutionPolicy",
                                         "Bypass", "-File"], ".ps1")
         found["cmd"] = ("cmd", ["cmd", "/d", "/c"], ".cmd")
     else:
-        if shutil.which("bash"):
-            found["bash"] = ("bash", [shutil.which("bash")], ".sh")
-        if shutil.which("pwsh"):
-            found["pwsh"] = ("pwsh", [shutil.which("pwsh"), "-NoProfile", "-NonInteractive", "-File"], ".ps1")
+        for name in ("bash", "zsh", "fish"):
+            if path := shutil.which(name):
+                found[name] = (name, [path], f".{name}")
+        if path := shutil.which("pwsh"):
+            found["pwsh"] = ("pwsh", [path, "-NoProfile", "-NonInteractive", "-File"], ".ps1")
     return found
 
 
@@ -130,6 +134,21 @@ def script_text(shell: str, command: str) -> str:
     return command + "\n"
 
 
+def env_for(runner: str, env: dict[str, str]) -> dict[str, str]:
+    """The environment this runner needs to behave as when a person starts it."""
+    if runner == "powershell":
+        # Started under PowerShell 7, Windows PowerShell 5.1 would inherit a module path
+        # that makes it load 7's modules; without it, it builds its own.
+        return {k: v for k, v in env.items() if k.upper() != "PSMODULEPATH"}
+    if runner == "cmd":
+        # Started from Git Bash, cmd would find GNU find before its own.
+        system = str(Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32")
+        out = {k: v for k, v in env.items() if k.upper() != "PATH"}
+        out["PATH"] = system + os.pathsep + os.environ["PATH"]
+        return out
+    return env
+
+
 def main() -> int:
     seeds = Path(str(resources.files("shell_hub").joinpath("seeds")))
     recipes = {r.id: r for r in load(seeds)}
@@ -146,7 +165,7 @@ def main() -> int:
             for recipe_id, values, spaced in cases:
                 recipe = recipes[recipe_id]
                 found = recipe.variant_for(shell)
-                row = {"runner": runner, "shell": shell, "id": recipe_id, "key": found[0] if found else None}
+                row: dict[str, Any] = {"runner": runner, "shell": shell, "id": recipe_id, "key": found[0] if found else None}
                 reason = SKIP.get((recipe_id, f"{runner}@{sys.platform}"))
                 tool = NEEDS.get((recipe_id, shell))
                 if found is None:
@@ -162,17 +181,7 @@ def main() -> int:
                     script = Path(tmp) / f"case{suffix}"
                     script.write_text(script_text(shell, command), encoding="utf-8", newline="")
                     try:
-                        run_env = env
-                        if runner == "powershell":
-                            # Started under PowerShell 7, Windows PowerShell 5.1 would inherit a module path
-                            # that makes it load 7's modules; without it, it builds its own.
-                            run_env = {k: v for k, v in env.items() if k.upper() != "PSMODULEPATH"}
-                        if runner == "cmd":
-                            # Started from Git Bash, cmd would find GNU find before its own.
-                            system = str(Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32")
-                            run_env = {k: v for k, v in env.items() if k.upper() != "PATH"}
-                            run_env["PATH"] = system + os.pathsep + os.environ["PATH"]
-                        done = subprocess.run([*argv, str(script)], cwd=root, env=run_env, capture_output=True,
+                        done = subprocess.run([*argv, str(script)], cwd=root, env=env_for(runner, env), capture_output=True,
                                               text=True, encoding="utf-8", errors="replace", timeout=120,
                                               stdin=subprocess.DEVNULL)
                         output = (done.stdout + done.stderr).strip()
@@ -188,7 +197,8 @@ def main() -> int:
             continue
         print(f"{row['state']:<4} {row['runner']:<10} {row['id']:<22} {row.get('why', row.get('command', ''))}")
         if row["state"] == "FAIL":
-            print("     rc=%s  %s" % (row.get("rc"), row.get("output", "").replace("\n", "\n     ")))
+            output = row.get("output", "").replace("\n", "\n     ")
+            print(f"     rc={row.get('rc')}  {output}")
     failed = [r for r in results if r["state"] == "FAIL"]
     ran = [r for r in results if r["state"] in ("ok", "FAIL")]
     print(f"\n{len(ran) - len(failed)} of {len(ran)} ran clean on {sys.platform}")

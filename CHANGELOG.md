@@ -4,6 +4,51 @@ The version lives in `src/shell_hub/__init__.py` and goes up with every change m
 can see, so that `hub --version` tells which one is installed. Entries are gathered from `changes/` by
 `python tools/release.py <version>`.
 
+## 0.4.0 (2026-12-26)
+
+- A parameter of a recipe can list the only values it takes, `choices: [debug, info]`, or name a command whose lines
+  are offered as values, `choices_from: "git branch --format=%(refname:short)"`. That command is started without a
+  shell, and the one of a team recipe only if `HUB_TEAM_COMMANDS=1`. `hub check` reports a wrong description.
+- Several stores are read together, and the first that knows an id wins: yours (`~/.hub/recipes`), those of teams
+  (each folder of `~/.hub/team/`, then `HUB_TEAM_STORES`), and the seeds.
+- The seeds are read from the installed package: an upgrade brings the new ones by itself. After the upgrade, run
+  `hub init` once: it takes out the copies an older version made, keeps what you had changed or verified, and leaves
+  the old file as `.bak`. `hub init --refresh` is no longer needed.
+- `hub verify` on a seed or a team recipe writes a mark in `~/.hub/marks.yaml`, not a copy of the recipe.
+- `hub edit`, `hub rm` and `hub mv`. Editing a seed makes it yours; removing one hides it (`hub rm --undo`).
+- `hub add --last` makes a recipe of the last command typed, and `-p port=8080` turns that value into a parameter.
+  `hub add` also takes `--choices`, `--choices-from`, `--quote`, `--alias`, `--see-also` and `--needs`.
+- `hub export` and `hub import` pass a set of recipes on as one file. An import replaces nothing unasked.
+- `hub sync` keeps your store in a private git repo: it commits, takes, looks for secrets in the files and in the
+  commits about to leave, and sends. It refuses a repo that anyone can read. Only the recipes and the marks leave.
+- Recipes can have a spelling for one system (`bash@macos`), the programs they need (`needs`), other names (`aliases`)
+  and related recipes (`see_also`). `hub find` leaves out a recipe whose program is not installed (`--all` shows it).
+- Recipe files carry a format number. Older files are still read, and are rewritten the next time the hub changes them.
+- 60 seed recipes instead of 37, with spellings for Nushell, fish and macOS where they differ.
+- A recipe file that is not in UTF-8 is named, with what to do, instead of stopping on a Python error.
+- `hub translate --all --to <shell>` asks a model for every spelling this shell lacks, then shows them one by one:
+  yes, no, later or quit.
+- `hub ask "what I want to do"` asks a model for a new recipe, one command per shell, and records it after a yes.
+- `hub explain "<command>"`, or `hub explain <id>`, says what a command does piece by piece, and names the options the
+  explanation leaves out. The answer is in the language of the system; `HUB_LANG` changes it.
+- A proposal is read by its shell when that shell is installed (bash, zsh, fish, PowerShell, Nushell), without being
+  run, and refused when the shell cannot read it. It is refused too when it holds characters a terminal does not show.
+- A proposal that seems to delete, overwrite or kill is announced, and recording it marks the recipe as dangerous.
+- A refused proposal is kept in `~/.hub/refused.jsonl` and not proposed again; `--retry` forgets the refusals. At the
+  question of `hub translate`, `n` refuses for good and Enter only leaves it for later.
+- A question that looks like it holds a secret is not sent to the model.
+- Small local models give up less often: the question holds an example, and asks for a longer command before `NONE`.
+- `hub update` installs the latest version with the tool that installed this one (pip, pipx or uv); `--check` only
+  says whether there is one. On Windows it goes on in a new window, since hub cannot be replaced while it runs.
+- Each version comes with packages on its GitHub release: a wheel for pipx or uv, and a Windows program that scoop
+  installs without Python.
+- More secrets are recognised, so left out of `hub history` and refused by `hub add`: tokens of some thirty services,
+  passwords in an address (`redis://:password@host`), `curl -u user:password`, `mysql -p`, `sshpass`, `docker login -p`,
+  basic authentication headers, webhooks and signed addresses, PGP and PuTTY private keys.
+- A command that names its secret instead of holding it (`--token $TOKEN`, `--password {{password}}`) is no longer taken
+  for a leak.
+- `hub doctor` says how hub was installed.
+
 ## 0.3.3 (2026-12-26)
 
 - `hub history` sorts instead of only counting. Commands come first, ranked by a score where each use counts

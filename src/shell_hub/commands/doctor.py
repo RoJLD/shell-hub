@@ -15,12 +15,14 @@ from ..store import (
     store_dir,
 )
 from ._common import SHELLS, Tty, detect_shell
+from .update import installed_with
 
 
 def cmd_doctor(args: argparse.Namespace) -> int:
     """What this machine and this shell give the hub; nothing is changed."""
     shell = args.shell or detect_shell()
     rows = [("hub", __version__), ("python", f"{sys.version.split()[0]} ({sys.platform})"),
+            ("installed with", installed_with()),
             ("shell", f"{shell}" + ("" if args.shell or os.environ.get("HUB_SHELL") else " (detected)")),
             ("MSYSTEM", os.environ.get("MSYSTEM") or "-"),
             ("WSL", os.environ.get("WSL_DISTRO_NAME") or "-")]
