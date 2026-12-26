@@ -10,8 +10,8 @@
    props: {lot: "B", ref: "B4", priority: P1}}
 - {id: wi-edit-rm-mv, type: WorkItem, status: todo, title: "hub edit, hub rm, hub mv",
    props: {lot: "B", ref: "B5", priority: P1}}
-- {id: wi-param-choices-format, type: WorkItem, status: todo, title: "Recipe format for parameters with choices and for dynamic choices",
-   props: {lot: "B", ref: "B6", priority: P1}}
+- {id: wi-param-choices-format, type: WorkItem, status: done, title: "Recipe format for parameters with choices and for dynamic choices",
+   props: {lot: "B", ref: "B6", priority: P1, done: "2026-12-26"}}
 - {id: wi-variants-by-system, type: WorkItem, status: todo, title: "Spellings by system for one shell (bash on macOS and on Linux)",
    props: {lot: "B", ref: "B7", priority: P1}}
 - {id: wi-required-tool, type: WorkItem, status: todo, title: "A \"needs\" field: hide a recipe whose tool is not installed",

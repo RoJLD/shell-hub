@@ -17,6 +17,8 @@ shell:
 `{{name}}` is a parameter. Anything else between braces (a PowerShell script
 block, a Go template such as `{{.Names}}`) is left as written. A parameter
 marked `quote: true` (a path, an address) gets quotes when its value needs them.
+`choices: [a, b]` lists the only values a parameter takes; `choices_from: "command"` names a command whose lines
+are offered as values (see choices.py).
 """
 
 from __future__ import annotations
@@ -42,6 +44,7 @@ FALLBACK = {
     "nu": ("nu", "any"),
 }
 
+PARAM_KEYS = {"default", "help", "quote", "choices", "choices_from"}
 PARAM = re.compile(r"\{\{([a-z_][a-z0-9_]*)\}\}")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 _POSIX = ("bash", "zsh", "fish")
@@ -181,6 +184,9 @@ class Recipe:
             if value is None:
                 raise StoreError(f"{self.id}: parameter {name} has no value")
             value = str(value)
+            fixed = self.fixed_choices(name)
+            if fixed and value not in fixed:
+                raise StoreError(f"{self.id}: parameter {name} takes one of: {', '.join(fixed)}")
             if not spec.get("quote"):
                 return value
             if _inside_quotes(match.string[:match.start()], shell):
@@ -188,6 +194,11 @@ class Recipe:
             return quoted(value, shell)
 
         return PARAM.sub(fill, found[1])
+
+    def fixed_choices(self, name: str) -> list[str]:
+        """The only values this parameter takes; empty when it takes any."""
+        found = (self.params.get(name) or {}).get("choices")
+        return [str(c) for c in found] if isinstance(found, list) else []
 
     def params_in(self, shell: str) -> list[str]:
         """Parameter names used by this shell's spelling, in order, once each."""
@@ -273,6 +284,29 @@ def load(directory: Path | None = None) -> list[Recipe]:
     return recipes
 
 
+def _param_problems(name: str, spec: dict) -> list[str]:
+    """What is wrong with the description of one parameter."""
+    out = [f"parameter {name}: unknown key {key}" for key in sorted(str(k) for k in set(spec) - PARAM_KEYS)]
+    if "choices" in spec and "choices_from" in spec:
+        out.append(f"parameter {name}: choices and choices_from exclude each other")
+    if "choices" in spec:
+        fixed = spec["choices"]
+        if not isinstance(fixed, list) or not fixed:
+            out.append(f"parameter {name}: choices must be a list of values")
+        elif not all(isinstance(c, (str, int, float)) and not isinstance(c, bool) for c in fixed):
+            # YAML reads yes, no, on and off as true or false
+            out.append(f"parameter {name}: write each choice as text, between quotes for words such as yes or no")
+        elif spec.get("default") is not None and str(spec["default"]) not in [str(c) for c in fixed]:
+            out.append(f"parameter {name}: the default is not one of the choices")
+    if "choices_from" in spec:
+        command = spec["choices_from"]
+        if not isinstance(command, str) or not command.strip() or len(command.splitlines()) > 1:
+            out.append(f"parameter {name}: choices_from must be a command on one line")
+        elif looks_secret(command):
+            out.append(f"parameter {name}: choices_from looks like it holds a secret")
+    return out
+
+
 def problems(recipes: list[Recipe]) -> list[str]:
     """What is wrong with these recipes, one line each; empty when valid."""
     out: list[str] = []
@@ -302,6 +336,8 @@ def problems(recipes: list[Recipe]) -> list[str]:
             out.append(f"{where}: parameter {name} is used but not declared")
         for name in sorted(set(r.params) - used):
             out.append(f"{where}: parameter {name} is declared but not used")
+        for name, spec in r.params.items():
+            out.extend(f"{where}: {line}" for line in _param_problems(name, spec))
         for shell in r.verified:
             if shell not in FALLBACK:
                 out.append(f"{where}: verified names an unknown shell {shell}")
