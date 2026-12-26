@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from datetime import datetime, timedelta
-from pathlib import Path
 
 from .. import usage
 from ..store import (
@@ -19,14 +18,10 @@ GATE_PICKS = 1.0  # a day, on average, days without use included
 GATE_RECIPES = 20
 
 
-def _seed_ids() -> set[str]:
-    return {r.id for r in load(Path(__file__).resolve().parent.parent / "seeds")}
-
-
 def _gate() -> int:
     """Gate G1 of docs/specs: one pick a day on average over 30 days, and 20 recipes added."""
-    seeds = _seed_ids()
-    added = sum(r.id not in seeds for r in load())
+    # A personal version of a seed or of a team recipe is a change, not an addition.
+    added = sum(r.store == "personal" and not r.hides for r in load())
     entries = usage.entries()
     today = datetime.now().astimezone().date()
     days = [usage.day(e) for e in entries]
@@ -40,7 +35,7 @@ def _gate() -> int:
                                                          if days else ", they start with the first pick"))
     print(f"  picks a day     {average:.2f}  (needs {GATE_PICKS:g})  {len(window)} picks")
     print(f"  days with use   {len(set(window))} of {span}")
-    print(f"  recipes added   {added}  (needs {GATE_RECIPES})  seeds not counted")
+    print(f"  recipes added   {added}  (needs {GATE_RECIPES})  yours, not the seeds")
     if elapsed < GATE_DAYS:
         print(f"too early to decide: {GATE_DAYS - elapsed} days left to measure")
     elif average >= GATE_PICKS and added >= GATE_RECIPES:

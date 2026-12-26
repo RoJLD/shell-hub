@@ -16,10 +16,9 @@ from ..store import (
     Recipe,
     StoreError,
     load,
-    load_file,
-    problems,
-    save_file,
-    store_dir,
+    new_problems,
+    put,
+    store_file,
 )
 from ._common import SHELLS, Tty, detect_shell, one_line
 
@@ -32,9 +31,10 @@ def _known(recipes: list[Recipe]) -> set[str]:
     out = set()
     for r in recipes:
         for key, command in r.variants.items():
+            base = key.partition("@")[0]  # bash@macos is bash
             out.add(history.normal(command))
             try:
-                out.add(history.normal(r.render("bash" if key == "any" else key)))
+                out.add(history.normal(r.render("bash" if base == "any" else base)))
             except StoreError:
                 pass  # a parameter without a default
     return out
@@ -102,14 +102,15 @@ def _add(tty: Tty, commands: list[history.Seen], shell: str, limit: int, recipes
         return 1
     if answer:
         danger = answer.lower() in _YES
-    path = store_dir() / "local.yaml"
     recipe = Recipe(id=recipe_id or proposed, intent=intent, variants={shell: text}, params=params, danger=danger,
-                    source=path)
+                    source=store_file("local"))
     if looks_secret(intent):
         raise StoreError("the intent looks like it holds a secret")
     if not ID.match(recipe.id):
         raise StoreError(f"{recipe.id}: id must be lowercase letters, digits and dashes")
-    found = [p for p in problems(recipes + [recipe]) if f": {recipe.id}:" in p]
+    if any(r.id == recipe.id for r in recipes):
+        raise StoreError(f"{recipe.id} already exists: choose another id")
+    found = new_problems(recipes, recipes + [recipe])
     if found:
         raise StoreError("; ".join(found))
     tty.say(f"\n{recipe.id}: {recipe.intent}{'  (deletes or overwrites)' if danger else ''}")
@@ -118,8 +119,7 @@ def _add(tty: Tty, commands: list[history.Seen], shell: str, limit: int, recipes
     if (answer or "").lower() not in _YES:
         tty.say("nothing recorded")
         return 1
-    save_file(path, (load_file(path) if path.is_file() else []) + [recipe])
-    print(f"added {recipe.id} to {path}; once seen to work: hub verify {recipe.id} --shell {shell}")
+    print(f"added {recipe.id} to {put(recipe)}; once seen to work: hub verify {recipe.id} --shell {shell}")
     return 0
 
 

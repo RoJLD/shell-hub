@@ -73,7 +73,7 @@ def record_empty(query: str, shell: str) -> None:
 
 
 def _read(path: Path, key: str) -> list[dict]:
-    out = []
+    out: list[dict] = []
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
