@@ -136,8 +136,9 @@ paramètre utilisé doit être déclaré dans `params`, et un paramètre déclar
 | `choices` | Les seules valeurs acceptées : `[debug, info, error]`. |
 | `choices_from` | Une commande, sans tube ni variable, dont chaque ligne est une valeur à proposer. |
 
-`choices` et `choices_from` s'excluent. Pour l'instant, Ctrl+G ne montre pas encore ces valeurs : une valeur hors de
-`choices` est seulement refusée. `hub add` prend `--choices`, `--choices-from` et `--quote`.
+`choices` et `choices_from` s'excluent. Au choix, les valeurs sont numérotées : on tape le numéro ou la valeur. Avec
+`choices`, toute autre valeur est refusée ; avec `choices_from`, elle est acceptée. La commande d'une recette d'équipe
+n'est lancée que si `HUB_TEAM_COMMANDS` vaut `1`. `hub add` prend `--choices`, `--choices-from` et `--quote`.
 
 Mets entre guillemets une valeur par défaut que YAML pourrait changer : `default: "no"` et non `default: no`,
 que YAML lit comme « faux ».

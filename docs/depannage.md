@@ -54,17 +54,21 @@ shell.
 | bash | `bind -x '"\C-o": __hub_pick'` |
 | zsh | `bindkey '^O' __hub_pick` |
 
-**Dans bash, Entrée ne valide pas et ce que je tape ne s'affiche pas.** C'est un défaut connu, vu dans bash 5.2
-sous Linux : bash laisse le terminal dans un mode où Entrée n'est pas une fin de ligne. En attendant sa
-correction, valide avec Ctrl+J.
+**Dans bash, Entrée ne valide pas et ce que je tape ne s'affiche pas.** C'est un défaut de la version 0.4.0 et des
+précédentes : mets `hub` à jour, puis ouvre un nouveau terminal. En attendant, valide avec Ctrl+J.
 
-**Dans bash sur macOS, la commande n'arrive pas sur la ligne.** Le bash fourni par Apple est la version 3.2, et ce
-raccourci demande bash 4.0 ou plus récent. Utilise zsh ou installe un bash récent.
+**Dans bash sur macOS, le hub dit que Ctrl+G demande bash 4.** Le bash fourni par Apple est la version 3.2, qui ne
+peut pas poser ce raccourci. Utilise zsh, le shell par défaut de macOS, ou installe un bash récent.
 
 **PowerShell ISE.** Le raccourci passe par PSReadLine, qu'ISE n'utilise pas. Prends Windows Terminal ou la console.
 
-**La liste numérotée s'affiche alors que `fzf` est installé.** `hub doctor` dit si `fzf` est trouvé. S'il ne l'est
-pas, il manque au `PATH` de ce shell. La variable `HUB_NO_FZF` force aussi la liste numérotée.
+**Le choix n'a pas l'aspect attendu.** Le hub prend `fzf` s'il le trouve, sinon son propre sélecteur, et une liste
+numérotée quand ce sélecteur ne peut pas s'ouvrir. C'est toujours le cas dans Git Bash sans `fzf`. Si `fzf` est
+installé mais pas utilisé, `hub doctor` dit s'il est trouvé : sinon, il manque au `PATH` de ce shell. Pour imposer un
+choix, mets `HUB_PICKER` à `fzf`, `builtin` ou `list`.
+
+**`nothing matches`.** Aucune recette de ce shell ne correspond à ce qui est tapé sur la ligne. Si l'une d'elles
+convient mais que son programme n'est pas installé, le message le nomme.
 
 ## Profils
 

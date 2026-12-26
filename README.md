@@ -47,9 +47,12 @@ un dépôt git privé : `hub sync init --remote <adresse>`.
 | zsh | `eval "$(hub shell-init zsh)"` | `~/.zshrc` |
 
 Ctrl+G ouvre le choix. Ce qui est déjà tapé sur la ligne sert de recherche. `hub` demande les
-paramètres, puis remplace la ligne par la commande : c'est toi qui appuies sur Entrée. Si `fzf` est
-installé, il sert de liste ; sinon une liste numérotée s'affiche. Si rien ne se passe, vois le
-[dépannage](docs/depannage.md#ctrlg).
+paramètres, puis remplace la ligne par la commande : c'est toi qui appuies sur Entrée.
+
+La liste est celle de `fzf` s'il est installé, sinon un sélecteur intégré : elle se réduit pendant que tu tapes, les
+flèches déplacent, Entrée choisit, Échap annule et Tab montre les détails. `✓` marque une recette vérifiée dans ce
+shell, `!` une commande qui supprime ou écrase. Dans Git Bash sans `fzf`, une liste numérotée la remplace. Si rien ne
+se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 
 ## Commandes
 
@@ -88,7 +91,7 @@ Ce sont des variables d'environnement, toutes facultatives.
 | `HUB_LANG` | `fr` met l'aide de `hub` en français ; sans elle, l'anglais. `hub explain` répond aussi dans cette langue, ou sans elle dans celle du système. Les autres messages restent en anglais pour l'instant. Pour tous les shells de Windows : `setx HUB_LANG fr`, puis un nouveau terminal |
 | `HUB_HOME` | Le dossier du hub, à la place de `~/.hub` |
 | `HUB_SHELL` | Le shell pour lequel écrire, quand `--shell` n'est pas donné |
-| `HUB_NO_FZF` | Garde la liste numérotée même si `fzf` est installé |
+| `HUB_PICKER` | `fzf`, `builtin` (le sélecteur intégré) ou `list` (la liste numérotée) impose la façon de choisir |
 | `HUB_TEAM_STORES` | Des dossiers de recettes d'équipe, lus en plus des tiens |
 | `HUB_TEAM_COMMANDS` | `1` laisse les recettes d'équipe lancer leur commande `choices_from` |
 | `HUB_TRANSLATOR`, `HUB_MODEL` | Le traducteur et son modèle : voir [Traduire une recette](#traduire-une-recette) |
@@ -165,8 +168,8 @@ compter. Le journal d'usage (`~/.hub/usage.jsonl`) ne garde que la date, l'ident
   pour de bon dans bash, Git Bash, Windows PowerShell 5.1, PowerShell 7, cmd, zsh et fish. Celles qui y ont marché sont
   marquées vérifiées, shell par shell.
 - `hub check` donne, pour chaque shell, le nombre de recettes vérifiées.
-- Pas encore vu à la main : Ctrl+G dans PowerShell, Git Bash, WSL et zsh, et l'appel réel d'un
-  modèle par `hub translate`. `hub doctor` dit ce que la machine et le shell offrent au hub.
+- Ctrl+G est essayé par la CI dans un vrai terminal avec bash, zsh et PowerShell 7. Pas encore vu à la main : Ctrl+G
+  sous Windows (PowerShell, Git Bash) et dans WSL. `hub doctor` dit ce que la machine et le shell offrent au hub.
 - Sous WSL, `hub` s'installe à part, dans le Python de la distribution.
 
 ## Tests

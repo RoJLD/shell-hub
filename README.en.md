@@ -47,8 +47,11 @@ private git repo: `hub sync init --remote <address>`.
 | zsh | `eval "$(hub shell-init zsh)"` | `~/.zshrc` |
 
 Ctrl+G opens the picker. What is already typed on the line is the search. `hub` asks for the parameters, then
-replaces the line with the command: you are the one who presses Enter. The list is `fzf` when it is installed, and
-a numbered list otherwise.
+replaces the line with the command: you are the one who presses Enter.
+
+The list is `fzf` when it is installed, and a built-in picker otherwise: it narrows while you type, the arrows move,
+Enter chooses, Esc cancels and Tab shows the details. `✓` marks a recipe checked in this shell, `!` a command that
+deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its place.
 
 ## Commands
 
@@ -87,7 +90,7 @@ These are environment variables, all optional.
 | `HUB_LANG` | `fr` puts the help of `hub` in French; English without it. `hub explain` answers in that language too, or without it in the system's. The other messages are in English only for now |
 | `HUB_HOME` | The hub's folder, instead of `~/.hub` |
 | `HUB_SHELL` | The shell to write for when `--shell` is not given |
-| `HUB_NO_FZF` | Keeps the numbered list even when `fzf` is installed |
+| `HUB_PICKER` | `fzf`, `builtin` (the built-in picker) or `list` (the numbered list) forces the way to choose |
 | `HUB_TEAM_STORES` | Folders of team recipes, read besides yours |
 | `HUB_TEAM_COMMANDS` | `1` lets team recipes run their `choices_from` command |
 | `HUB_TRANSLATOR`, `HUB_MODEL` | The translator and its model: see [Translating a recipe](#translating-a-recipe) |
@@ -150,15 +153,16 @@ data retention on the account.
 
 A spelling that looks like a secret (token, password, key) is refused by `hub add` and reported by `hub check`.
 A command that names its secret without holding it (`--token $TOKEN`, `{{password}}`) is accepted.
-`hub history` drops the lines that seem to hold a secret before counting. The usage log (`~/.hub/usage.jsonl`) keeps only the date, the
-recipe's id and the shell.
+`hub history` drops the lines that seem to hold a secret before counting. The usage log
+(`~/.hub/usage.jsonl`) keeps only the date, the recipe's id and the shell.
 
 ## Status
 
 - CI runs on Linux, Windows and macOS: the `pytest` suite, then most of the seed recipes for real in bash, Git Bash,
   Windows PowerShell 5.1, PowerShell 7, cmd, zsh and fish. Those seen working there are marked verified, shell by shell.
 - `hub check` gives, for each shell, the number of verified recipes.
-- Not yet seen by hand: Ctrl+G in PowerShell, Git Bash, WSL and zsh, and a real model call by `hub translate`.
+- CI tries Ctrl+G in a real terminal with bash, zsh and PowerShell 7. Not yet seen by hand: Ctrl+G on Windows
+  (PowerShell, Git Bash) and in WSL.
 - Under WSL, `hub` is installed separately, in the Python of the distribution.
 
 ## Tests
