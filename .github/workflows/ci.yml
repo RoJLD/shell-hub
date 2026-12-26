@@ -13,15 +13,24 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ["3.10", "3.13"]
+        python: ["3.10", "3.13", "3.14"]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
+      - name: Install zsh and fish
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q zsh fish dnsutils jq
       - run: python -m pip install -e ".[dev]"
-      - run: python -m pytest -q
+      - run: python -m pytest -q --cov --cov-report=term --cov-report=markdown:coverage.md
+      - name: Show the coverage on the page of the run
+        if: matrix.python == '3.13'
+        shell: bash
+        run: |
+          echo "## Coverage on $RUNNER_OS" >> "$GITHUB_STEP_SUMMARY"
+          cat coverage.md >> "$GITHUB_STEP_SUMMARY"
       - name: Smoke test of the installed command
         shell: bash
         run: |
@@ -31,3 +40,118 @@ jobs:
           hub show port-listen --shell pwsh -p port=3000
       - name: Run the seed recipes in every shell of this system
         run: python tests/smoke_seeds.py
+      - name: Start a throwaway Kubernetes cluster
+        if: runner.os == 'Linux' && matrix.python == '3.13'
+        run: kind create cluster --name hub-smoke --wait 120s
+      - name: Run the recipes that kill, follow, or need a server or a daemon
+        run: python tests/smoke_live.py
+      - name: Upgrade an installed hub with hub update
+        run: python tests/smoke_update.py
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -e ".[lint]"
+      - run: ruff check --output-format github .
+      - run: mypy
+      - run: mypy --platform win32
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install build pipx
+      - run: python -m build
+      - name: Install the wheel with pipx and use it
+        run: |
+          pipx install dist/*.whl
+          export PATH="$(pipx environment --value PIPX_BIN_DIR):$PATH" HUB_HOME="$RUNNER_TEMP/hub"
+          test "$(hub --version)" = "hub $(python tools/packages.py version)"
+          hub init
+          hub check
+          hub doctor
+          hub update --from "$(ls dist/*.whl)"
+          hub check
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python
+          path: dist/*
+          if-no-files-found: error
+
+  package-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install . pyinstaller
+      - name: Build the program and its scoop manifest
+        shell: bash
+        run: |
+          pyinstaller --noconfirm --onedir --console --name hub --collect-submodules shell_hub \
+            --collect-data shell_hub tools/hub_exe.py
+          mkdir out
+          python -c "import shutil; shutil.make_archive('out/hub-windows-x64', 'zip', 'dist', 'hub')"
+          python tools/packages.py scoop out/hub-windows-x64.zip > out/shell-hub.json
+      - name: Install it with scoop and use it, without Python
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          New-Item -ItemType Directory served | Out-Null
+          Copy-Item out/hub-windows-x64.zip served
+          $at = 'http://127.0.0.1:8765/hub-windows-x64.zip'
+          python tools/packages.py scoop out/hub-windows-x64.zip --at $at | Set-Content served/shell-hub.json
+          $server = Start-Process python -ArgumentList '-m http.server 8765 --bind 127.0.0.1 -d served' -PassThru
+          Invoke-RestMethod https://get.scoop.sh -OutFile install-scoop.ps1
+          ./install-scoop.ps1 -RunAsAdmin
+          $env:Path = "$HOME\scoop\shims;$env:Path"
+          scoop install http://127.0.0.1:8765/shell-hub.json
+          Stop-Process $server.Id
+          $env:HUB_HOME = "$env:RUNNER_TEMP\hub"
+          $hub = "$HOME\scoop\shims\hub.exe"
+          $version = python tools/packages.py version
+          if ((& $hub --version) -ne "hub $version") { throw 'not the version just built' }
+          & $hub init
+          & $hub check
+          & $hub shell-init pwsh | Out-Null
+          & $hub doctor
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: out/*
+          if-no-files-found: error
+
+  # A version that reaches main, and has no release yet, gets one once everything above is green.
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, lint, package, package-windows]
+    runs-on: ubuntu-latest
+    concurrency: release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish the release of this version, unless it exists
+        run: |
+          version="$(python3 tools/packages.py version)"
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "v$version is already released"
+            exit 0
+          fi
+          python3 tools/packages.py notes > notes.md
+          gh release create "v$version" packages/* --target "$GITHUB_SHA" --title "$version" --notes-file notes.md
