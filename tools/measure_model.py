@@ -52,13 +52,14 @@ def main() -> int:
         return 2
     translator, out = sys.argv[1], Path(sys.argv[2]).resolve()
     seeds = {r.id: r for r in load(seeds_dir())}
-    with tempfile.TemporaryDirectory() as empty:
+    # On Windows a program the translator left behind may still hold the folder: that must not lose the answers.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as empty:
         os.environ["HUB_HOME"] = empty
         os.chdir(empty)
         with ThreadPoolExecutor(1 if "ollama" in translator else 4) as pool:
             rows = list(pool.map(lambda i: measure(seeds[i], translator), IDS))
+        out.write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         os.chdir(out.parent)
-    out.write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     for row in rows:
         print(row["id"], "|", row.get("answer", row.get("error")), "|", "; ".join(row.get("problems", [])))
     return 0

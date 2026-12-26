@@ -6,8 +6,8 @@
    props: {lot: "D", ref: "D2", priority: P2, done: "2026-12-26"}}
 - {id: wi-explain-a-command, type: WorkItem, status: done, title: "hub explain: explain a command, option by option",
    props: {lot: "D", ref: "D3", priority: P2, done: "2026-12-26"}}
-- {id: wi-translate-with-a-real-model, type: WorkItem, status: doing, title: "Run ollama and the Claude API for real, and record what the model gets wrong",
-   props: {lot: "D", ref: "D4", priority: P2}}
+- {id: wi-translate-with-a-real-model, type: WorkItem, status: done, title: "Run ollama and the Claude API for real, and record what the model gets wrong",
+   props: {lot: "D", ref: "D4", priority: P2, done: "2026-12-26"}}
 - {id: wi-syntax-check-proposal, type: WorkItem, status: done, title: "Check the syntax of a proposal with the target shell when installed, without running it",
    props: {lot: "D", ref: "D5", priority: P2, done: "2026-12-26"}}
 - {id: wi-remember-refused-proposals, type: WorkItem, status: done, title: "Keep refused proposals so they are not proposed again",
