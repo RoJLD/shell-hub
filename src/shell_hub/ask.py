@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 
 from . import refused
 from .proposal import Review, review
@@ -41,6 +42,9 @@ def build_prompt(intent: str, shells: list[str]) -> str:
         '- "notes": one short sentence when there is something to know, else an empty string\n\n'
         "In a command, a parameter is written {{name}}. Every shell uses the same parameters. Do not put quotes "
         'around a parameter that has "quote": true, they are added later. Without a parameter, "params" is {}.\n\n'
+        'For example, for "count the lines of a file" in bash and cmd:\n'
+        '{"id": "count-lines", "tags": ["files", "count"], "params": {"file": {"help": "File", "quote": true}}, '
+        '"variants": {"bash": "wc -l {{file}}", "cmd": "find /c /v \\"\\" {{file}}"}, "danger": false, "notes": ""}\n\n'
         "A command does what the goal says and nothing more. Prefer what ships with the shell or the operating "
         "system. Leave out a shell that has no faithful way to do it. If no shell has one, or if the goal is not "
         f"a task for a shell, answer with the single word {NONE}.{turned_down}"
@@ -113,14 +117,16 @@ def read_answer(answer: str, intent: str, shells: list[str],
             continue
         command = command.strip()
         found = review(command, shell, about(intent))
-        if not found.problems and variants:
-            first = next(iter(variants))
-            if set(PARAM.findall(command)) != set(PARAM.findall(variants[first])):
-                found.problems.append(f"its parameters are not those of the {first} spelling")
         if found.problems:
             left_out.append(f"{shell}: {'; '.join(found.problems)}: {command}")
             continue
         variants[shell], seen[shell] = command, found
+    # One set of parameters for the whole recipe: the one most spellings use, the first on a tie.
+    used = {shell: frozenset(PARAM.findall(command)) for shell, command in variants.items()}
+    common = Counter(used.values()).most_common(1)[0][0] if used else frozenset()
+    for shell in [s for s, names in used.items() if names != common]:
+        left_out.append(f"{shell}: its parameters are not those of the other spellings: {variants.pop(shell)}")
+        del seen[shell]
     if not variants:
         raise StoreError("no usable spelling: " + "; ".join(left_out))
     tags = raw.get("tags")
@@ -140,12 +146,12 @@ def read_answer(answer: str, intent: str, shells: list[str],
 
 
 def close_to(intent: str, recipes: list[Recipe]) -> list[Recipe]:
-    """Recipes that share at least half of the longer words of this intent, closest first; three at most."""
+    """Recipes that share more than half of the longer words of this intent, closest first; three at most."""
     words = {w for w in re.findall(r"\w+", norm(intent)) if len(w) > 3}
     if not words:
         return []
     shared = [(sum(score(w, r) >= 2 for w in words), r) for r in recipes]
-    return [r for n, r in sorted(shared, key=lambda x: -x[0]) if n * 2 >= len(words)][:3]
+    return [r for n, r in sorted(shared, key=lambda x: -x[0]) if n * 2 > len(words)][:3]
 
 
 def default_shells(current: str) -> list[str]:

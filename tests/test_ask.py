@@ -25,7 +25,7 @@ ANSWER = {
 
 
 @pytest.fixture(autouse=True)
-def in_bash(monkeypatch):
+def in_bash(hub_home, monkeypatch):
     monkeypatch.setenv("HUB_SHELL", "bash")
 
 
@@ -35,7 +35,6 @@ def with_answer(tmp_path, answer=None, **changes):
 
 
 def test_ask_records_after_yes_and_is_not_verified(hub_home, tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("HUB_SHELL", "bash")
     monkeypatch.setattr("sys.stdin", io.StringIO("y\n"))
     assert main(["ask", *INTENT.split(), *with_answer(tmp_path)]) == 0
     recipe = by_id(load(), "count-files")
@@ -60,7 +59,13 @@ def test_ask_leaves_out_a_bad_spelling_and_keeps_the_rest(hub_home, tmp_path, ca
     assert main(["ask", INTENT, *with_answer(tmp_path, variants=variants), "--dry-run"]) == 0
     out = capsys.readouterr()
     assert list(yaml.safe_load(out.out)[0]["variants"]) == ["bash"]
-    assert "pwsh: its parameters are not those of the bash spelling" in out.err and "cmd: the proposal looks" in out.err
+    assert "pwsh: its parameters are not those of the other spellings" in out.err and "cmd: the proposal looks" in out.err
+
+
+def test_ask_keeps_the_parameters_most_spellings_use(hub_home, tmp_path, capsys):
+    variants = {"bash": "ls", "pwsh": "Get-ChildItem {{path}}", "cmd": "dir {{path}}"}
+    assert main(["ask", INTENT, *with_answer(tmp_path, variants=variants), "--dry-run"]) == 0
+    assert list(yaml.safe_load(capsys.readouterr().out)[0]["variants"]) == ["pwsh", "cmd"]
 
 
 def test_ask_marks_danger_even_when_the_model_does_not(hub_home, tmp_path, capsys):
