@@ -1,3 +1,5 @@
+format: 2
+recipes:
 - id: list-hidden
   intent: Lister un dossier avec les fichiers cachés
   tags:
@@ -12,10 +14,14 @@
     bash: ls -la {{path}}
     pwsh: Get-ChildItem -Force {{path}}
     cmd: dir /a {{path}}
+    nu: ls -la {{path}}
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: find-text
   intent: Chercher un texte dans tous les fichiers d'un dossier
   tags:
@@ -33,10 +39,14 @@
     bash: grep -rn "{{text}}" {{path}}
     pwsh: Get-ChildItem {{path}} -Recurse -File | Select-String "{{text}}"
     cmd: findstr /s /n /c:"{{text}}" {{path}}\*
+    nu: grep -rn "{{text}}" {{path}}
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: find-file
   intent: Trouver des fichiers par leur nom
   tags:
@@ -54,10 +64,14 @@
     bash: find {{path}} -name "{{pattern}}"
     pwsh: Get-ChildItem {{path}} -Recurse -Filter "{{pattern}}"
     cmd: dir /s /b "{{path}}\{{pattern}}"
+    nu: glob ("{{path}}" | path join "**/{{pattern}}")
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: count-lines
   intent: Compter les lignes d'un fichier
   tags:
@@ -71,10 +85,14 @@
     bash: wc -l {{file}}
     pwsh: (Get-Content {{file}}).Count
     cmd: find /c /v "" {{file}}
+    nu: open --raw {{file}} | lines | length
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
 - id: tail-follow
   intent: Suivre un journal en direct
   tags:
@@ -92,12 +110,20 @@
   variants:
     bash: tail -n {{lines}} -f {{file}}
     pwsh: Get-Content {{file}} -Wait -Tail {{lines}}
+    nu: tail -n {{lines}} -f {{file}}
+  verified:
+  - bash
+  - zsh
+  - fish
 - id: disk-usage
   intent: Mesurer la taille d'un dossier
   tags:
   - fichiers
   - taille
   - disque
+  see_also:
+  - biggest-files
+  - free-space
   params:
     path:
       default: .
@@ -107,15 +133,22 @@
     bash: du -sh {{path}}
     pwsh: '"{0:N1} Mo" -f ((Get-ChildItem {{path}} -Recurse -File -Force | Measure-Object Length -Sum).Sum
       / 1MB)'
+    nu: du {{path}}
   verified:
   - bash
   - pwsh
+  - zsh
+  - fish
+  - nu
 - id: biggest-files
   intent: Lister les plus gros fichiers d'un dossier
   tags:
   - fichiers
   - taille
   - disque
+  see_also:
+  - disk-usage
+  - free-space
   params:
     path:
       default: .
@@ -128,15 +161,23 @@
     bash: find {{path}} -type f -printf '%s\t%p\n' | sort -nr | head -n {{count}}
     pwsh: Get-ChildItem {{path}} -Recurse -File | Sort-Object Length -Descending | Select-Object -First
       {{count}} Length, FullName
+    bash@macos: find {{path}} -type f -exec stat -f '%z%t%N' {} + | sort -nr | head -n {{count}}
+    nu: ls ("{{path}}" | path join "**/*" | into glob) | where type == file | sort-by size --reverse |
+      first {{count}} | select size name
   verified:
   - bash
   - pwsh
-  notes: La variante bash demande GNU find (Linux, Git Bash, WSL), pas celui de macOS.
+  - zsh
+  - fish
+  - nu
 - id: json-field
   intent: Lire un champ d'un fichier JSON
   tags:
   - fichiers
   - json
+  needs:
+    bash:
+    - jq
   params:
     file:
       help: Fichier JSON
@@ -146,9 +187,13 @@
   variants:
     bash: jq '.{{field}}' {{file}}
     pwsh: (Get-Content {{file}} -Raw | ConvertFrom-Json).{{field}}
+    nu: open --raw {{file}} | from json | get {{field}}
   verified:
   - bash
   - pwsh
+  - zsh
+  - fish
+  - nu
 - id: extract-archive
   intent: Extraire une archive dans un dossier
   tags:
@@ -156,6 +201,9 @@
   - archive
   - zip
   - tar
+  see_also:
+  - create-archive
+  - list-archive
   params:
     archive:
       help: Archive
@@ -168,10 +216,14 @@
     bash: tar -xf {{archive}} -C {{dest}}
     cmd: tar -xf {{archive}} -C {{dest}}
     pwsh: Expand-Archive {{archive}} -DestinationPath {{dest}}
+    nu: tar -xf {{archive}} -C {{dest}}
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
   notes: Expand-Archive ne lit que les .zip ; pour un .tar.gz dans PowerShell, tar.exe fonctionne aussi.
 - id: file-hash
   intent: Calculer l'empreinte SHA-256 d'un fichier
@@ -187,7 +239,269 @@
     bash: sha256sum {{file}}
     pwsh: Get-FileHash {{file}} -Algorithm SHA256
     cmd: certutil -hashfile {{file}} SHA256
+    bash@macos: shasum -a 256 {{file}}
+    nu: open --raw {{file}} | hash sha256
   verified:
   - bash
   - pwsh
   - cmd
+  - zsh
+  - fish
+  - nu
+- id: copy-folder
+  intent: Copier un dossier et son contenu
+  tags:
+  - fichiers
+  - copier
+  - dossier
+  params:
+    path:
+      help: Dossier à copier
+      quote: true
+    dest:
+      help: Nouveau dossier
+      quote: true
+  variants:
+    bash: cp -r {{path}} {{dest}}
+    pwsh: Copy-Item {{path}} {{dest}} -Recurse
+    cmd: xcopy /e /i /y {{path}} {{dest}}
+    nu: cp -r {{path}} {{dest}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+  - cmd
+- id: recent-files
+  intent: Trouver les fichiers modifiés récemment
+  tags:
+  - fichiers
+  - chercher
+  - date
+  params:
+    path: &id002
+      default: .
+      help: Dossier
+      quote: true
+    days:
+      default: '1'
+      help: Nombre de jours
+  variants:
+    bash: find {{path}} -type f -mtime -{{days}}
+    pwsh: Get-ChildItem {{path}} -Recurse -File | Where-Object { $_.LastWriteTime -gt (Get-Date).AddDays(-{{days}})
+      }
+    nu: ls ("{{path}}" | path join "**/*" | into glob) | where type == file and modified > ((date now)
+      - {{days}}day)
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+- id: create-archive
+  intent: Créer une archive d'un dossier
+  tags:
+  - fichiers
+  - archive
+  - zip
+  - tar
+  see_also:
+  - list-archive
+  - extract-archive
+  params:
+    archive:
+      help: Archive à créer, .tar.gz (.zip dans PowerShell)
+      quote: true
+    path:
+      help: Dossier à archiver
+      quote: true
+  variants:
+    bash: tar -czf {{archive}} {{path}}
+    pwsh: Compress-Archive {{path}} {{archive}}
+    cmd: tar -czf {{archive}} {{path}}
+    nu: tar -czf {{archive}} {{path}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+  - cmd
+- id: list-archive
+  intent: Voir le contenu d'une archive sans l'extraire
+  tags:
+  - fichiers
+  - archive
+  - tar
+  see_also:
+  - extract-archive
+  params:
+    archive:
+      help: Archive
+      quote: true
+  variants:
+    any: tar -tf {{archive}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+  - cmd
+  notes: 'Le tar de Linux ne lit pas les .zip : y utiliser unzip -l.'
+- id: compare-files
+  intent: Comparer deux fichiers
+  tags:
+  - fichiers
+  - comparer
+  - diff
+  params:
+    file: &id001
+      help: Fichier
+      quote: true
+    other:
+      help: Second fichier
+      quote: true
+  variants:
+    bash: diff -u {{file}} {{other}}
+    pwsh: Compare-Object (Get-Content {{file}}) (Get-Content {{other}})
+    cmd: fc {{file}} {{other}}
+    nu: diff -u {{file}} {{other}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+  - cmd
+- id: replace-text
+  intent: Remplacer un texte dans un fichier
+  tags:
+  - fichiers
+  - remplacer
+  - sed
+  params:
+    file: *id001
+    old:
+      help: Texte à remplacer
+    new:
+      help: Nouveau texte
+  variants:
+    bash: sed -i 's/{{old}}/{{new}}/g' {{file}}
+    bash@macos: sed -i '' 's/{{old}}/{{new}}/g' {{file}}
+    pwsh: (Get-Content {{file}} -Raw).Replace('{{old}}', '{{new}}') | Set-Content {{file}} -NoNewline
+    nu: open --raw {{file}} | str replace --all '{{old}}' '{{new}}' | save --force {{file}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+  danger: true
+  notes: 'Avec sed, le texte cherché est une expression régulière et une barre / s''y écrit \/. Windows
+    PowerShell 5.1 lit et écrit un fichier sans BOM dans l''encodage local : y ajouter -Encoding UTF8
+    aux deux commandes si le texte a des accents.'
+- id: first-lines
+  intent: Voir les premières lignes d'un fichier
+  tags:
+  - fichiers
+  - début
+  - head
+  see_also:
+  - tail-follow
+  params:
+    file: *id001
+    lines:
+      default: '20'
+      help: Nombre de lignes
+  variants:
+    bash: head -n {{lines}} {{file}}
+    pwsh: Get-Content {{file}} -TotalCount {{lines}}
+    nu: open --raw {{file}} | lines | first {{lines}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+- id: sort-unique
+  intent: Trier les lignes d'un fichier sans les doublons
+  tags:
+  - fichiers
+  - trier
+  - doublons
+  params:
+    file: *id001
+  variants:
+    bash: sort -u {{file}}
+    pwsh: Get-Content {{file}} | Sort-Object -Unique
+    nu: open --raw {{file}} | lines | uniq | sort
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+- id: free-space
+  intent: Voir la place libre sur les disques
+  tags:
+  - fichiers
+  - disque
+  - taille
+  see_also:
+  - disk-usage
+  - biggest-files
+  variants:
+    bash: df -h
+    pwsh: Get-PSDrive -PSProvider FileSystem
+    nu: sys disks | select mount total free
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+- id: delete-folder
+  intent: Supprimer un dossier et son contenu
+  tags:
+  - fichiers
+  - supprimer
+  - dossier
+  params:
+    path:
+      help: Dossier à supprimer
+      quote: true
+  variants:
+    bash: rm -rf {{path}}
+    pwsh: Remove-Item {{path}} -Recurse -Force
+    cmd: rmdir /s /q {{path}}
+    nu: rm -r {{path}}
+  verified:
+  - bash
+  - zsh
+  - fish
+  - pwsh
+  - nu
+  - cmd
+  danger: true
+- id: open-folder
+  intent: Ouvrir un dossier dans l'explorateur de fichiers
+  tags:
+  - fichiers
+  - ouvrir
+  - dossier
+  needs:
+    bash:
+    - xdg-open
+    bash@macos: []
+    bash@windows: []
+  params:
+    path: *id002
+  variants:
+    bash: xdg-open {{path}}
+    bash@macos: open {{path}}
+    bash@windows: start {{path}}
+    pwsh: Invoke-Item {{path}}
+    cmd: start "" {{path}}
+    nu: start {{path}}
