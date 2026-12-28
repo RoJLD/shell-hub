@@ -20,8 +20,17 @@ import msvcrt
 from ..errors import StoreError
 from ..messages import t
 from .channel import ATTACH, ENDED, INPUT, LEFT, NAMED, OUTPUT, SIZE, TAKEN, PipeConnection
-from .conpty import check, kernel32
+from .conpty import COORD, check, kernel32
 
+
+class SCREEN(ctypes.Structure):
+    """CONSOLE_SCREEN_BUFFER_INFO"""
+
+    _fields_ = [("dwSize", COORD), ("dwCursorPosition", COORD), ("wAttributes", wintypes.WORD),
+                ("srWindow", wintypes.SMALL_RECT), ("dwMaximumWindowSize", COORD)]
+
+
+kernel32.GetConsoleScreenBufferInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(SCREEN)]
 kernel32.GetConsoleMode.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
 kernel32.SetConsoleMode.argtypes = [wintypes.HANDLE, wintypes.DWORD]
 CONSOLE_IO: list = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
@@ -70,7 +79,11 @@ class Console:
         return mode.value
 
     def size(self) -> os.terminal_size:
-        return os.get_terminal_size(self._files[1])
+        # Not os.get_terminal_size: before Python 3.11 it only knows the three standard streams.
+        seen = SCREEN()
+        check(kernel32.GetConsoleScreenBufferInfo(self._out, ctypes.byref(seen)))
+        shown = seen.srWindow
+        return os.terminal_size((shown.Right - shown.Left + 1, shown.Bottom - shown.Top + 1))
 
     def open(self) -> None:
         check(kernel32.SetConsoleMode(self._in, INPUT_AS_SEQUENCES))
