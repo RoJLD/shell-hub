@@ -20,10 +20,6 @@ _FILE = re.compile(
     r"|rs|go|java|c|cpp|h)", re.IGNORECASE)
 _PORT_FLAG = re.compile(r"^(?:--?\w*port|-LocalPort|-RemotePort)$", re.IGNORECASE)
 _COUNT_FLAG = re.compile(r"^(?:-n|-c|--tail|--lines|--max-count|-Tail|-First|-Last|-TotalCount)$", re.IGNORECASE)
-_DANGER = re.compile(
-    r"(?<![-\w.])(?:rm|rmdir|del|erase|rd|dd|mkfs\S*|shred|truncate|prune|Remove-Item|Clear-Content|Format-Volume)(?=\s|$)"
-    r"|\bgit\s+(?:reset\s+--hard|clean\b|push\b.*\s(?:-f\b|--force))|\bdrop\s+(?:table|database)\b|-delete\b",
-    re.IGNORECASE)
 
 
 @dataclass
@@ -118,11 +114,6 @@ def template(command: str, kept: list[Guess]) -> tuple[str, dict[str, dict]]:
         command = command[:start] + "{{" + name + "}}" + command[end:]
     params = {g.name: {"default": g.value, **({"quote": True} if g.quote else {})} for g in kept}
     return command, params
-
-
-def dangerous(command: str) -> bool:
-    """True when the command looks like it deletes or overwrites."""
-    return bool(_DANGER.search(command))
 
 
 def slug(intent: str, taken: set[str]) -> str:

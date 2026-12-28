@@ -22,6 +22,8 @@ def detect_shell() -> str:
     """The shell to write for when --shell is not given."""
     forced = os.environ.get("HUB_SHELL")
     if forced:
+        if forced not in FALLBACK:
+            raise StoreError(t("HUB_SHELL is {shell}: use one of {shells}", shell=forced, shells=", ".join(SHELLS)))
         return forced
     if os.environ.get("MSYSTEM"):  # Git Bash, MSYS2
         return "bash"

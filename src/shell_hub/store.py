@@ -41,6 +41,7 @@ are offered as values (see choices.py).
 
 from __future__ import annotations
 
+import difflib
 import os
 import re
 import shutil
@@ -354,7 +355,11 @@ def lookup(recipes: list[Recipe], name: str) -> Recipe:
     for r in recipes:
         if name in r.aliases:
             return r
-    raise StoreError(t("no recipe with id {name}", name=name))
+    names = sorted({n for r in recipes for n in (r.id, *r.aliases)})
+    close = [n for n in names if name and (n.startswith(name) or name in n.split("-"))]
+    close += [n for n in difflib.get_close_matches(name, names, 3, 0.7) if n not in close]
+    raise StoreError(t("no recipe with id {name}", name=name)
+                     + (t(". Close to it: {names}", names=", ".join(close[:4])) if close else ""))
 
 
 def _names(raw: object) -> list[str]:
@@ -625,9 +630,9 @@ def dump(recipes: list[Recipe]) -> str:
 def _write(path: Path, text: str) -> None:
     """Write a file whole or not at all: a power cut must not leave half a store."""
     path = path.resolve()  # a file linked from elsewhere stays a link
-    path.parent.mkdir(parents=True, exist_ok=True)
     draft = path.with_name(path.name + ".draft")
     try:
+        path.parent.mkdir(parents=True, exist_ok=True)
         draft.write_text(text, encoding="utf-8", newline="\n")
         os.replace(draft, path)
     except OSError as exc:

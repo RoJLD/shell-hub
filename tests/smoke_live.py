@@ -333,7 +333,14 @@ def kubectl_logs(box: Box) -> None:
 
 
 def wsl_list(box: Box) -> None:
-    raise Skip("needs an installed WSL distribution: to see by hand")
+    if sys.platform != "win32":
+        raise Skip("wsl is only on Windows")
+    box.env["WSL_UTF8"] = "1"  # wsl writes UTF-16 to a pipe otherwise; a console shows both
+    names = (answers("wsl", "--list", "--quiet") or "").replace("\0", "").split()
+    if not names:
+        raise Skip("no WSL distribution here")
+    seen = box.run({}).replace("\0", "")
+    expect("VERSION" in seen and names[0] in seen, f"{names[0]} is not listed\n{seen}")
 
 
 CASES: dict[str, Callable[[Box], None]] = {

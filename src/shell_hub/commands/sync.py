@@ -69,7 +69,8 @@ def _recipe_leaks(recipe: Recipe) -> bool:
     """A secret can be cut in two by YAML, or be the default of a parameter named token: look at the values too."""
     texts = [recipe.intent, recipe.notes, *recipe.variants.values()]
     for name, spec in recipe.params.items():
-        for value in (spec.get("default"), spec.get("choices_from"), spec.get("help"), *recipe.fixed_choices(name)):
+        texts += [str(spec.get("choices_from") or ""), str(spec.get("help") or "")]  # words, not a value of the parameter
+        for value in (spec.get("default"), *recipe.fixed_choices(name)):
             texts += [str(value or ""), f"{name}={value or ''}"]
     return any(looks_secret(text) for text in texts)
 

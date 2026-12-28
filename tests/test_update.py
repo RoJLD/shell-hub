@@ -111,7 +111,7 @@ def test_no_network_is_said_plainly(monkeypatch, capsys):
     def refuse(*_, **__):
         raise OSError("no route")
 
-    monkeypatch.setattr(update.urllib.request, "urlopen", refuse)
+    monkeypatch.setattr("urllib.request.urlopen", refuse)
     assert main(["update"]) == 2
     assert "cannot look for a new version" in capsys.readouterr().err
 

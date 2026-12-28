@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import re
+import sys
 from pathlib import Path
 
+from .. import danger as effects
 from ..history import history_file, read_entries
 from ..messages import t
 from ..secrets import looks_secret
@@ -90,8 +92,11 @@ def cmd_add(args: argparse.Namespace) -> int:
             raise StoreError(t("--last gives the {shell} spelling: leave out --{shell}", shell=shell))
         variants[shell] = _from_history(args, shell, params)
     recipe = Recipe(id=args.id, intent=args.intent, variants=variants, tags=args.tag or [], params=params,
-                    danger=args.danger, notes=args.notes or "", aliases=args.alias or [],
+                    danger=bool(args.danger), notes=args.notes or "", aliases=args.alias or [],
                     see_also=args.see_also or [], needs={"": args.needs} if args.needs else {}, source=path)
+    guessed = list(dict.fromkeys(e for s, v in variants.items() for e in effects.guess(v, s)))
+    if args.danger is None:
+        recipe.danger = bool(guessed)
     if any(looks_secret(v) for v in variants.values()) and not args.force:
         raise StoreError(t("a variant looks like it holds a secret: replace it with a {{parameter}}, or pass --force"))
     existing = load()
@@ -103,6 +108,9 @@ def cmd_add(args: argparse.Namespace) -> int:
     if found:
         raise StoreError("; ".join(found))
     print(t("added {id} to {path}", id=recipe.id, path=put(recipe, args.file)))
+    if guessed and args.danger is None:
+        print(t("marked as dangerous, since it seems to do this: {effects}. If not: add it with --no-danger",
+                effects=effects.said(guessed)), file=sys.stderr)
     return 0
 
 
@@ -126,7 +134,8 @@ def register(sub) -> None:
     p.add_argument("--alias", action="append", help="another name for the recipe")
     p.add_argument("--see-also", action="append", metavar="ID", help="a related recipe")
     p.add_argument("--needs", action="append", metavar="PROGRAM", help="a program the command calls")
-    p.add_argument("--danger", action="store_true", help="the command deletes or overwrites")
+    p.add_argument("--danger", action=argparse.BooleanOptionalAction, default=None,
+                   help="the command deletes or overwrites (default: guessed)")
     p.add_argument("--notes")
     p.add_argument("--file", default="local", help="file of the store to add to (default: local.yaml)")
     p.add_argument("--force", action="store_true", help="add even when a variant looks like a secret")

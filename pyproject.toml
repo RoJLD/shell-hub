@@ -56,7 +56,7 @@ ignore = ["E501", "UP015"]
 "src/shell_hub/store.py" = ["UP033"]
 
 [tool.mypy]
-files = ["src", "tools", "tests/smoke_seeds.py", "tests/smoke_live.py", "tests/smoke_update.py"]
+files = ["src", "tools", "tests/smoke_seeds.py", "tests/smoke_live.py", "tests/smoke_update.py", "tests/smoke_ctrl_g.py"]
 mypy_path = "tests"
 python_version = "3.10"
 check_untyped_defs = true
@@ -75,3 +75,7 @@ module = ["shell_hub.store", "shell_hub.search", "shell_hub.commands.add", "shel
           "shell_hub.commands.sync", "shell_hub.commands.translate", "shell_hub.commands.verify", "release"]
 disable_error_code = ["arg-type", "assignment", "call-arg", "index", "list-item", "misc", "union-attr",
                       "var-annotated"]
+
+[[tool.mypy.overrides]]  # only installed in the CI job that opens Windows terminals
+module = ["winpty"]
+ignore_missing_imports = true

@@ -12,8 +12,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.error
-import urllib.request
 from importlib import metadata
 from pathlib import Path
 
@@ -29,6 +27,9 @@ VERSION = re.compile(r"\d+\.\d+\.\d+")
 
 def fetch(url: str) -> str | None:
     """The text at this address, None when there is nothing there."""
+    import urllib.error  # here only: half the start-up time of every other command
+    import urllib.request
+
     request = urllib.request.Request(url, headers={"User-Agent": "shell-hub"})
     try:
         with urllib.request.urlopen(request, timeout=15) as answer:
