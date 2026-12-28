@@ -727,6 +727,45 @@ FRENCH = {
         "{where} : needs prend le nom d'un programme, pas {tool!r}",
     "hub: left out, {exc}": "hub: écarté, {exc}",
     "{where}: alias {alias} already used by {other}": "{where} : l'alias {alias} est déjà utilisé par {other}",
+    # output
+    "cut short": "interrompue",
+    "running": "en cours",
+    "no code": "sans code",
+    "code {code}": "code {code}",
+    "(left out: it may hold a secret)": "(écartée : elle contient peut-être un secret)",
+    "[left out: it may hold a secret]": "[écarté : contient peut-être un secret]",
+    "       in {folder}": "       dans {folder}",
+    "[… {count} lines not kept: the output was too long]":
+        "[… {count} lignes non gardées : la sortie était trop longue]",
+    "(it wrote nothing)": "(elle n'a rien écrit)",
+    "--forget takes the number of a command, or all": "--forget prend le numéro d'une commande, ou all pour tout",
+    "{count} commands erased, with their output": "{count} commandes effacées, avec leur sortie",
+    "nothing kept yet: only what runs in a session of hub sessions is":
+        "rien de gardé pour l'instant : seul l'est ce qui tourne dans une session de hub sessions",
+    "no command {number} is kept": "aucune commande {number} n'est gardée",
+    "no command is kept": "aucune commande n'est gardée",
+    "              and {count} more lines": "              et {count} autres lignes",
+    "nothing matches « {query} »": "rien ne correspond à « {query} »",
+    "no command to show": "aucune commande à montrer",
+    "The whole output of one: hub output --show NUMBER": "Toute la sortie d'une commande : hub output --show NUMÉRO",
+    "HUB_OUTPUT_DAYS is {text}: it takes a number of days, 0 to keep nothing":
+        "HUB_OUTPUT_DAYS vaut {text} : il faut un nombre de jours, 0 pour ne rien garder",
+    "find a command of your sessions by what it wrote, with its exit code":
+        "retrouve une commande de tes sessions par ce qu'elle a écrit, avec son code de retour",
+    "words of the command or of its output; without any, the latest commands":
+        "des mots de la commande ou de sa sortie ; sans rien, les dernières commandes",
+    "print the whole output of this command": "affiche toute la sortie de cette commande",
+    "print the whole output of the last command that ended": "affiche toute la sortie de la dernière commande terminée",
+    "only the commands that failed": "seulement les commandes qui ont échoué",
+    "only this session": "seulement cette session",
+    "only the last DAYS": "seulement les derniers DAYS jours",
+    "erase this command and its output; all erases everything": "efface cette commande et sa sortie ; all efface tout",
+    "the latest commands of your sessions, with their exit code":
+        "les dernières commandes de tes sessions, avec leur code de retour",
+    "where was that error, in a command or in what it wrote":
+        "où était cette erreur, dans une commande ou dans ce qu'elle a écrit",
+    "what failed in the last day": "ce qui a échoué depuis un jour",
+    "everything command 42 wrote": "tout ce que la commande 42 a écrit",
     # syntax
     "syntax error": "erreur de syntaxe",
     "{name} cannot read it: {error}": "{name} ne sait pas la lire : {error}",
