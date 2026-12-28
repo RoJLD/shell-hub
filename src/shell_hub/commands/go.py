@@ -92,8 +92,18 @@ def _same(one: str, other: str) -> bool:
 
 def cmd_go(args: argparse.Namespace) -> int:
     if args.init:
-        sys.stdout.write(resources.files("shell_hub").joinpath("shell").joinpath(_KEYS[args.init]).read_text(encoding="utf-8"))
+        script = resources.files("shell_hub").joinpath("shell").joinpath(_KEYS[args.init])
+        sys.stdout.write(script.read_text(encoding="utf-8"))
         return 0
+    try:
+        return _go(args)
+    except StoreError:
+        if "HUB_QUERY" in os.environ:  # called by the key: the cursor is still on the prompt line
+            print(file=sys.stderr)
+        raise
+
+
+def _go(args: argparse.Namespace) -> int:
     shell = args.shell or detect_shell()
     # The key binding passes the line through the environment, as Ctrl+G does.
     typed = " ".join(args.words) or os.environ.get("HUB_QUERY", "")

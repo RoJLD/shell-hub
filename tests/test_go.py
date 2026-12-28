@@ -74,7 +74,7 @@ def test_a_line_that_names_no_folder_is_kept(tools, monkeypatch, capsys, zoxide,
     monkeypatch.setenv("HUB_QUERY", "git commit -m 'half typed'")
     assert main(["go"]) == 2
     out, err = capsys.readouterr()
-    assert out == "" and said in err
+    assert out == "" and err.startswith("\nhub: ") and said in err
     assert not any(call[0] == "yazi" for call in calls)
 
 
