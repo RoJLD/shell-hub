@@ -1,4 +1,4 @@
-# shell-hub: what the Wave Terminal button of `hub wave` runs in its new PowerShell.
+# shell-hub: what the button of `hub wave` and the Windows Terminal key of `hub keys` run in their new PowerShell.
 # The picker opens at once; the chosen command is placed on the first line, never run.
 & {
     # Once is enough: without this, Wave would open the picker again each time it restores this terminal.

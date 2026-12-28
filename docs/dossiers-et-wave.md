@@ -2,6 +2,7 @@
 
 - [Aller dans un dossier avec Ctrl+O](#aller-dans-un-dossier-avec-ctrlo)
 - [Un bouton dans Wave Terminal](#un-bouton-dans-wave-terminal)
+- [Une touche dans Windows Terminal](#une-touche-dans-windows-terminal)
 
 ## Aller dans un dossier avec Ctrl+O
 
@@ -66,3 +67,16 @@ des autres.
 - Le choix ne s'ouvre qu'une fois par terminal : Wave ne le rouvre pas quand il restaure la fenêtre.
 - Le bouton ouvre un nouveau terminal, car `wsh` n'a pas de commande pour écrire sur la ligne d'un terminal déjà
   ouvert. Dans celui-là, sers-toi de Ctrl+G.
+
+## Une touche dans Windows Terminal
+
+Ctrl+G et Ctrl+O marchent déjà dans Windows Terminal, qui les laisse au shell. Ils demandent une ligne libre : quand
+l'onglet est occupé, par un serveur ou une longue commande, Ctrl+Maj+G ouvre le choix dans un nouvel onglet
+PowerShell. La commande choisie y attend sur la première ligne.
+
+`hub keys windows-terminal` imprime cette touche et n'écrit rien. Pour l'ajouter, clique sur la flèche à côté des
+onglets, puis sur Paramètres et sur « Ouvrir le fichier JSON », et ajoute l'entrée à la liste `"actions"`.
+
+- L'onglet s'ouvre dans le dossier de départ de ton profil par défaut, pas dans celui de l'onglet occupé.
+- Pour une autre touche, change `"keys"`. Pour un volet à côté au lieu d'un onglet, remplace `"action": "newTab"` par
+  `"action": "splitPane", "split": "auto"`.
