@@ -4,11 +4,14 @@ Une recette est une intention avec une écriture par shell. Les tiennes vivent d
 `~/.hub/recipes` (ou `$HUB_HOME/recipes`), ton magasin. Le hub en lit tous les fichiers `.yaml`, sous-dossiers
 compris.
 
-Il lit aussi des recettes qu'il ne modifie jamais. Quand un `id` existe à plusieurs endroits, le premier gagne :
+Quand un `id` existe à plusieurs endroits, le premier gagne :
 
-1. ton magasin ;
-2. les magasins d'équipe : chaque dossier de `~/.hub/team/`, puis ceux de `HUB_TEAM_STORES` ;
-3. les recettes de départ, dans le paquet installé.
+1. le [projet](../README.md#les-recettes-dun-projet) courant : `.hub/` dans son dépôt git, si tu l'as accepté ;
+2. ton magasin ;
+3. les magasins d'équipe : chaque dossier de `~/.hub/team/`, puis ceux de `HUB_TEAM_STORES` ;
+4. les recettes de départ, dans le paquet installé.
+
+Le hub ne modifie jamais les deux derniers.
 
 `hub edit <id>` ouvre une recette dans ton éditeur. Si elle vient d'une équipe ou des recettes de départ, ta
 version est enregistrée dans ton magasin et passe devant. `hub rm <id>` supprime une recette à toi et cache les
@@ -138,7 +141,7 @@ paramètre utilisé doit être déclaré dans `params`, et un paramètre déclar
 
 `choices` et `choices_from` s'excluent. Au choix, les valeurs sont numérotées : on tape le numéro ou la valeur. Avec
 `choices`, toute autre valeur est refusée ; avec `choices_from`, elle est acceptée. La commande d'une recette d'équipe
-n'est lancée que si `HUB_TEAM_COMMANDS` vaut `1`. `hub add` prend `--choices`, `--choices-from` et `--quote`.
+ou de projet n'est lancée que si `HUB_TEAM_COMMANDS` vaut `1`. `hub add` prend `--choices`, `--choices-from` et `--quote`.
 
 Mets entre guillemets une valeur par défaut que YAML pourrait changer : `default: "no"` et non `default: no`,
 que YAML lit comme « faux ».

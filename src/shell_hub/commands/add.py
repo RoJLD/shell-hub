@@ -6,10 +6,12 @@ import argparse
 import re
 from pathlib import Path
 
+from .. import project
 from ..history import history_file, read_entries
 from ..messages import t
 from ..secrets import looks_secret
 from ..store import (
+    PROJECT,
     SHELLS,
     Recipe,
     StoreError,
@@ -19,6 +21,7 @@ from ..store import (
     store_file,
 )
 from ._common import Tty, detect_shell, one_line, values
+from .sync import recipe_leaks
 
 _HUB = re.compile(r"^(?:\S*[\\/])?hub(?:\.exe)?(?:\s|$)")
 
@@ -80,10 +83,23 @@ def _params(args: argparse.Namespace) -> dict[str, dict]:
     return params
 
 
+def _project_folder() -> Path:
+    """Where the current project keeps its recipes. The person must have read those already there."""
+    top = project.root()
+    folder = project.folder(top)
+    if top is None or folder is None:
+        raise StoreError(t("--project writes in the git repo of the current folder, and there is none here"))
+    if folder.is_dir() and not project.answer(top):
+        raise StoreError(t("this project already has recipes you have not accepted: run `hub project trust` first"))
+    return folder
+
+
 def cmd_add(args: argparse.Namespace) -> int:
+    folder = _project_folder() if args.project else None
+    file = args.file or (project.FILE if folder else "local")
     variants = {s: getattr(args, s) for s in SHELLS if getattr(args, s)}
     params = _params(args)
-    path = store_file(args.file)
+    path = store_file(file, folder)
     if args.last:
         shell = args.shell or detect_shell()
         if shell in variants:
@@ -95,14 +111,25 @@ def cmd_add(args: argparse.Namespace) -> int:
     if any(looks_secret(v) for v in variants.values()) and not args.force:
         raise StoreError(t("a variant looks like it holds a secret: replace it with a {{parameter}}, or pass --force"))
     existing = load()
+    if folder:
+        recipe.store = f"{PROJECT}{project.name()}"
+        if recipe_leaks(recipe) and not args.force:
+            raise StoreError(t("this recipe looks like it holds a secret, and the project's repo would share it: replace "
+                               "it with a {{parameter}}, or pass --force"))
+        # a project may have its own version of a recipe found elsewhere: it wins there, and there only
+        existing = [r for r in existing if r.of_project or r.id != recipe.id]
     same = next((r for r in existing if r.id == recipe.id), None)
-    if same and same.store != "personal":
+    if same and same.of_project and not folder:
+        raise StoreError(t("{id} is already a recipe of this project: `hub edit {id}` changes it", id=recipe.id))
+    if same and not same.writable:
         raise StoreError(t("{id} already comes from {store}: `hub edit {id}` makes your version of it", id=recipe.id,
                            store=same.store))
     found = [p for p in new_problems(existing, existing + [recipe]) if not (args.force and "secret" in p)]
     if found:
         raise StoreError("; ".join(found))
-    print(t("added {id} to {path}", id=recipe.id, path=put(recipe, args.file)))
+    print(t("added {id} to {path}", id=recipe.id, path=put(recipe, file)))
+    if folder:
+        project.remember(folder.parent, True)
     return 0
 
 
@@ -128,6 +155,7 @@ def register(sub) -> None:
     p.add_argument("--needs", action="append", metavar="PROGRAM", help="a program the command calls")
     p.add_argument("--danger", action="store_true", help="the command deletes or overwrites")
     p.add_argument("--notes")
-    p.add_argument("--file", default="local", help="file of the store to add to (default: local.yaml)")
+    p.add_argument("--project", action="store_true", help="keep it in the current git repo (.hub/), for this project only")
+    p.add_argument("--file", help="file of the store to add to (default: local.yaml, or recipes.yaml with --project)")
     p.add_argument("--force", action="store_true", help="add even when a variant looks like a secret")
     p.set_defaults(run=cmd_add)

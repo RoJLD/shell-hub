@@ -62,6 +62,8 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub show port-listen --shell cmd -p port=3000` | Prints the command alone |
 | `hub add <id> "<intent>" --bash "…" --pwsh "…" -p name=default -t tag` | Adds a recipe to `local.yaml` |
 | `hub add <id> "<intent>" --last` | Makes a recipe of the last command typed |
+| `hub add <id> "<intent>" --any "…" --project` | Keeps the recipe in the current git repo: see [Recipes of a project](#recipes-of-a-project) |
+| `hub project` | Shows what the current repo keeps and what you pick in it; `trust` accepts its recipes, `ignore` leaves them out |
 | `hub edit <id>` | Opens a recipe in your editor; a seed recipe becomes yours |
 | `hub mv <id> <new id>` | Renames a recipe; `--file` moves it to another file |
 | `hub rm <id>` | Removes a recipe of yours, hides a seed recipe (`--undo` shows it again) |
@@ -94,7 +96,7 @@ These are environment variables, all optional.
 | `HUB_SHELL` | The shell to write for when `--shell` is not given |
 | `HUB_PICKER` | `fzf`, `builtin` (the built-in picker) or `list` (the numbered list) forces the way to choose |
 | `HUB_TEAM_STORES` | Folders of team recipes, read besides yours |
-| `HUB_TEAM_COMMANDS` | `1` lets team recipes run their `choices_from` command |
+| `HUB_TEAM_COMMANDS` | `1` lets team and project recipes run their `choices_from` command |
 | `HUB_TRANSLATOR`, `HUB_MODEL` | The translator and its model: see [Translating a recipe](#translating-a-recipe) |
 
 ## Recipe format
@@ -124,6 +126,25 @@ These are environment variables, all optional.
 - `verified` lists the shells where someone has seen the command work. A recipe nobody has checked says so when it
   is picked.
 - `danger: true` marks a command that deletes or overwrites.
+
+## Recipes of a project
+
+A project is the git repo of the current folder. The hub takes it into account in two ways:
+
+- **Order.** Among equal matches, what you already picked in this project comes first, then the rest.
+- **Its own recipes.** A repo can keep its own in `.hub/`, at its root. They show only in that project, marked
+  `@project-name`, and win over another recipe with the same `id`.
+
+```
+hub add serve "Start the site" --any "npm run dev" --project
+git add .hub
+```
+
+`hub edit`, `hub mv` and `hub rm` then change the project's file, which you review and push with git.
+
+Anyone may have written the recipes of a cloned repo. The hub therefore reads them only after `hub project trust`,
+which shows them; `hub project ignore` leaves them out. Your answer holds for that folder on this machine, and covers
+the recipes that arrive later through `git pull`.
 
 ## Translating a recipe
 
@@ -156,7 +177,8 @@ data retention on the account.
 A spelling that looks like a secret (token, password, key) is refused by `hub add` and reported by `hub check`.
 A command that names its secret without holding it (`--token $TOKEN`, `{{password}}`) is accepted.
 `hub history` drops the lines that seem to hold a secret before counting. The usage log
-(`~/.hub/usage.jsonl`) keeps only the date, the recipe's id and the shell.
+(`~/.hub/usage.jsonl`) keeps only the date, the recipe's id, the shell and
+the name of the git repo the pick was made in.
 
 ## Status
 

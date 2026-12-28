@@ -7,7 +7,7 @@ import os
 import shutil
 import subprocess
 
-from .. import picker, usage
+from .. import picker, project, usage
 from ..choices import choices_for
 from ..messages import t
 from ..search import rank
@@ -17,7 +17,7 @@ from ._common import SHELLS, Tty, detect_shell, find, load_checked, one_line
 
 def _choose_fzf(ranked: list[Recipe], shell: str, query: str) -> tuple[Recipe | None, str]:
     """(the recipe chosen in fzf or None, what was typed in fzf when it closed)."""
-    lines = [f"{r.id}\t{r.intent}\t{one_line(r.variant_for(shell)[1])}" for r in ranked]
+    lines = [f"{r.id}\t{r.intent}{picker.origin(r)}\t{one_line(r.variant_for(shell)[1])}" for r in ranked]
     try:
         done = subprocess.run(
             ["fzf", "--delimiter", "\t", "--with-nth", "2,3", "--query", query, "--height", "40%",
@@ -113,13 +113,14 @@ def cmd_pick(args: argparse.Namespace) -> int:
     query = args.query if args.query is not None else os.environ.get("HUB_QUERY", "")
     # Recipes whose program is not installed here are left out; they are named only when nothing else matches.
     recipes, lacking = usable(load_checked(), shell)
-    ranked = rank(query, recipes, shell, usage.counts())
+    counts = usage.order(recipes)
+    ranked = rank(query, recipes, shell, counts)
     tty = Tty()
+    unread = project.notice()
     try:
         if not ranked and _ways()[0] != "builtin":
             _nothing(tty, query, shell, lacking)
             return 1
-        counts = usage.counts()
         chosen = None
         for way in _ways():
             if way == "fzf":
@@ -162,6 +163,8 @@ def cmd_pick(args: argparse.Namespace) -> int:
         usage.record(chosen.id, shell)
         return 0
     finally:
+        if unread:
+            tty.say(unread)
         tty.close()
 
 
