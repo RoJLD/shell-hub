@@ -281,3 +281,17 @@ def test_a_command_of_several_lines_is_written_with_plain_line_ends(probes, monk
     monkeypatch.setattr("sys.stdin", io.StringIO("1\n"))
     assert main(["pick", "--shell", "bash", "--query=zztwo"]) == 0
     assert capfdbinary.readouterr().out == b"echo a\necho b\n"
+
+
+def test_fzf_is_left_out_in_the_own_window_of_git_bash(monkeypatch):
+    from shell_hub.commands import pick
+
+    for name in ("HUB_NO_TTY", "HUB_NO_FZF", "HUB_PICKER"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(pick.shutil, "which", lambda name: "fzf")
+    monkeypatch.setattr(pick, "in_git_bash_window", lambda: False)
+    assert pick._ways() == ["fzf", "list"]
+    monkeypatch.setattr(pick, "in_git_bash_window", lambda: True)
+    assert pick._ways() == ["builtin", "list"]
+    monkeypatch.setenv("HUB_PICKER", "fzf")  # asked for by name: the owner knows their terminal
+    assert pick._ways() == ["fzf"]

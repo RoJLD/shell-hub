@@ -13,7 +13,7 @@ from ..choices import choices_for
 from ..messages import t
 from ..search import rank
 from ..store import Recipe, usable
-from ._common import SHELLS, Tty, detect_shell, find, load_checked, one_line
+from ._common import SHELLS, Tty, detect_shell, find, in_git_bash_window, load_checked, one_line
 
 
 def _choose_fzf(ranked: list[Recipe], shell: str, query: str) -> tuple[Recipe | None, str]:
@@ -112,6 +112,9 @@ def _ways() -> list[str]:
     has_fzf = shutil.which("fzf") and not os.environ.get("HUB_NO_FZF")
     if forced == "fzf" and has_fzf:
         return ["fzf"]
+    if in_git_bash_window():
+        # fzf is a Windows program: in Git Bash's own window it cannot read single keys and waits for ever.
+        has_fzf = False
     return (["fzf"] if has_fzf else ["builtin"]) + ["list"]
 
 
