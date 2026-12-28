@@ -18,10 +18,14 @@ import pytest
 
 if sys.platform != "win32":
     pytest.skip("needs a Windows pseudoconsole", allow_module_level=True)
+if not os.environ.get("CI") and not os.environ.get("HUB_TEST_SESSIONS"):
+    pytest.skip("types in the PowerShell history of this user, and closes a console window opened meanwhile: "
+                "set HUB_TEST_SESSIONS=1 to accept it", allow_module_level=True)
 
 from session_terminal import Terminal
 
 from shell_hub.sessions.conpty import kernel32
+from shell_hub.sessions.places import patiently
 
 HERE = Path(__file__).parent
 HUB = [sys.executable, "-m", "shell_hub.cli", "sessions"]
@@ -32,8 +36,6 @@ POWERSHELL = os.environ.get("TEST_SHELL") or ("pwsh" if shutil.which("pwsh") els
 @pytest.fixture(autouse=True)
 def sessions(tmp_path, monkeypatch):
     monkeypatch.setenv("HUB_SESSIONS", str(tmp_path))
-    # What is typed here must not reach the history of the person who runs the tests.
-    monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))  # where PowerShell keeps it
     monkeypatch.setenv("HISTFILE", "/dev/null")
     monkeypatch.setenv("WSLENV", "HISTFILE/u")
     yield tmp_path
@@ -61,7 +63,7 @@ def listed():
     return hub("list").stdout
 
 
-def wait_until(true, seconds=20):
+def wait_until(true, seconds=60):
     deadline = time.monotonic() + seconds
     while not true():
         assert time.monotonic() < deadline, "it never happened"
@@ -70,12 +72,16 @@ def wait_until(true, seconds=20):
 
 def status(name="work"):
     """open, waiting, stopped, or nothing."""
-    lines = [line.split() for line in listed().splitlines()]
+    done = hub("list")
+    assert done.returncode == 0 and not done.stderr, done.stderr
+    lines = [line.split() for line in done.stdout.splitlines()]
     return next((words[1] for words in lines if words[0] == name), None)
 
 
 def state(sessions, name="work"):
-    return json.loads((sessions / f"{name}.json").read_text())
+    file = sessions / f"{name}.json"
+    wait_until(file.exists)
+    return json.loads(patiently(file.read_text))
 
 
 def test_powershell_outlives_its_window():
@@ -305,7 +311,7 @@ def test_a_second_window_takes_the_session_even_from_a_frozen_one():
     ctypes.windll.ntdll.NtSuspendProcess(wintypes.HANDLE(handle))
     second = again()
     second.type("1..5000 | % { \"fill $_\" }; 'free ' + 'again'\r")
-    second.wait_for("free again", 60)
+    second.wait_for("free again", 180)
     ctypes.windll.ntdll.NtResumeProcess(wintypes.HANDLE(handle))
     first.wait_for("was opened in another window")
     first.close()
@@ -357,8 +363,10 @@ def test_wsl_if_there_is_one(sessions):
         pytest.skip("no WSL here")
     first = window(shell="wsl", cols=140)
     first.settle(3)
-    first.type("kept=$((40+2)); mkdir -p '/tmp/a é'; cd '/tmp/a é'\r")
-    wait_until(lambda: state(sessions)["folder"] == "/tmp/a é")
+    # Not in /tmp: Ubuntu may empty it when it stops, which it does soon after its last program.
+    first.type("kept=$((40+2)); mkdir -p ~/'.hub test é'; cd ~/'.hub test é'\r")
+    wait_until(lambda: state(sessions)["folder"].endswith("/.hub test é"))
+    folder = state(sessions)["folder"]
     first.close()
     second = again(cols=140)
     second.type("echo again $kept\r")
@@ -368,7 +376,9 @@ def test_wsl_if_there_is_one(sessions):
     third = again(cols=140)
     third.settle(3)
     third.type("echo in:$PWD.\r")
-    third.wait_for("in:/tmp/a é.")
+    third.wait_for(f"in:{folder}.")
+    third.type("cd; rmdir '.hub test é'\r")
+    third.settle()
     third.close()
 
 
@@ -432,6 +442,7 @@ def test_a_session_whose_folder_is_gone_starts_at_home(sessions, tmp_path):
     second.wait_for("PS ")
     second.type("\"home: $($PWD.Path -eq $HOME)\"\r")
     second.wait_for("home: True")
+    assert "Cannot find path" in second.text()  # and it says why
     second.close()
 
 

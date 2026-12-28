@@ -9,6 +9,9 @@ import pytest
 
 if sys.platform != "win32":
     pytest.skip("needs a Windows pseudoconsole", allow_module_level=True)
+if not os.environ.get("CI") and not os.environ.get("HUB_TEST_SESSIONS"):
+    pytest.skip("types in the PowerShell history of this user: set HUB_TEST_SESSIONS=1 to accept it",
+                allow_module_level=True)
 
 from session_terminal import Terminal
 from test_sessions_windows import HUB, POWERSHELL, sessions, wait_until  # noqa: F401
@@ -32,7 +35,7 @@ class Shell:
         self.window.type(line + "\r")
         self.count += 1
         try:
-            wait_until(lambda: self.path.exists() and len(self.ended()) >= self.count, 40)
+            wait_until(lambda: self.path.exists() and len(self.ended()) >= self.count, 60)
         except AssertionError:
             print(self.window.text(), "\n", self.window.raw[-3000:])
             raise

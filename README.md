@@ -88,6 +88,7 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub go [mots]` | Choisit un dossier avec yazi et zoxide, puis imprime le `cd` qui y mène ; [sur Ctrl+O](docs/dossiers-et-wave.md#aller-dans-un-dossier-avec-ctrlo), il l'écrit sur la ligne |
 | `hub sessions` | Sous Windows, des [shells qui continuent](docs/sessions.md) quand leur fenêtre est fermée, et qu'on retrouve dans leur dossier après un redémarrage |
 | `hub wave` | Imprime un [bouton pour Wave Terminal](docs/dossiers-et-wave.md#un-bouton-dans-wave-terminal) qui ouvre le choix dans un nouveau terminal |
+| `hub keys vscode` | Imprime le raccourci qui rend [Ctrl+G au shell dans VS Code](docs/depannage.md#ctrlg) ; `hub keys windows-terminal`, une touche qui ouvre le choix [dans un nouvel onglet](docs/dossiers-et-wave.md#une-touche-dans-windows-terminal) |
 | `hub update` | Installe la dernière version ; `--check` dit seulement s'il y en a une |
 | `hub stats` | Compte les choix par jour et par shell, pour savoir si l'outil sert. `--never` liste les recettes jamais choisies, `--prune 90` oublie ce qui a plus de 90 jours |
 

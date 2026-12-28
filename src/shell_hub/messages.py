@@ -58,6 +58,10 @@ EXAMPLES = {
     ),
     "import": (("hub import git-recipes.yaml --dry-run", "read what a file holds before taking it"),),
     "init": (("hub init", "the first time, and once after an upgrade from 0.3 or older"),),
+    "keys": (
+        ("hub keys windows-terminal", "a key that opens the picker in a new tab"),
+        ("hub keys vscode", "Ctrl+G for the shell, not for VS Code"),
+    ),
     "missing": (("hub missing --shell cmd", "what cmd cannot do yet"),),
     "mv": (
         ("hub mv port-listen who-listens", "a new id"),
