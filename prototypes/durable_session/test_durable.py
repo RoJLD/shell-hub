@@ -176,10 +176,11 @@ def test_ctrl_c_stops_the_command_and_not_the_session():
     second.close()
 
 
-def test_f12_leaves_and_exit_ends(sessions):
+@pytest.mark.parametrize("f12", ["\x1b[24~", "\x1b[123;88;0;1;0;1_\x1b[123;88;0;0;0;1_"], ids=["plain", "full"])
+def test_f12_leaves_and_exit_ends(sessions, f12):
     first = window()
     first.wait_for("PS ")
-    first.type("\x1b[24~")
+    first.type(f12)
     first.wait_for("work goes on")
     assert first.console.wait() == 0
     assert "work\twaiting" in listed()

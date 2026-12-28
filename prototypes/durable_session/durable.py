@@ -247,10 +247,24 @@ kernel32.WriteConsoleW.argtypes = CONSOLE_IO
 
 INPUT_AS_SEQUENCES = 0x0200  # and nothing else: no line editing, no echo, Ctrl+C is a key
 OUTPUT_AS_SEQUENCES = 0x0001 | 0x0004 | 0x0008  # processed, sequences, no automatic carriage return
-# F12, as a plain sequence or as the full key event that a console may ask its window for.
-LEAVE = re.compile(rb"\x1b\[24~|\x1b\[123;\d*;\d*;1;[\d;]*_")
+LEAVE = b"\x1b[24~"  # F12
+# A key event in full: key; scan code; character; 1 when pressed; modifiers; repeats.
+KEY_EVENT = re.compile(rb"\x1b\[(\d*);\d*;(\d*);(\d*);\d*;\d*_")
 # Undo what the session asked of the window: alternate screen, mouse, focus, paste, key events, hidden cursor, colour.
 RESET = "\x1b[?1049l\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1004l\x1b[?2004l\x1b[?9001l\x1b[?25h\x1b[m\r\n"
+
+
+def plain(typed: bytes) -> bytes:
+    """The keys as plain sequences. A console may ask its window for key events in full; it then gives F12 as one
+    event, or as four, one per character of its plain sequence, when the window does not know full events."""
+
+    def spell(event: re.Match[bytes]) -> bytes:
+        key, character, pressed = (int(part or 0) for part in event.groups())
+        if not pressed:
+            return b""
+        return LEAVE if key == 123 else chr(character).encode("utf-8", "replace") if character else b""
+
+    return KEY_EVENT.sub(spell, typed)
 
 
 class Console:
@@ -318,16 +332,15 @@ def attach(connection: Connection, name: str) -> int:
             connection.send_bytes(message)
 
     def keys() -> None:
-        before = b""  # Windows Server 2025 can give a key's sequence in two reads
+        last = b""
         while True:
             typed = console.read()
-            if leave := LEAVE.search(before + typed):
+            last = (last + typed)[-256:]  # a key can come in several reads
+            if LEAVE in plain(last):
                 said.append(f"[{name} goes on. Reopen it: python durable.py open {name}]")
-                send(INPUT + typed[:max(0, leave.start() - len(before))])
                 connection.close()
                 return
             send(INPUT + typed)
-            before = (before + typed)[-32:]
 
     def follow_size(size: os.terminal_size) -> None:
         while True:
