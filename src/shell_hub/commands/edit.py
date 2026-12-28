@@ -104,9 +104,9 @@ def cmd_edit(args: argparse.Namespace) -> int:
         print(t("the spelling changed: no longer verified in {mark}", mark=mark))
     path = put(edited, old_id=recipe.id)
     if edited.id != recipe.id:
-        rename(recipe.id, edited.id)
+        rename(recipe.id, edited)
     said = {"id": edited.id, "path": path}
-    print(t("{id} recorded in {path}", **said) if recipe.store == "personal" else
+    print(t("{id} recorded in {path}", **said) if recipe.writable else
           t("{id} recorded in {path}: your version now wins over the one from {store}", store=recipe.store, **said))
     return 0
 

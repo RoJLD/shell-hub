@@ -31,6 +31,7 @@ EXAMPLES = {
          "a command that is the same everywhere"),
         ("hub add who-listens \"See what listens on a port\" --last -p port=8080",
          "the last command typed, where 8080 becomes a parameter"),
+        ("hub add serve \"Start the site\" --any 'npm run dev' --project", "kept in the current git repo, for it alone"),
     ),
     "ask": (("hub ask \"Count the lines of every Python file\"", "one command per shell, recorded after a yes"),),
     "check": (("hub check", "exits with 1 when a recipe has a problem"),),
@@ -71,6 +72,10 @@ EXAMPLES = {
         ("hub sync", "then, on each machine"),
     ),
     "pick": (("hub pick --shell bash --query port", "the choice, without the key binding"),),
+    "project": (
+        ("hub project", "what this git repo keeps, and what you pick in it"),
+        ("hub project trust", "read its recipes, then use them"),
+    ),
     "shell-init": (("eval \"$(hub shell-init bash)\"", "for ~/.bashrc"),),
     "show": (
         ("hub show port-listen", "every spelling"),

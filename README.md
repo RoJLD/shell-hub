@@ -63,6 +63,8 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub show port-listen --shell cmd -p port=3000` | Imprime la commande seule |
 | `hub add <id> "<intention>" --bash "…" --pwsh "…" -p nom=défaut -t étiquette` | Ajoute une recette dans `local.yaml` |
 | `hub add <id> "<intention>" --last` | Fait une recette de la dernière commande tapée |
+| `hub add <id> "<intention>" --any "…" --project` | Garde la recette dans le dépôt git courant : voir [Les recettes d'un projet](#les-recettes-dun-projet) |
+| `hub project` | Montre ce que le dépôt courant garde et ce que tu y choisis ; `trust` accepte ses recettes, `ignore` les écarte |
 | `hub edit <id>` | Ouvre une recette dans ton éditeur ; une recette de départ devient la tienne |
 | `hub mv <id> <nouvel id>` | Renomme une recette ; `--file` la change de fichier |
 | `hub rm <id>` | Supprime une recette à toi, cache une recette de départ (`--undo` la remontre) |
@@ -97,7 +99,7 @@ Ce sont des variables d'environnement, toutes facultatives.
 | `HUB_SHELL` | Le shell pour lequel écrire, quand `--shell` n'est pas donné |
 | `HUB_PICKER` | `fzf`, `builtin` (le sélecteur intégré) ou `list` (la liste numérotée) impose la façon de choisir |
 | `HUB_TEAM_STORES` | Des dossiers de recettes d'équipe, lus en plus des tiens |
-| `HUB_TEAM_COMMANDS` | `1` laisse les recettes d'équipe lancer leur commande `choices_from` |
+| `HUB_TEAM_COMMANDS` | `1` laisse les recettes d'équipe et de projet lancer leur commande `choices_from` |
 | `HUB_TRANSLATOR`, `HUB_MODEL` | Le traducteur et son modèle : voir [Traduire une recette](#traduire-une-recette) |
 
 ## Format d'une recette
@@ -133,6 +135,25 @@ L'essentiel est ici ; tous les champs et les pièges de YAML sont dans
   l'annonce au moment du choix.
 - `danger: true` marque une commande qui supprime ou écrase.
 
+## Les recettes d'un projet
+
+Un projet est le dépôt git du dossier courant. Le hub en tient compte de deux façons :
+
+- **Le classement.** À recherche égale, ce que tu as déjà choisi dans ce projet passe en premier, puis le reste.
+- **Ses propres recettes.** Un dépôt peut garder les siennes dans `.hub/`, à sa racine. Elles ne se montrent que
+  dans ce projet, marquées `@nom-du-projet`, et passent devant une autre recette du même `id`.
+
+```
+hub add serve "Démarrer le site" --any "npm run dev" --project
+git add .hub
+```
+
+`hub edit`, `hub mv` et `hub rm` modifient alors le fichier du projet, que tu relis et envoies avec git.
+
+Les recettes d'un dépôt cloné ont pu être écrites par n'importe qui. Le hub ne les lit donc qu'après
+`hub project trust`, qui les affiche ; `hub project ignore` les écarte. Ton accord vaut pour ce dossier sur cette
+machine, y compris pour les recettes qui arrivent plus tard par `git pull`.
+
 ## Traduire une recette
 
 `hub translate tail-follow --to cmd` envoie l'intention et les écritures connues à un modèle,
@@ -164,7 +185,8 @@ Avec `anthropic`, le repli automatique vers un autre modèle en cas de refus est
 Une écriture qui ressemble à un secret (jeton, mot de passe, clé) est refusée par `hub add` et
 signalée par `hub check`. Une commande qui nomme son secret sans le contenir (`--token $TOKEN`,
 `{{password}}`) est acceptée. `hub history` écarte les lignes qui semblent contenir un secret avant de
-compter. Le journal d'usage (`~/.hub/usage.jsonl`) ne garde que la date, l'identifiant de la recette et le shell.
+compter. Le journal d'usage (`~/.hub/usage.jsonl`) ne garde que la date, l'identifiant de la recette, le
+shell et le nom du dépôt git où le choix a été fait.
 
 ## État
 

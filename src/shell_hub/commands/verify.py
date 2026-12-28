@@ -26,7 +26,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
         put(recipe)
     else:  # a mark beside the recipe, not a copy of it: an upgrade still reaches it
         verified, hidden = read_marks()
-        verified.setdefault(recipe.id, {})[mark] = False if args.undo else recipe.variant_for(shell)[1]
+        verified.setdefault(recipe.mark_key, {})[mark] = False if args.undo else recipe.variant_for(shell)[1]
         write_marks(verified, hidden)
     print(t("{id}: no longer verified in {mark}", id=recipe.id, mark=mark) if args.undo
           else t("{id}: verified in {mark}", id=recipe.id, mark=mark))

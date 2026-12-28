@@ -6,8 +6,9 @@ import argparse
 import os
 import shutil
 import subprocess
+import sys
 
-from .. import picker, usage
+from .. import clipboard, lastvalues, picker, project, usage
 from ..choices import choices_for
 from ..messages import t
 from ..search import rank
@@ -17,7 +18,7 @@ from ._common import SHELLS, Tty, detect_shell, find, load_checked, one_line
 
 def _choose_fzf(ranked: list[Recipe], shell: str, query: str) -> tuple[Recipe | None, str]:
     """(the recipe chosen in fzf or None, what was typed in fzf when it closed)."""
-    lines = [f"{r.id}\t{r.intent}\t{one_line(r.variant_for(shell)[1])}" for r in ranked]
+    lines = [f"{r.id}\t{r.intent}{picker.origin(r)}\t{one_line(r.variant_for(shell)[1])}" for r in ranked]
     try:
         done = subprocess.run(
             ["fzf", "--delimiter", "\t", "--with-nth", "2,3", "--query", query, "--height", "40%",
@@ -63,10 +64,16 @@ def _nothing(tty: Tty, query: str, shell: str, lacking: list[Recipe]) -> None:
                   tools=', '.join(r.missing_tools(shell))))
 
 
-def _ask_param(tty: Tty, recipe: Recipe, name: str, shown: int = 20) -> str | None:
-    """Ask for one parameter. "" keeps the default; None cancels the pick."""
+def _ask_param(tty: Tty, recipe: Recipe, name: str, shown: int = 20, last: str | None = None) -> str | None:
+    """Ask for one parameter. "" keeps the default; None cancels the pick.
+
+    `last` is the value given the last time: it takes the place of the default, so that Enter repeats it.
+    """
     spec = recipe.params.get(name) or {}
     default = spec.get("default")
+    fixed = recipe.fixed_choices(name)
+    if last is not None and (not fixed or last in fixed):
+        default = last
     hint = f" ({spec['help']})" if spec.get("help") else ""
     shown_default = f" [{default}]" if default is not None else ""
     offered, closed = choices_for(recipe, name)
@@ -86,8 +93,10 @@ def _ask_param(tty: Tty, recipe: Recipe, name: str, shown: int = 20) -> str | No
         if answer and closed and answer not in offered:
             tty.say(t("hub: {name} takes one of: {values}", name=name, values=', '.join(offered)))
             continue
-        if answer or default is not None:
+        if answer:
             return answer
+        if default is not None:
+            return str(default) if default == last else ""
         tty.say(t("hub: {name} needs a value", name=name))
         return None
     return None
@@ -113,14 +122,16 @@ def cmd_pick(args: argparse.Namespace) -> int:
     query = args.query if args.query is not None else os.environ.get("HUB_QUERY", "")
     # Recipes whose program is not installed here are left out; they are named only when nothing else matches.
     recipes, lacking = usable(load_checked(), shell)
-    ranked = rank(query, recipes, shell, usage.counts())
+    counts = usage.order(recipes)
+    ranked = rank(query, recipes, shell, counts)
     tty = Tty()
+    unread = project.notice()
     try:
         if not ranked and _ways()[0] != "builtin":
             _nothing(tty, query, shell, lacking)
             return 1
-        counts = usage.counts()
         chosen = None
+        copy = bool(args.copy)
         for way in _ways():
             if way == "fzf":
                 # fzf does its own matching: give it every recipe, the best first.
@@ -136,6 +147,7 @@ def cmd_pick(args: argparse.Namespace) -> int:
                     continue
                 if chosen is None:  # the search as it stood when the picker closed, not each key on the way
                     _note_empty(state.query, shell, recipes, lacking)
+                copy = copy or state.copy
             elif not ranked:
                 _nothing(tty, query, shell, lacking)
                 return 1
@@ -145,8 +157,9 @@ def cmd_pick(args: argparse.Namespace) -> int:
         if chosen is None:
             return 1
         values = {}
+        before = lastvalues.last(chosen.id)
         for name in chosen.params_in(shell):
-            value = _ask_param(tty, chosen, name)
+            value = _ask_param(tty, chosen, name, last=before.get(name))
             if value is None:
                 return 1
             if value:
@@ -158,10 +171,27 @@ def cmd_pick(args: argparse.Namespace) -> int:
                       "{shell}", shell=shell, id=chosen.id))
             if chosen.notes:
                 tty.say(f"hub: {chosen.notes}")
-        print(chosen.render(shell, values))
+        command = chosen.render(shell, values)
+        lastvalues.remember(chosen.id, values)
         usage.record(chosen.id, shell)
+        if copy:
+            if clipboard.copy(command):
+                tty.say(t("hub: copied to the clipboard: {command}", command=one_line(command)))
+                return 0
+            tty.say(t("hub: no program to reach the clipboard here; the command goes on the line instead"))
+        # Line ends are written as they are: on Windows a text stream would turn each into CR LF, and the CR
+        # would stay inside a command of several lines once a POSIX shell reads it.
+        sys.stdout.flush()
+        raw = getattr(sys.stdout, "buffer", None)
+        if raw is None:
+            sys.stdout.write(command + "\n")
+        else:
+            raw.write((command + "\n").encode("utf-8"))
+        sys.stdout.flush()
         return 0
     finally:
+        if unread:
+            tty.say(unread)
         tty.close()
 
 
@@ -169,4 +199,6 @@ def register(sub) -> None:
     p = sub.add_parser("pick", help="choose a recipe and print its command (used by the Ctrl+G binding)")
     p.add_argument("--shell", choices=SHELLS)
     p.add_argument("--query", help="what to search (default: $HUB_QUERY)")
+    p.add_argument("--copy", action="store_true",
+                   help="copy the command to the clipboard instead of printing it for the line")
     p.set_defaults(run=cmd_pick)

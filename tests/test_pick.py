@@ -98,7 +98,7 @@ def test_pick_offers_choices_by_number_or_value(probes, monkeypatch, capsys):
     assert "  1  debug" in out.err and "  2  dev" in out.err
     monkeypatch.setattr("sys.stdin", io.StringIO("1\n\nfeature/x\n"))
     assert main(["pick", "--shell", "bash", "--query=zzlevel"]) == 0
-    assert capsys.readouterr().out == "echo info feature/x\n"
+    assert capsys.readouterr().out == "echo error feature/x\n"  # Enter repeats the level given last
 
 
 def test_pick_asks_again_for_a_value_outside_a_closed_list(probes, monkeypatch, capsys):
@@ -207,3 +207,77 @@ def test_fzf_gives_back_what_was_typed(probes, monkeypatch):
     monkeypatch.setattr(pick.subprocess, "run", lambda argv, **kw: Done(0, "zz\nprobe-port\tSonde\techo\n"))
     chosen, typed = pick._choose_fzf(recipes, "bash", "")
     assert chosen.id == "probe-port" and typed == "zz"
+
+
+def test_the_last_value_is_offered_and_enter_repeats_it(probes, monkeypatch, capsys):
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n3000\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzprobe"]) == 0
+    assert capsys.readouterr().out == "echo port 3000\n"
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzprobe"]) == 0
+    out = capsys.readouterr()
+    assert out.out == "echo port 3000\n" and "port [3000]" in out.err
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n9090\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzprobe"]) == 0
+    assert capsys.readouterr().out == "echo port 9090\n"
+
+
+def test_a_value_that_looks_secret_is_not_kept(probes):
+    from shell_hub import lastvalues
+
+    lastvalues.remember("probe-port", {"port": "8081", "password": "hunter2hunter2", "url": "https://u:pw12345678@host/x"})
+    assert lastvalues.last("probe-port") == {"port": "8081"}
+    assert not (probes / "recipes" / "values.json").exists() and (probes / "values.json").is_file()
+    (probes / "values.json").write_text("not json", encoding="utf-8")
+    assert lastvalues.last("probe-port") == {}
+
+
+def test_a_last_value_outside_a_closed_list_is_forgotten(probes, monkeypatch, capsys):
+    from shell_hub import lastvalues
+
+    lastvalues.remember("probe-level", {"level": "loud", "branch": "dev"})
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n\n\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzlevel"]) == 0
+    assert capsys.readouterr().out == "echo info dev\n"
+
+
+def test_copy_sends_the_command_to_the_clipboard_and_leaves_the_line(probes, monkeypatch, capsys):
+    from shell_hub import clipboard
+
+    taken = []
+    monkeypatch.setattr(clipboard, "copy", lambda text: taken.append(text) or True)
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzprobe", "--copy"]) == 0
+    out = capsys.readouterr()
+    assert taken == ["echo port 8080"] and out.out == "" and "echo port 8080" in out.err
+    monkeypatch.setattr(clipboard, "copy", lambda text: False)
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n\n"))
+    assert main(["pick", "--shell", "bash", "--query=zzprobe", "--copy"]) == 0
+    assert capsys.readouterr().out == "echo port 8080\n"
+
+
+def test_clipboard_programs_by_system(monkeypatch):
+    from shell_hub import clipboard
+
+    assert clipboard.programs("win32")[0] == (["clip.exe"], "utf-16")
+    assert clipboard.programs("darwin") == [(["pbcopy"], "utf-8")]
+    assert clipboard.programs("linux")[-1][0] == ["clip.exe"]  # WSL
+    ran = []
+
+    class Done:
+        returncode = 0
+
+    monkeypatch.setattr(clipboard.shutil, "which", lambda name: name if name == "xclip" else None)
+    monkeypatch.setattr(clipboard.subprocess, "run", lambda argv, **kw: ran.append((argv, kw["input"])) or Done())
+    assert clipboard.copy("écho", "linux") is True
+    assert ran == [(["xclip", "-selection", "clipboard"], "écho".encode())]
+    monkeypatch.setattr(clipboard.shutil, "which", lambda name: None)
+    assert clipboard.copy("x", "linux") is False
+
+
+def test_a_command_of_several_lines_is_written_with_plain_line_ends(probes, monkeypatch, capfdbinary):
+    (probes / "recipes" / "two.yaml").write_text(
+        "- id: probe-two\n  intent: Sonde zztwo\n  variants:\n    bash: |-\n      echo a\n      echo b\n", encoding="utf-8")
+    monkeypatch.setattr("sys.stdin", io.StringIO("1\n"))
+    assert main(["pick", "--shell", "bash", "--query=zztwo"]) == 0
+    assert capfdbinary.readouterr().out == b"echo a\necho b\n"

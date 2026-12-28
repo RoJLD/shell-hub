@@ -12,6 +12,14 @@ FRENCH = {
     # Help of the commands and of their options
     "add a recipe to the store": "ajoute une recette au magasin",
     "the command deletes or overwrites": "la commande supprime ou écrase",
+    "keep it in the current git repo (.hub/), for this project only":
+        "la garde dans le dépôt git courant (.hub/), pour ce projet seulement",
+    "file of the store to add to (default: local.yaml, or recipes.yaml with --project)":
+        "fichier du magasin où l'ajouter (par défaut : local.yaml, ou recipes.yaml avec --project)",
+    "the recipes kept in the current git repo, and what you pick there":
+        "les recettes gardées dans le dépôt git courant, et ce que tu y choisis",
+    "trust: show the recipes of this repo and read them from now on; ignore: leave them out":
+        "trust : montre les recettes de ce dépôt et les lit désormais ; ignore : les laisse de côté",
     "file of the store to add to (default: local.yaml)": "fichier du magasin où l'ajouter (par défaut : local.yaml)",
     "add even when a variant looks like a secret": "ajoute même si une écriture ressemble à un secret",
     "with --last, the value is replaced by {{name}} in the command":
@@ -158,6 +166,9 @@ FRENCH = {
         "la première fois, et une fois après une mise à jour depuis la 0.3 ou avant",
     "the last command typed, where 8080 becomes a parameter":
         "la dernière commande tapée, où 8080 devient un paramètre",
+    "kept in the current git repo, for it alone": "gardée dans le dépôt git courant, pour lui seul",
+    "what this git repo keeps, and what you pick in it": "ce que ce dépôt git garde, et ce que tu y choisis",
+    "read its recipes, then use them": "lire ses recettes, puis s'en servir",
     "in $VISUAL or $EDITOR": "dans $VISUAL ou $EDITOR",
     "your recipes about git, in one file": "tes recettes sur git, dans un fichier",
     "read what a file holds before taking it": "lire ce que contient un fichier avant de le prendre",
@@ -185,7 +196,12 @@ FRENCH = {
     "translator": "traducteur",
     "picks recorded": "choix enregistrés",
     # Constants: the help line of the picker, the head of the file hub edit opens
-    "↑↓ move · Enter choose · Tab details · Esc cancel": "↑↓ déplacer · Entrée choisir · Tab détails · Échap annuler",
+    "↑↓ move · Enter choose · Ctrl+Y copy · Tab details · Esc cancel": "↑↓ déplacer · Entrée choisir · Ctrl+Y copier · Tab détails · Échap annuler",
+    "hub: copied to the clipboard: {command}": "hub : copié dans le presse-papiers : {command}",
+    "hub: no program to reach the clipboard here; the command goes on the line instead":
+        "hub : aucun programme pour atteindre le presse-papiers ici ; la commande va sur la ligne",
+    "copy the command to the clipboard instead of printing it for the line":
+        "copier la commande dans le presse-papiers au lieu de l'écrire pour la ligne",
     "# Save and close to record the recipe. Leave it as it is to change nothing.\n":
         "# Sauve et ferme pour enregistrer la recette. Laisse-la telle quelle pour ne rien changer.\n",
     # ask
@@ -232,6 +248,16 @@ FRENCH = {
         "puis recommence",
     "hub> make a recipe of it? [y/N] ": "hub> en faire une recette ? [o/N] ",
     "--last gives the {shell} spelling: leave out --{shell}": "--last donne l'écriture pour {shell} : retire --{shell}",
+    "--project writes in the git repo of the current folder, and there is none here":
+        "--project écrit dans le dépôt git du dossier courant, et il n'y en a pas ici",
+    "this project already has recipes you have not accepted: run `hub project trust` first":
+        "ce projet a déjà des recettes que tu n'as pas acceptées : lance d'abord `hub project trust`",
+    "{id} is already a recipe of this project: `hub edit {id}` changes it":
+        "{id} est déjà une recette de ce projet : `hub edit {id}` la modifie",
+    "this recipe looks like it holds a secret, and the project's repo would share it: replace it with a "
+    "{{parameter}}, or pass --force":
+        "cette recette semble contenir un secret, et le dépôt du projet le partagerait : remplace-le par un "
+        "{{parameter}}, ou passe --force",
     # check
     "{file}: {id}: see_also names {other}, which does not exist":
         "{file} : {id} : see_also nomme {other}, qui n'existe pas",
@@ -404,6 +430,25 @@ FRENCH = {
     "hub: note: nobody has checked this one in {shell} yet. If it works: hub verify {id} --shell {shell}":
         "hub: note : personne n'a encore vérifié celle-ci dans {shell}. Si elle marche : hub verify {id} --shell "
         "{shell}",
+    # project
+    "hub: this project has its own recipes, not read yet: `hub project trust` shows and accepts them, "
+    "`hub project ignore` ends this message":
+        "hub: ce projet a ses propres recettes, pas encore lues : `hub project trust` les montre et les accepte, "
+        "`hub project ignore` arrête ce message",
+    "project   {name} ({folder})": "projet    {name} ({folder})",
+    "recipes   none of its own: hub add <id> \"<intent>\" ... --project":
+        "recettes  aucune à lui : hub add <id> \"<intention>\" ... --project",
+    "recipes   {count} in {folder}, {state}": "recettes  {count} dans {folder}, {state}",
+    "read": "lues",
+    "not read: hub project trust": "pas lues : hub project trust",
+    "ignored": "ignorées",
+    "picked    {count} times here": "choix     {count} faits ici",
+    "not in a git repo: a project is the repo of the current folder":
+        "pas dans un dépôt git : un projet est le dépôt du dossier courant",
+    "this project has no recipes of its own": "ce projet n'a pas de recettes à lui",
+    "{folder}: ignored; `hub project trust` changes that": "{folder} : ignoré ; `hub project trust` change cela",
+    "{count} recipes of {folder} are now read when you are in this project; `hub project ignore` stops that":
+        "{count} recettes de {folder} sont désormais lues quand tu es dans ce projet ; `hub project ignore` arrête cela",
     # rm
     "{id} comes from {store}: no longer shown; `hub rm --undo {id}` brings it back":
         "{id} vient de {store} : elle n'est plus montrée ; `hub rm --undo {id}` la remet",
