@@ -73,6 +73,7 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub rm <id>` | Supprime une recette à toi, cache une recette de départ (`--undo` la remontre) |
 | `hub export -o fichier.yaml` | Écrit tes recettes dans un fichier à transmettre |
 | `hub import fichier.yaml` | Ajoute les recettes d'un fichier, sans remplacer les tiennes |
+| `hub tldr tar git-commit` | Fait des recettes de [pages tldr](#les-recettes-de-tldr) : `--dry-run` les montre, `--remove` les retire |
 | `hub sync` | Garde tes recettes dans un dépôt git privé, après avoir cherché les secrets |
 | `hub verify <id>` | Note que la recette marche dans le shell courant |
 | `hub check` | Valide les magasins de recettes |
@@ -156,6 +157,22 @@ git add .hub
 Les recettes d'un dépôt cloné ont pu être écrites par n'importe qui. Le hub ne les lit donc qu'après
 `hub project trust`, qui les affiche ; `hub project ignore` les écarte. Ton accord vaut pour ce dossier sur cette
 machine, y compris pour les recettes qui arrivent plus tard par `git pull`.
+
+## Les recettes de tldr
+
+[tldr-pages](https://tldr.sh) est un recueil d'exemples courts pour des milliers de commandes. `hub tldr tar` télécharge
+la page de `tar` et en fait des recettes, en français quand la page est traduite et que `HUB_LANG` ou `--lang` le
+demande, sinon en anglais. Tu nommes les pages une à une, pour que le choix de Ctrl+G reste court. `hub tldr` seul liste
+celles que tu as prises.
+
+- Elles vivent dans `~/.hub/team/tldr`, à part des tiennes : `hub sync` ne les envoie pas, `hub stats --gate` ne les
+  compte pas comme ajoutées par toi, et `hub translate --all` les laisse de côté. `hub edit <id>` en fait une à toi.
+- Une page dit pour quel système elle vaut, pas pour quel shell. Le hub ne propose une commande à PowerShell ou à cmd
+  que si elle s'y lit pareil, et seulement quand son programme est installé. C'est une estimation : aucune n'est
+  vérifiée, et le choix le rappelle.
+- Les pages sont l'œuvre des contributeurs de tldr-pages, sous
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ce dépôt n'en contient aucune ; chaque recette
+  importée nomme sa page et cette licence dans ses `notes`. Garde-les si tu la transmets.
 
 ## Traduire une recette
 
