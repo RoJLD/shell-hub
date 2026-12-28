@@ -83,6 +83,7 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub history --shell pwsh` | Sorts the history and writes nothing: commands typed often and still in use, folders you go to, lines written by tools. `--sort count` or `recent`, `--recent 2000` for the end of the file, `--since 30` for the last days when the shell writes dates (not PowerShell) |
 | `hub history --add docker` | Makes a recipe of a line of the history that holds this word, after you confirm |
 | `hub history --zoxide` | Prints the `zoxide add` lines that teach your frequent folders to zoxide, for you to paste |
+| `hub output refused` | Finds a command of your sessions by what it wrote, with its exit code; see [the page in French](docs/sorties.md) |
 | `hub go [words]` | Chooses a folder with yazi and zoxide, then prints the `cd` that goes there; `hub go --init pwsh` (or `bash`, `zsh`) prints the script that puts it on Ctrl+O |
 | `hub sessions` | On Windows, shells that go on when their window is closed, found again in their folder after a restart ([in French](docs/sessions.md)) |
 | `hub wave` | Prints a button for Wave Terminal that opens the picker in a new terminal |
@@ -102,6 +103,7 @@ These are environment variables, all optional.
 | `HUB_HOME` | The hub's folder, instead of `~/.hub` |
 | `HUB_SHELL` | The shell to write for when `--shell` is not given |
 | `HUB_PICKER` | `fzf`, `builtin` (the built-in picker) or `list` (the numbered list) forces the way to choose |
+| `HUB_OUTPUT_DAYS` | How many days to keep the output of sessions: 30 without it, `0` keeps nothing |
 | `HUB_TEAM_STORES` | Folders of team recipes, read besides yours |
 | `HUB_TEAM_COMMANDS` | `1` lets team and project recipes run their `choices_from` command |
 | `HUB_TRANSLATOR`, `HUB_MODEL` | The translator and its model: see [Translating a recipe](#translating-a-recipe) |

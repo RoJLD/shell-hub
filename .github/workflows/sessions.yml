@@ -6,9 +6,11 @@ on:
     paths:
       - "src/shell_hub/sessions/**"
       - "src/shell_hub/commands/sessions.py"
+      - "src/shell_hub/commands/output.py"
       - "src/shell_hub/shell/session.*"
       - "tests/session_*.py"
       - "tests/test_sessions*.py"
+      - "tests/test_output*.py"
       - ".github/workflows/sessions.yml"
   workflow_dispatch:
 
@@ -42,4 +44,4 @@ jobs:
         run: |
           wsl --install -d Ubuntu-24.04 --no-launch --web-download
           wsl -d Ubuntu-24.04 -u root -- echo ready
-      - run: venv/Scripts/python -m pytest -v -rA --timeout 300 tests/test_sessions.py tests/test_sessions_windows.py
+      - run: venv/Scripts/python -m pytest -v -rA --timeout 300 tests/test_sessions.py tests/test_sessions_windows.py tests/test_output_windows.py

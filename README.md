@@ -84,6 +84,7 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub history --shell pwsh` | Trie l'historique sans rien écrire : commandes fréquentes et encore utilisées, dossiers où l'on va, lignes écrites par les outils. `--sort count` ou `recent`, `--recent 2000` pour la fin du fichier, `--since 30` pour les derniers jours quand le shell écrit des dates (pas PowerShell) |
 | `hub history --add docker` | Fait une recette d'une ligne de l'historique qui contient ce mot, après confirmation |
 | `hub history --zoxide` | Imprime les lignes `zoxide add` qui apprennent tes dossiers fréquents à zoxide, à coller toi-même |
+| `hub output refused` | Retrouve une commande de tes sessions par ce qu'elle a écrit, avec son code de retour ; voir [Retrouver une commande et sa sortie](docs/sorties.md) |
 | `hub go [mots]` | Choisit un dossier avec yazi et zoxide, puis imprime le `cd` qui y mène ; [sur Ctrl+O](docs/dossiers-et-wave.md#aller-dans-un-dossier-avec-ctrlo), il l'écrit sur la ligne |
 | `hub sessions` | Sous Windows, des [shells qui continuent](docs/sessions.md) quand leur fenêtre est fermée, et qu'on retrouve dans leur dossier après un redémarrage |
 | `hub wave` | Imprime un [bouton pour Wave Terminal](docs/dossiers-et-wave.md#un-bouton-dans-wave-terminal) qui ouvre le choix dans un nouveau terminal |
@@ -103,6 +104,7 @@ Ce sont des variables d'environnement, toutes facultatives.
 | `HUB_HOME` | Le dossier du hub, à la place de `~/.hub` |
 | `HUB_SHELL` | Le shell pour lequel écrire, quand `--shell` n'est pas donné |
 | `HUB_PICKER` | `fzf`, `builtin` (le sélecteur intégré) ou `list` (la liste numérotée) impose la façon de choisir |
+| `HUB_OUTPUT_DAYS` | Combien de jours garder les [sorties des sessions](docs/sorties.md#effacer) : 30 sans elle, `0` pour ne rien garder |
 | `HUB_TEAM_STORES` | Des dossiers de recettes d'équipe, lus en plus des tiens |
 | `HUB_TEAM_COMMANDS` | `1` laisse les recettes d'équipe et de projet lancer leur commande `choices_from` |
 | `HUB_TRANSLATOR`, `HUB_MODEL` | Le traducteur et son modèle : voir [Traduire une recette](#traduire-une-recette) |
