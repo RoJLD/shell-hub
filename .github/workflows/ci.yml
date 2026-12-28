@@ -203,6 +203,28 @@ jobs:
           & $hub check
           & $hub shell-init pwsh | Out-Null
           & $hub doctor
+          scoop uninstall shell-hub
+      - name: Install it with winget and use it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python tools/packages.py winget out/hub-windows-x64.zip --to served/winget `
+            --at http://127.0.0.1:8765/hub-windows-x64.zip
+          winget validate --manifest served/winget
+          winget settings --enable LocalManifestFiles
+          $server = Start-Process python -ArgumentList '-m http.server 8765 --bind 127.0.0.1 -d served' -PassThru
+          winget install --manifest served/winget --accept-package-agreements --accept-source-agreements `
+            --disable-interactivity
+          Stop-Process $server.Id
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + `
+            [Environment]::GetEnvironmentVariable('Path', 'Machine')
+          (Get-Command hub).Source
+          $version = & "$env:pythonLocation\python.exe" tools/packages.py version
+          if ((hub --version) -ne "hub $version") { throw 'not the version just built' }
+          $env:HUB_HOME = "$env:RUNNER_TEMP\hub-winget"
+          hub init
+          hub check
       - uses: actions/upload-artifact@v7
         with:
           name: windows

@@ -180,3 +180,7 @@ pytest
 The work is cut into lots that move at the same time without touching the same files. The rules are in
 [CONTRIBUTING.md](CONTRIBUTING.md), the inventory in `notes/graph/nodes/`, the vision and the milestones in
 `docs/specs/2026-12-25-shell-hub-vision.md`.
+
+## Licence
+
+[MIT](LICENSE).

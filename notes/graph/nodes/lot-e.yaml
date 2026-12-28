@@ -15,7 +15,7 @@
    props: {lot: "E", ref: "E6", priority: P2}}
 - {id: wi-wider-secret-patterns, type: WorkItem, status: done, title: "Wider secret detection: common tokens, private keys, URLs with a password",
    props: {lot: "E", ref: "E7", priority: P2}}
-# E8: scoop is ready. winget waits for the owner: a licence for the project, and the agreement to publish there.
+# E8: scoop is ready. The winget files are made and tried in CI; sending them to microsoft/winget-pkgs waits for the owner.
 - {id: wi-winget-scoop, type: WorkItem, status: blocked, title: "winget and scoop packages",
    props: {lot: "E", ref: "E8", priority: P2}}
 - {id: wi-test-coverage, type: WorkItem, status: done, title: "Measure test coverage",
