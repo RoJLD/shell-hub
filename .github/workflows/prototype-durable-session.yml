@@ -1,0 +1,26 @@
+# Gate G2: a PowerShell session that outlives its window, on the two Windows consoles GitHub offers.
+name: prototype-durable-session
+
+on:
+  push:
+    paths: ["prototypes/durable_session/**", ".github/workflows/prototype-durable-session.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install pytest pytest-timeout pyte
+      - run: python -m pytest -v -rA --timeout 120 prototypes/durable_session
