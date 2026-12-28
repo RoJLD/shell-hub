@@ -7,4 +7,6 @@
 - `hub init` starts with the shell in use, includes zsh, and says when the Ctrl+G line is already in the profile.
   `hub doctor` says which profile loads it, and which picker is used without `fzf`.
 - `hub sync` no longer takes the help of a parameter named `token` for a secret.
+- In the window of Git Bash (mintty), Ctrl+G and every question of the hub no longer wait for ever without showing
+  anything.
 - `HUB_SHELL` with an unknown name is refused, and `hub history --recent` takes a number above 0 only.

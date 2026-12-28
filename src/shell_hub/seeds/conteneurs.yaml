@@ -118,3 +118,6 @@ recipes:
   variants:
     pwsh: wsl -l -v
     cmd: wsl -l -v
+  verified:
+  - pwsh
+  - cmd

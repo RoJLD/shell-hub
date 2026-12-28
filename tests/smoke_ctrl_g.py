@@ -21,7 +21,8 @@ from pathlib import Path
 
 # The same text in bash and in PowerShell. What it prints is not in the command: seeing it means the command ran.
 COMMAND = 'echo "zz$((40+2))"'
-RECIPE = f"- id: say-mark\n  intent: zzmarker unique words\n  variants:\n    any: '{COMMAND}'\n"
+CMD = "echo zz^42"  # the same for cmd, where ^ is not printed
+RECIPE = f"- id: say-mark\n  intent: zzmarker unique words\n  variants:\n    any: '{COMMAND}'\n    cmd: {CMD}\n"
 CODES = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[=>()][0-9A-Z]?")
 
 
@@ -80,11 +81,12 @@ class Terminal:
             self.listen(0.3)
 
 
-def walk(term: Terminal, load: str, wait: float) -> None:
+def walk(term: Terminal, load: str, wait: float, in_cmd: bool) -> None:
+    placed, ready = (CMD[5:], "echo rea^dy") if in_cmd else (COMMAND[6:16], "echo rea''dy")
     term.listen(wait)
     term.send(load + "\r")
     term.listen(wait)
-    term.send("echo rea''dy\r")
+    term.send(ready + "\r")
     term.wait_for("ready", 0, 60)
     term.listen(1)
     opened = len(term.seen)
@@ -99,7 +101,7 @@ def walk(term: Terminal, load: str, wait: float) -> None:
     print("the numbered list opened" if listed else "the picker opened" if built_in else "fzf opened")
     chosen = len(term.seen)
     term.send("1\r" if listed else "\r")
-    term.wait_for(COMMAND[6:16], chosen, 30)
+    term.wait_for(placed, chosen, 30)
     term.listen(3)
     assert "zz42" not in term.text(chosen), "the command ran before Enter was pressed"
     print("the command is on the line and has not run")
@@ -113,6 +115,7 @@ def main() -> int:
     parser.add_argument("--recipe", type=Path, help="only write the recipe to this file")
     parser.add_argument("--load", help="the line that loads the key binding")
     parser.add_argument("--wait", type=float, default=4, help="seconds given to the shell to start and to load")
+    parser.add_argument("--cmd", action="store_true", help="the shell is cmd")
     parser.add_argument("shell", nargs="*")
     args = parser.parse_args()
     if args.recipe:
@@ -121,7 +124,7 @@ def main() -> int:
         return 0
     term = Terminal(args.shell)
     try:
-        walk(term, args.load, args.wait)
+        walk(term, args.load, args.wait, args.cmd)
     except AssertionError as exc:
         print(f"FAILED: {exc}\n--- the terminal\n{term.text()[-3000:]}\n--- as received\n{term.seen[-1500:]!r}")
         return 1
