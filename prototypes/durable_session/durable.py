@@ -147,11 +147,14 @@ class Session:
                 self.leave(window)
             connection.close()
 
-    def end(self) -> None:
-        """Wait for the shell to end, then tell the window."""
+    def wait(self) -> int:
+        """The exit code of the shell, once it has ended and all it drew is sent."""
         code = self.console.wait()
         self.console.close()
         self.drained.wait(5)
+        return code
+
+    def say_ended(self, code: int) -> None:
         with self.lock:
             window = self.window
         if window:
@@ -181,8 +184,9 @@ def run_session(name: str, cols: int, rows: int, argv: list[str]) -> None:
     }))
     try:
         draft.rename(path)  # fails if the name was taken meanwhile
-        session.end()
-        path.unlink()
+        code = session.wait()
+        path.unlink()  # before the window hears of it, so that no one finds an ended session
+        session.say_ended(code)
     finally:
         draft.unlink(missing_ok=True)
 

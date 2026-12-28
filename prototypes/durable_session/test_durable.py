@@ -77,7 +77,7 @@ def test_powershell_outlives_its_window(shell):
 
 def test_git_bash_outlives_its_window():
     first = window(shell=GIT_BASH)
-    first.wait_for("$ ")
+    first.wait_for("$")
     first.type("kept=$((40+2)); echo pid=$$.\r")
     first.wait_for("pid=")
     first.settle()
@@ -170,6 +170,7 @@ def test_ctrl_c_stops_the_command_and_not_the_session():
     second.wait_for("Start-Sleep")
     second.settle()
     second.type("\x03")
+    wait_until(lambda: second.text().count("PS ") == 2)  # a console drops what is typed before that
     second.type("'still ' + 'here'\r")
     second.wait_for("still here", 10)
     second.close()

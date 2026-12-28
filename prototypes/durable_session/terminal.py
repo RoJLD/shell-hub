@@ -6,15 +6,21 @@ import threading
 import time
 
 import pyte
-
 from conpty import PseudoConsole
+
+
+class Screen(pyte.Screen):
+    def select_graphic_rendition(self, *attributes: int, private: bool = False) -> None:
+        """pyte 0.8 stops on the private form, which vim sends."""
+        if not private:
+            super().select_graphic_rendition(*attributes)
 
 
 class Terminal:
     """What Windows Terminal is for a tab: it holds the pseudoconsole, so closing it is closing the tab."""
 
     def __init__(self, argv: list[str], cols: int = 100, rows: int = 30):
-        self.screen = pyte.Screen(cols, rows)
+        self.screen = Screen(cols, rows)
         self.stream = pyte.ByteStream(self.screen)
         self.raw = b""
         self.arrived = threading.Event()
@@ -50,6 +56,7 @@ class Terminal:
 
     def settle(self, quiet: float = 0.7) -> None:
         """Wait until nothing is drawn any more."""
+        time.sleep(quiet)
         while self.arrived.is_set():
             self.arrived.clear()
             time.sleep(quiet)
