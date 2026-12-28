@@ -6,7 +6,7 @@ import argparse
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from .. import refused, translate
+from .. import refused, tldr, translate
 from ..messages import t
 from ..proposal import Review, review
 from ..store import (
@@ -109,7 +109,8 @@ def _one(args: argparse.Namespace) -> int:
 def _all(args: argparse.Namespace) -> int:
     target = args.to
     translator = args.with_ or translate.default_translator()
-    missing = [r for r in load_checked() if _lacks(r, target)]
+    # a tldr page brings many at once: each is asked for by its id
+    missing = [r for r in load_checked() if _lacks(r, target) and not tldr.imported(r)]
     if args.retry:
         for r in missing:
             refused.forget(r.id, target)

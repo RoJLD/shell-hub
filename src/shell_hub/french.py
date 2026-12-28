@@ -560,6 +560,36 @@ FRENCH = {
     "{name}: line {number}": "{name} : ligne {number}",
     "nothing sent, this looks like a secret:": "rien d'envoyé, ceci ressemble à un secret :",
     "the store": "le magasin",
+    # tldr
+    "make recipes of the tldr pages you name": "fait des recettes des pages tldr que tu nommes",
+    "a command, or a subcommand as git-commit; none lists the imported pages":
+        "une commande, ou une sous-commande comme git-commit ; sans rien, liste les pages importées",
+    "language of the pages (default: the one of the hub)": "langue des pages (par défaut : celle du hub)",
+    "remove the recipes of these pages": "retire les recettes de ces pages",
+    "read what two pages would bring": "lire ce que deux pages apporteraient",
+    "the French page, the English one where there is none": "la page française, ou l'anglaise quand il n'y en a pas",
+    "the pages imported so far": "les pages déjà importées",
+    "{name}: not the name of a tldr page": "{name} : pas le nom d'une page tldr",
+    "cannot read the tldr pages: {url} answered {code}": "impossible de lire les pages tldr : {url} a répondu {code}",
+    "cannot read the tldr pages: {exc}": "impossible de lire les pages tldr : {exc}",
+    "Adapted from tldr-pages, by its contributors, CC BY 4.0 ({license}): {page}":
+        "Adaptée de tldr-pages, par ses contributeurs, CC BY 4.0 ({license}) : {page}",
+    "{count} tldr pages imported, in {folder}": "{count} pages tldr importées, dans {folder}",
+    "no tldr page imported yet: `hub tldr tar` takes the one of tar":
+        "aucune page tldr importée : `hub tldr tar` prend celle de tar",
+    "{page}: removed": "{page} : retirée",
+    "{page}: not imported": "{page} : pas importée",
+    "name at least one page": "nomme au moins une page",
+    "{page}: no such tldr page (the page of a subcommand is written git-commit)":
+        "{page} : pas de page tldr à ce nom (celle d'une sous-commande s'écrit git-commit)",
+    "{page}: {count} examples left out, the hub cannot hold them as commands":
+        "{page} : {count} exemples écartés, le hub ne peut pas les garder comme commandes",
+    "{page}: this page sends to {others}": "{page} : cette page renvoie à {others}",
+    "{count} recipes would be imported": "{count} recettes seraient importées",
+    "{count} recipes imported; none is verified here yet":
+        "{count} recettes importées ; aucune n'est encore vérifiée ici",
+    "From tldr-pages, by its contributors, under CC BY 4.0: {url}":
+        "Tirées de tldr-pages, par ses contributeurs, sous CC BY 4.0 : {url}",
     # translate
     "  [{target}] proposed:": "  [{target}] proposition :",
     "[y]es, [n]o and never again, [Enter] later": "[o]ui, [n]on et plus jamais, [Entrée] plus tard",

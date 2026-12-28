@@ -107,6 +107,11 @@ EXAMPLES = {
         ("hub translate tail-follow --to cmd --with 'ollama run mistral'", "with a local model"),
         ("hub translate --all --to cmd", "everything cmd lacks, answered one by one"),
     ),
+    "tldr": (
+        ("hub tldr tar git-commit --dry-run", "read what two pages would bring"),
+        ("hub tldr tar --lang fr", "the French page, the English one where there is none"),
+        ("hub tldr", "the pages imported so far"),
+    ),
     "update": (
         ("hub update --check", "is there a newer version"),
         ("hub update", "install it, then run hub init once"),
