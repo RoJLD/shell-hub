@@ -1,19 +1,22 @@
 """Keeps each command of a session, its exit code and its output, from the bytes the console draws.
 
-The shell says where a command starts and ends with OSC marks, that terminals ignore or use for themselves:
+The shell says where a command starts and ends (shell/session.ps1 and session.bash), in OSC sequences that carry the
+mark of the session. A file shown with `cat` cannot invent a command: it does not know the mark.
 
-    ESC ] 633;E;<command> BEL    what was typed, `\\`, `;` and control characters written \\\\, \\x3b, \\x0a
-    ESC ] 133;C;aid=hub BEL      its output starts
-    ESC ] 133;D;<code>;aid=hub BEL    it ended
-    ESC ] 9;9;<folder> BEL       the current folder
-
-`aid=hub` tells these marks from those a profile may already send for its terminal.
+    ESC ] 7734;<mark>;b;<base64> BEL         what was typed, from PowerShell
+    ESC ] 7734;<mark>;e;<text> BEL           the same from bash, with `\\` and control characters written \\\\ and \\x0a
+    ESC ] 7734;<mark>;n;<spaces>;<text> BEL  bash did not add the line to its history: this is the one before, and
+                                             the prompt ends with that many spaces
+    ESC ] 133;C;aid=<mark> BEL               its output starts
+    ESC ] 133;D;<code>;aid=<mark> BEL        it ended
+    ESC ] 7733;<mark>;<folder>;<venv> BEL    where the shell is, read by shells.py too
 
 `feed` is called by the thread that reads the console, and only puts the bytes aside: another thread does the work.
 """
 
 from __future__ import annotations
 
+import base64
 import re
 import sys
 import threading
@@ -25,7 +28,6 @@ from . import private
 from .outputs import Outputs, keep_days, outputs_file
 from .screen import Screen
 
-OURS = "aid=hub"
 WAITING = 32 * 1024 * 1024  # bytes put aside before some are dropped
 EVERY = 10.0  # seconds between two looks at a command that goes on
 PURGE_EVERY = 3600.0
@@ -37,14 +39,26 @@ _ESCAPED = re.compile(r"\\(\\|x[0-9a-fA-F]{2})")
 
 def unescape(text: str) -> str:
     text = _ESCAPED.sub(lambda m: "\\" if m[1] == "\\" else chr(int(m[1][1:], 16)), text)
-    # A pasted command can hold sequences: shown again, they would act on the terminal.
+    return _plain(text)
+
+
+def _plain(text: str) -> str:
+    """A pasted command can hold sequences: shown again, they would act on the terminal."""
     return _CONTROL.sub("", text.replace("\r\n", "\n").replace("\r", "\n"))
 
 
+def _decoded(text: str) -> str:
+    try:
+        return base64.b64decode(text, validate=True).decode("utf-8", "replace")
+    except ValueError:
+        return ""
+
+
 class Recorder:
-    def __init__(self, name: str, session_id: str, command: list[str], cols: int, rows: int, *,
+    def __init__(self, name: str, session_id: str, command: list[str], cols: int, rows: int, mark: str, *,
                  path: Path | None = None):
         self.name, self.session_id, self.shell = name, session_id, command
+        self._mark = mark
         self._path = path or outputs_file()
         self._folder = ""
         self._typed: str | None = None
@@ -53,7 +67,7 @@ class Recorder:
         self._drawn = False  # something came since the last look
         self._look = 0.0
         self._screen = Screen(cols, rows, self._osc)
-        self._waiting: list[bytes | tuple[int, int]] = []
+        self._waiting: list[bytes | str | tuple[int, int]] = []
         self._size = 0
         self._closing = False
         self._code: int | None = None
@@ -80,6 +94,13 @@ class Recorder:
             return
         with self._wake:
             self._waiting.append((cols, rows))
+            self._wake.notify()
+
+    def rename(self, name: str) -> None:
+        if not self._thread:
+            return
+        with self._wake:
+            self._waiting.append(name)
             self._wake.notify()
 
     def close(self, code: int | None = None) -> None:
@@ -126,6 +147,9 @@ class Recorder:
             for item in waiting:
                 if isinstance(item, tuple):
                     self._screen.resize(*item)
+                elif isinstance(item, str):
+                    self.name = item
+                    self._outputs.rename(self.session_id, item)
                 else:
                     self._drawn = True
                     self._screen.feed(item)
@@ -140,20 +164,32 @@ class Recorder:
                 self._look = now + max(EVERY, 50 * (time.monotonic() - now))
 
     def _osc(self, text: str) -> None:
-        kind, _, rest = text.partition(";")
-        if kind == "633" and rest.startswith("E;"):
-            self._typed = unescape(rest[2:])
-        elif kind == "9" and rest.startswith("9;"):
-            self._folder = _CONTROL.sub("", rest[2:]).strip('"')
-        elif kind == "133":
-            mark, *options = rest.split(";")
-            if OURS not in options:
-                return
+        kind, *parts = text.split(";")
+        if kind == "7734" and len(parts) >= 3 and parts[0] == self._mark:
+            self._typed = self._command(parts[1], ";".join(parts[2:]))
+        elif kind == "7733" and len(parts) == 3 and parts[0] == self._mark:
+            self._folder = _CONTROL.sub("", _decoded(parts[1]))
+        elif kind == "133" and len(parts) >= 2 and parts[-1] == f"aid={self._mark}":
+            mark, *options = parts
             if mark == "C":
                 self._started()
             elif mark == "D" and self._running is not None:
                 code = options[0]
                 self._ended(int(code) if re.fullmatch(r"-?\d{1,10}", code) else None)
+
+    def _command(self, how: str, text: str) -> str | None:
+        if how == "b":
+            return _plain(_decoded(text))
+        if how == "e":
+            return unescape(text)
+        # Left out of the history: because it starts with a space, or because it is the same as the one before?
+        spaces, _, before = text.partition(";")
+        before = unescape(before)
+        line = self._screen.line_before()
+        prompt = line.removesuffix(before)
+        if not before or len(prompt) == len(line) or len(prompt) - len(prompt.rstrip(" ")) > int(spaces or 0):
+            return None
+        return before
 
     def _started(self) -> None:
         if self._running is not None:  # its end was not seen

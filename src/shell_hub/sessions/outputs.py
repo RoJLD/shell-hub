@@ -9,14 +9,14 @@ from __future__ import annotations
 import os
 import sqlite3
 import time
+import unicodedata
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+from ..errors import StoreError
 from ..messages import t
-from ..search import norm
-from ..store import StoreError
 from .private import HIDDEN
 
 DAY = 86400
@@ -74,6 +74,12 @@ def keep_days() -> float:
     if not 0 <= days < 100_000:
         raise StoreError(t("HUB_OUTPUT_DAYS is {text}: it takes a number of days, 0 to keep nothing", text=text))
     return days
+
+
+def norm(text: str) -> str:
+    """Lowercase, accents removed. As in search.py, which needs PyYAML: the process of a session does without it."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).lower()
 
 
 def folded(text: str) -> str | None:

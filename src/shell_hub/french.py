@@ -775,4 +775,59 @@ FRENCH = {
     "then paste this in it; if it already holds widgets, add only the \"hub\" entry beside them.":
         "Rien n'a été écrit. Dans un terminal de Wave, ouvre le fichier avec : wsh editconfig widgets.json\n"
         "puis colles-y ceci ; s'il contient déjà des widgets, ajoute seulement l'entrée « hub » à côté d'eux.",
+    # sessions
+    "shells that go on when their window is closed (Windows)":
+        "des shells qui continuent quand leur fenêtre est fermée (Windows)",
+    "the sessions, and what each is doing (the default)": "les sessions et l'état de chacune (par défaut)",
+    "open a session, or find it again; F12 leaves it without ending it":
+        "ouvre une session, ou la retrouve ; F12 la quitte sans l'arrêter",
+    "default: the name of the current folder": "par défaut : le nom du dossier courant",
+    "default: the shell you are in": "par défaut : le shell où tu es",
+    "another program to run, after the name and --": "un autre programme à lancer, après le nom et --",
+    "close the window of a session, which goes on": "ferme la fenêtre d'une session, qui continue",
+    "default: the session you are in": "par défaut : la session où tu es",
+    "give a session another name": "donne un autre nom à une session",
+    "end sessions, with the programs that run in them": "arrête des sessions, avec les programmes qui y tournent",
+    "a session named after this folder, in the shell you are in":
+        "une session au nom de ce dossier, dans le shell où tu es",
+    "Git Bash, under a name you choose": "Git Bash, sous un nom choisi",
+    "a program instead of a shell": "un programme au lieu d'un shell",
+    "what runs, and what a restart stopped": "ce qui tourne, et ce qu'un redémarrage a arrêté",
+    "end it for good": "l'arrête pour de bon",
+    "{count} min": "{count} min",
+    "{count} h": "{count} h",
+    "{count} days": "{count} jours",
+    "open": "ouverte",
+    "waiting": "en attente",
+    "stopped": "arrêtée",
+    "hub sessions is for Windows; on Linux and macOS, tmux does this":
+        "hub sessions est pour Windows ; sous Linux et macOS, tmux fait cela",
+    "no session {name}: see hub sessions": "pas de session {name} : voir hub sessions",
+    "no session; to open one here: hub sessions open": "aucune session ; pour en ouvrir une ici : hub sessions open",
+    "a session is already called {name}": "une session s'appelle déjà {name}",
+    "{shell} was not found on this computer": "{shell} est introuvable sur cet ordinateur",
+    "a session cannot open in the window of Git Bash: use Git Bash in Windows Terminal":
+        "une session ne peut pas s'ouvrir dans la fenêtre de Git Bash : utilise Git Bash dans Windows Terminal",
+    "you are in the session {name}: leave it first, with F12":
+        "tu es dans la session {name} : quitte-la d'abord, avec F12",
+    "{name} already runs: open it without a shell, or choose another name":
+        "{name} tourne déjà : ouvre-la sans préciser de shell, ou choisis un autre nom",
+    "you are in no session: give the name of the one to detach":
+        "tu n'es dans aucune session : donne le nom de celle à détacher",
+    "this session was opened as administrator: reach it from an administrator window":
+        "session ouverte en administrateur : rejoins-la depuis une fenêtre administrateur",
+    "this session does not answer (process {pid})": "cette session ne répond pas (processus {pid})",
+    "something else answers in place of this session": "autre chose répond à la place de cette session",
+    "{name!r} cannot name a session: use letters, digits, - and _":
+        "{name!r} ne peut pas nommer une session : utilise des lettres, des chiffres, - et _",
+    "{file} is damaged: delete it to forget this session": "{file} est abîmé : supprime-le pour oublier cette session",
+    "see {file}": "voir {file}",
+    "the session did not start: {reason}": "la session n'a pas démarré : {reason}",
+    "open a session from a terminal window": "ouvre une session depuis une fenêtre de terminal",
+    "[{name} goes on. To find it again: hub sessions open {name}]":
+        "[{name} continue. Pour la retrouver : hub sessions open {name}]",
+    "[{name} ended, exit code {code}]": "[{name} est terminée, code de sortie {code}]",
+    "[{name} was opened in another window]": "[{name} a été ouverte dans une autre fenêtre]",
+    "[{name} was lost: its process is gone. To start it again in its folder: hub sessions open {name}]":
+        "[{name} est perdue : son processus a disparu. Pour la relancer dans son dossier : hub sessions open {name}]",
 }

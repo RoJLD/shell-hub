@@ -129,6 +129,13 @@ class Screen:
             lines.pop()
         return Written(lines, len(head), self._kept.lost)
 
+    def line_before(self) -> str:
+        """The line above the cursor, whole even if the window cut it."""
+        first = last = self.y - 1
+        while first > 0 and self.rows[first - 1].goes_on:
+            first -= 1
+        return _joined(self.rows[first:last + 1])[-1] if last >= 0 else ""
+
     def end(self) -> None:
         self._start = None
         self._kept = Kept()

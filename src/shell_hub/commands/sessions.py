@@ -1,0 +1,231 @@
+"""hub sessions: shells that go on when their window is closed, on Windows."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+
+from ..messages import t
+from ..sessions import shells
+from ..sessions.places import State, checked, forget, name_for, names, read_state, state_file, write_state
+from ..store import StoreError
+from ._common import in_git_bash_window
+
+
+def _on_windows() -> None:
+    if sys.platform != "win32":
+        raise StoreError(t("hub sessions is for Windows; on Linux and macOS, tmux does this"))
+
+
+def _ago(seconds: float) -> str:
+    minutes = max(0, int(seconds // 60))
+    if minutes < 60:
+        return t("{count} min", count=minutes)
+    if minutes < 48 * 60:
+        return t("{count} h", count=minutes // 60)
+    return t("{count} days", count=minutes // (24 * 60))
+
+
+def _no_session(name: str) -> StoreError:
+    return StoreError(t("no session {name}: see hub sessions", name=name))
+
+
+def _my_session() -> str | None:
+    """The session this command is typed in."""
+    if sys.platform != "win32":
+        return None
+    from ..sessions.system import ancestors
+
+    above = {pid for pid, _ in ancestors()}
+    for name in names():
+        state = read_state(name)
+        if state and state.holder in above:
+            return name
+    return None
+
+
+def _my_shell() -> str:
+    """The shell this command is typed in, when a session can run it."""
+    if sys.platform == "win32":
+        from ..sessions.system import ancestors
+
+        for _, program in ancestors():
+            if program.removesuffix(".exe") in ("pwsh", "powershell", "bash"):
+                return program.removesuffix(".exe")
+    return "pwsh" if shutil.which("pwsh") else "powershell"
+
+
+def _status(state: State) -> str:
+    if sys.platform != "win32":
+        return ""
+    from ..sessions.channel import INFO, connect
+
+    try:
+        connection = connect(state)
+        if not connection:
+            return t("stopped")
+        with connection:
+            connection.send_bytes(INFO)
+            return t("open") if json.loads(connection.recv_bytes())["attached"] else t("waiting")
+    except EOFError:
+        return t("stopped")
+    except StoreError as exc:
+        return str(exc)
+
+
+def cmd_list(args: argparse.Namespace) -> int:
+    _on_windows()
+    rows = []
+    mine = _my_session()
+    for name in names():
+        try:
+            state = read_state(name)
+        except StoreError as exc:
+            print(f"hub: {exc}", file=sys.stderr)
+            continue
+        if state:
+            rows.append((f"{name} *" if name == mine else name, _status(state), _ago(time.time() - state.started),
+                         state.shell or subprocess.list2cmdline(state.command), state.folder))
+    if not rows:
+        print(t("no session; to open one here: hub sessions open"))
+        return 0
+    widths = [max(len(row[i]) for row in rows) for i in range(4)]
+    for row in rows:
+        print("  ".join([*(cell.ljust(width) for cell, width in zip(row, widths, strict=False)), row[4]]).rstrip())
+    return 0
+
+
+def _wanted(args: argparse.Namespace) -> State:
+    """The session to start: the one a restart left, else a new one."""
+    before = read_state(args.name)
+    if before and not args.shell and not args.program:
+        before.id, before.started = uuid.uuid4().hex, time.time()
+        return before
+    shell = "" if args.program else args.shell or _my_shell()
+    command = args.program or [shells.program(shell)]
+    if not shell and not shutil.which(command[0]):
+        raise StoreError(t("{shell} was not found on this computer", shell=command[0]))
+    return State(id=uuid.uuid4().hex, shell=shell, command=command, folder=os.getcwd(),
+                 venv=os.environ.get("VIRTUAL_ENV", ""), started=time.time(), address="", key="", holder=0)
+
+
+def cmd_open(args: argparse.Namespace) -> int:
+    _on_windows()
+    if sys.platform != "win32":
+        return 2
+    from ..sessions.start import reach, start
+    from ..sessions.window import Console, attach
+
+    args.name = checked(args.name or name_for(os.getcwd()))
+    if in_git_bash_window():
+        raise StoreError(t("a session cannot open in the window of Git Bash: use Git Bash in Windows Terminal"))
+    if mine := _my_session():
+        raise StoreError(t("you are in the session {name}: leave it first, with F12", name=mine))
+    console = Console()
+    connection = reach(args.name)
+    if connection and (args.shell or args.program):
+        connection.close()
+        raise StoreError(t("{name} already runs: open it without a shell, or choose another name", name=args.name))
+    if not connection:
+        wanted = _wanted(args)
+        connection = start(args.name, wanted, console.size())
+    return attach(connection, args.name, console)
+
+
+def cmd_detach(args: argparse.Namespace) -> int:
+    _on_windows()
+    if sys.platform != "win32":
+        return 2
+    from ..sessions.channel import DETACH
+    from ..sessions.start import reach
+
+    name = args.name or _my_session()
+    if not name:
+        raise StoreError(t("you are in no session: give the name of the one to detach"))
+    connection = reach(name)
+    if not connection:
+        raise _no_session(name)
+    with connection:
+        connection.send_bytes(DETACH)
+        connection.recv_bytes()
+    return 0
+
+
+def cmd_rename(args: argparse.Namespace) -> int:
+    _on_windows()
+    if sys.platform != "win32":
+        return 2
+    from ..sessions.channel import RENAME, connect
+
+    state = read_state(args.name)
+    if not state:
+        raise _no_session(args.name)
+    taken = StoreError(t("a session is already called {name}", name=checked(args.new)))
+    connection = connect(state)
+    if connection:
+        with connection:
+            connection.send_bytes(RENAME + args.new.encode())
+            if not connection.recv_bytes():
+                raise taken
+        return 0
+    if args.new.lower() != args.name.lower() and state_file(args.new).exists():
+        raise taken
+    forget(args.name)
+    write_state(args.new, state)
+    return 0
+
+
+def cmd_close(args: argparse.Namespace) -> int:
+    _on_windows()
+    if sys.platform != "win32":
+        return 2
+    from ..sessions.channel import KILL, connect
+
+    code = 0
+    for name in args.name:
+        state = read_state(name)
+        if not state:
+            print(f"hub: {_no_session(name)}", file=sys.stderr)
+            code = 2
+            continue
+        connection = connect(state)
+        if not connection:
+            forget(name)
+            continue
+        with connection:
+            connection.send_bytes(KILL)
+            deadline = time.monotonic() + 20
+            while (now := read_state(name)) and now.id == state.id:
+                if time.monotonic() > deadline:
+                    raise StoreError(t("this session does not answer (process {pid})", pid=state.holder))
+                time.sleep(0.05)
+    return code
+
+
+def register(sub) -> None:
+    p = sub.add_parser("sessions", help="shells that go on when their window is closed (Windows)")
+    p.set_defaults(run=cmd_list)
+    actions = p.add_subparsers(dest="action")
+    q = actions.add_parser("list", help="the sessions, and what each is doing (the default)")
+    q.set_defaults(run=cmd_list)
+    q = actions.add_parser("open", help="open a session, or find it again; F12 leaves it without ending it")
+    q.add_argument("name", nargs="?", help="default: the name of the current folder")
+    q.add_argument("--shell", choices=shells.SHELLS, help="default: the shell you are in")
+    q.add_argument("program", nargs="*", metavar="COMMAND", help="another program to run, after the name and --")
+    q.set_defaults(run=cmd_open)
+    q = actions.add_parser("detach", help="close the window of a session, which goes on")
+    q.add_argument("name", nargs="?", help="default: the session you are in")
+    q.set_defaults(run=cmd_detach)
+    q = actions.add_parser("rename", help="give a session another name")
+    q.add_argument("name")
+    q.add_argument("new")
+    q.set_defaults(run=cmd_rename)
+    q = actions.add_parser("close", help="end sessions, with the programs that run in them")
+    q.add_argument("name", nargs="+")
+    q.set_defaults(run=cmd_close)

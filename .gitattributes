@@ -1,0 +1,4 @@
+# Shell scripts are read as files by bash, which takes a carriage return as part of a word.
+*.bash text eol=lf
+*.zsh text eol=lf
+*.fish text eol=lf

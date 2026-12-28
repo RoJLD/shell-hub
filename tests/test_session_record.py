@@ -1,5 +1,6 @@
 """What a session leaves behind it: each command, its exit code, its output, and no secret."""
 
+import base64
 import sqlite3
 import time
 
@@ -14,12 +15,24 @@ from shell_hub.store import StoreError
 TOKEN = "ghp_" + "a1B2" * 9
 
 
+MARK = "0f" * 16
+
+
+def end(code=0):
+    return f"\x1b]133;D;{code};aid={MARK}\x07"
+
+
+def begun(*command):
+    """The same, while it runs."""
+    return run(*command)[:-len(end())]
+
+
 def run(command, output="", code=0, folder=None):
     """What the console draws for one command, marks included."""
-    typed = command.replace("\\", "\\\\").replace(";", "\\x3b").replace("\n", "\\x0a")
-    text = f"\x1b]9;9;{folder}\x07" if folder else ""
-    text += f"$ \x1b]633;E;{typed}\x07\r\n\x1b]133;C;aid=hub\x07"
-    text += output.replace("\n", "\r\n") + f"\x1b]133;D;{code};aid=hub\x07"
+    typed = base64.b64encode(command.encode()).decode()
+    text = f"\x1b]7733;{MARK};{base64.b64encode(folder.encode()).decode()};\x07" if folder else ""
+    text += f"$ \r\n\x1b]7734;{MARK};b;{typed}\x07\x1b]133;C;aid={MARK}\x07"
+    text += output.replace("\n", "\r\n") + end(code)
     return text.encode()
 
 
@@ -34,7 +47,7 @@ def recorded(path):
     opened = []
 
     def record_all(*pieces, name="work", code=None, size=(80, 24)):
-        recorder = Recorder(name, f"{name}-1", ["pwsh"], *size, path=path)
+        recorder = Recorder(name, f"{name}-1", ["pwsh"], *size, MARK, path=path)
         for piece in pieces:
             recorder.feed(piece)
         recorder.close(code)
@@ -70,7 +83,7 @@ def test_marks_of_others_do_not_count(recorded):
 
 
 def test_a_session_that_ends_during_a_command(recorded):
-    outputs = recorded(run("exit 3")[:-18], code=3)
+    outputs = recorded(begun("exit 3"), code=3)
     [only] = outputs.find()
     assert (only.code, only.closed) == (3, 1)
 
@@ -79,8 +92,30 @@ def test_what_starts_with_a_space_is_not_kept(recorded):
     assert recorded(run(" secret stuff", "x\n"), run("hub output npm", "x\n")).find() == []
 
 
+@pytest.mark.parametrize("line, spaces, kept", [
+    ("$ ls -la", 1, True), ("$  ls -la", 1, False), ("me@pc:~$ ls -la", 1, True), (">ls -la", 0, True),
+    ("$ ls -lah", 1, False),
+])
+def test_a_line_bash_left_out_of_its_history(recorded, line, spaces, kept):
+    """The same as the one before, or typed after a space so as not to be remembered?"""
+    said = f"\x1b]7734;{MARK};n;{spaces};ls -la\x07\x1b]133;C;aid={MARK}\x07x\r\n{end()}"
+    outputs = recorded(f"{line}\r\n{said}".encode())
+    assert [done.command for done in outputs.find()] == (["ls -la"] if kept else [])
+
+
+def test_a_renamed_session_takes_its_commands_along(path):
+    recorder = Recorder("work", "1", ["pwsh"], 80, 24, MARK, path=path)
+    recorder.feed(run("ls"))
+    recorder.rename("play")
+    recorder.feed(run("cd"))
+    recorder.close(0)
+    outputs = Outputs(path)
+    assert [done.session for done in outputs.find()] == ["play", "play"]
+    outputs.close()
+
+
 def test_a_pasted_sequence_is_not_kept(recorded):
-    outputs = recorded(b"\x1b]633;E;echo a\\x1b[31mb\\x07\x07\r\n\x1b]133;C;aid=hub\x07\x1b]133;D;0;aid=hub\x07")
+    outputs = recorded(run("echo a\x1b[31mb\x07"))
     assert outputs.find()[0].command == "echo a[31mb"
 
 
@@ -108,8 +143,8 @@ def test_no_secret_reaches_the_disk(recorded, path):
 
 def test_a_command_that_goes_on_is_already_kept(path, monkeypatch):
     monkeypatch.setattr(record, "EVERY", 0.05)
-    recorder = Recorder("work", "1", ["pwsh"], 80, 24, path=path)
-    recorder.feed(run("npm run dev", f"ready on port 3000\nmore\n{TOKEN[:9]}")[:-18])
+    recorder = Recorder("work", "1", ["pwsh"], 80, 24, MARK, path=path)
+    recorder.feed(begun("npm run dev", f"ready on port 3000\nmore\n{TOKEN[:9]}"))
     deadline = time.monotonic() + 10
     outputs = None
     while time.monotonic() < deadline:
@@ -127,7 +162,7 @@ def test_a_command_that_goes_on_is_already_kept(path, monkeypatch):
 
 def test_a_record_that_fails_does_not_stop_the_session(tmp_path, capsys):
     (tmp_path / "records").write_text("a file where the folder should be")
-    recorder = Recorder("work", "1", ["pwsh"], 80, 24, path=tmp_path / "records" / "outputs.db")
+    recorder = Recorder("work", "1", ["pwsh"], 80, 24, MARK, path=tmp_path / "records" / "outputs.db")
     for _ in range(100):
         recorder.feed(run("ls", "x\n"))
         recorder.resize(90, 20)
@@ -136,13 +171,13 @@ def test_a_record_that_fails_does_not_stop_the_session(tmp_path, capsys):
 
 def test_nothing_is_kept_when_asked(path, monkeypatch):
     monkeypatch.setenv("HUB_OUTPUT_DAYS", "0")
-    recorder = Recorder("work", "1", ["pwsh"], 80, 24, path=path)
+    recorder = Recorder("work", "1", ["pwsh"], 80, 24, MARK, path=path)
     recorder.feed(run("ls", "x\n"))
     recorder.close(0)
     assert not path.exists()
     monkeypatch.setenv("HUB_OUTPUT_DAYS", "a week")
     with pytest.raises(StoreError, match="number of days"):
-        Recorder("work", "1", ["pwsh"], 80, 24, path=path)
+        Recorder("work", "1", ["pwsh"], 80, 24, MARK, path=path)
 
 
 # --- Kept for a time ---
@@ -214,7 +249,7 @@ def test_the_lines_that_match_best_come_first():
 
 
 def test_two_sessions_write_at_the_same_time(path):
-    recorders = [Recorder(f"s{i}", str(i), ["pwsh"], 80, 24, path=path) for i in range(4)]
+    recorders = [Recorder(f"s{i}", str(i), ["pwsh"], 80, 24, MARK, path=path) for i in range(4)]
     for recorder in recorders:
         for i in range(25):
             recorder.feed(run(f"command {i}", "out\n" * 50))
