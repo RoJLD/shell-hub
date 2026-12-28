@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from .. import profiles
 from ..messages import t
 from ..store import (
     Recipe,
@@ -19,6 +20,7 @@ from ..store import (
     store_dir,
     write_marks,
 )
+from ._common import detect_shell
 
 # Fingerprints of every seed recipe that hub 0.1 to 0.3 copied into the store. Seeds are read from the package
 # since then, so this list never grows.
@@ -97,8 +99,15 @@ def cmd_init(args: argparse.Namespace) -> int:
     print(t("{folder}: your recipes; the {count} seed recipes are read from the installed hub", folder=target,
             count=len(seeds)))
     print(t("keep it in a private git repo:   hub sync init --remote <address>"))
-    print(t("PowerShell:       add to $PROFILE:   Invoke-Expression (& hub shell-init pwsh | Out-String)"))
-    print(t("bash (Git Bash, WSL): add to ~/.bashrc:  eval \"$(hub shell-init bash)\""))
+    print(t("\nCtrl+G opens the picker once this line is in the profile of your shell, from the next terminal on:"))
+    used = detect_shell()
+    for shell in sorted(profiles.LINES, key=lambda s: s != used):  # the one in use first, then those found here
+        if shell != used and not profiles.here(shell):
+            continue
+        if shell in profiles.FIRST:
+            print("  " + t("{shell}, once: {line}", shell=shell, line=profiles.FIRST[shell]))
+        there = " " + t("(already there)") if profiles.loaded_from(shell) else ""
+        print(f"  {shell:<5} {profiles.NAMES[shell]:<26} {profiles.LINES[shell]}{there}")
     return 0
 
 

@@ -109,6 +109,15 @@ def test_a_secret_is_never_committed_nor_shown(remote, machine, capsys, text):
     assert git(one, "rev-parse", "HEAD") != head
 
 
+def test_the_help_of_a_parameter_named_token_is_not_a_secret(remote, machine):
+    one = machine("one")
+    assert main(["sync", "init", "--remote", str(remote)]) == 0
+    (one / "recipes" / "local.yaml").write_text(
+        "- {id: call, intent: i, variants: {any: 'x {{token}}'}, params: {token: {help: Valeur du jeton}}}\n",
+        encoding="utf-8")
+    assert main(["sync"]) == 0
+
+
 def test_a_secret_left_in_the_history_is_not_sent(remote, machine, capsys):
     one = machine("one")
     assert main(["sync", "init", "--remote", str(remote)]) == 0

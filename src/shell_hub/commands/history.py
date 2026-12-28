@@ -9,6 +9,7 @@ import sys
 import time
 from pathlib import Path
 
+from .. import danger as effects
 from .. import guess, history
 from ..messages import t
 from ..secrets import looks_secret
@@ -97,7 +98,7 @@ def _add(tty: Tty, commands: list[history.Seen], shell: str, limit: int, recipes
     recipe_id = tty.ask(t("id [{proposed}]: ", proposed=proposed))
     if recipe_id is None:
         return 1
-    danger = guess.dangerous(command)
+    danger = bool(effects.guess(command, shell))
     answer = tty.ask(t("Does it delete or overwrite? [Y/n] ") if danger else t("Does it delete or overwrite? [y/N] "))
     if answer is None:
         return 1
@@ -147,6 +148,12 @@ def _zoxide(places: list[history.Seen], shell: str) -> int:
     print(t("{count} folders, {skipped} left out (relative, or not on this machine). Nothing was run: paste these "
             "lines to teach them to zoxide (0.9.8 or later)", count=len(found), skipped=skipped), file=sys.stderr)
     return 0 if found else 1
+
+
+def _positive(text: str) -> int:
+    if not text.isdecimal() or int(text) < 1:
+        raise argparse.ArgumentTypeError(t("{text} is not a number above 0", text=text))
+    return int(text)
 
 
 def cmd_history(args: argparse.Namespace) -> int:
@@ -224,7 +231,7 @@ def register(sub) -> None:
     p.add_argument("--min-count", type=int, default=2)
     p.add_argument("--sort", choices=("score", "count", "recent"), default="score",
                    help="score: often and still in use (default); count: most often; recent: last used first")
-    p.add_argument("--recent", type=int, metavar="LINES", help="read only the last LINES of the file")
+    p.add_argument("--recent", type=_positive, metavar="LINES", help="read only the last LINES of the file")
     p.add_argument("--since", type=float, metavar="DAYS", help="only the last DAYS, when the shell writes dates")
     p.add_argument("--places", type=int, default=8, help="how many folders to show")
     p.add_argument("--tools", action="store_true", help="show the lines left out as written by tools")

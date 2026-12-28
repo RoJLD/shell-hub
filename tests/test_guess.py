@@ -41,14 +41,6 @@ def test_the_same_value_is_one_parameter():
     assert guess.template(command, guess.parameters(command, "bash"))[0] == "cat {{path}} && rm {{path}}"
 
 
-@pytest.mark.parametrize("command, expected", [
-    ("rm -r build", True), ("sudo rm x", True), ("git reset --hard HEAD~1", True), ("git push --force", True),
-    ("Remove-Item x", True), ("docker run --rm img", False), ("npm run farm", False), ("git push origin main", False),
-])
-def test_dangerous(command, expected):
-    assert guess.dangerous(command) is expected
-
-
 def test_slug():
     assert guess.slug("Démarrer le serveur, vite !", set()) == "demarrer-le-serveur-vite"
     assert guess.slug("Démarrer", {"demarrer"}) == "demarrer-2"

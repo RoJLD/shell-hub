@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+import yaml
 
 spec = importlib.util.spec_from_file_location("packages", Path(__file__).parent.parent / "tools" / "packages.py")
 packages = importlib.util.module_from_spec(spec)
@@ -40,6 +41,19 @@ def test_the_scoop_manifest_names_the_zip_of_the_release(root):
     manifest = packages.scoop(zipped, root=root)
     assert manifest["url"].endswith("/releases/download/v0.4.0/hub-windows-x64.zip")
     assert manifest["hash"] == hashlib.sha256(b"zip").hexdigest() and manifest["version"] == "0.4.0"
+
+
+def test_the_winget_files_name_the_zip_of_the_release(root):
+    zipped = root / "hub-windows-x64.zip"
+    zipped.write_bytes(b"zip")
+    files = {name: yaml.safe_load(text) for name, text in packages.winget(zipped, root=root).items()}
+    assert sorted(files) == ["RoJLD.ShellHub.installer.yaml", "RoJLD.ShellHub.locale.en-US.yaml", "RoJLD.ShellHub.yaml"]
+    assert {(f["PackageIdentifier"], f["PackageVersion"]) for f in files.values()} == {("RoJLD.ShellHub", "0.4.0")}
+    held = files["RoJLD.ShellHub.installer.yaml"]
+    assert held["Installers"][0]["InstallerUrl"].endswith("/releases/download/v0.4.0/hub-windows-x64.zip")
+    assert held["Installers"][0]["InstallerSha256"] == hashlib.sha256(b"zip").hexdigest().upper()
+    assert held["NestedInstallerFiles"][0]["RelativeFilePath"] == "hub\\hub.exe"
+    assert files["RoJLD.ShellHub.locale.en-US.yaml"]["License"] == "MIT"
 
 
 def test_this_repository_can_be_released():

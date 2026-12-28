@@ -45,6 +45,9 @@ un dépôt git privé : `hub sync init --remote <adresse>`.
 | PowerShell 5.1 et 7 | `Invoke-Expression (& hub shell-init pwsh \| Out-String)` | `$PROFILE` |
 | bash (Git Bash, WSL, Linux) | `eval "$(hub shell-init bash)"` | `~/.bashrc` |
 | zsh | `eval "$(hub shell-init zsh)"` | `~/.zshrc` |
+| fish | `hub shell-init fish \| source` | `~/.config/fish/config.fish` |
+| Nushell | `source ($nu.default-config-dir \| path join hub.nu)`, après avoir lancé une fois `hub shell-init nu \| save -f ($nu.default-config-dir \| path join hub.nu)` | `config.nu` |
+| cmd avec [Clink](https://chrisant996.github.io/clink/) | `hub shell-init clink > "%LOCALAPPDATA%\clink\hub.lua"` | À lancer une fois |
 
 Ctrl+G ouvre le choix. Ce qui est déjà tapé sur la ligne sert de recherche. `hub` demande les
 paramètres, puis remplace la ligne par la commande : c'est toi qui appuies sur Entrée.
@@ -194,8 +197,10 @@ shell et le nom du dépôt git où le choix a été fait.
   pour de bon dans bash, Git Bash, Windows PowerShell 5.1, PowerShell 7, cmd, zsh et fish. Celles qui y ont marché sont
   marquées vérifiées, shell par shell.
 - `hub check` donne, pour chaque shell, le nombre de recettes vérifiées.
-- Ctrl+G est essayé par la CI dans un vrai terminal avec bash, zsh et PowerShell 7. Pas encore vu à la main : Ctrl+G
-  sous Windows (PowerShell, Git Bash) et dans WSL. `hub doctor` dit ce que la machine et le shell offrent au hub.
+- Ctrl+G est essayé par la CI dans un vrai terminal : bash et zsh sous Linux et macOS, fish et Nushell sous
+  Linux, PowerShell 5.1 et 7, Git Bash (dans Windows Terminal et dans sa propre fenêtre), cmd avec Clink et WSL sous
+  Windows. `hub doctor` dit ce que la machine et le shell
+  offrent au hub, et quel profil charge le raccourci.
 - Sous WSL, `hub` s'installe à part, dans le Python de la distribution.
 
 ## Tests
@@ -217,3 +222,7 @@ La thèse, la vision et les jalons sont dans `docs/specs/2026-12-25-shell-hub-vi
 les items, les décisions et les hypothèses vivent dans `notes/graph` et `notes/decisions.md`, au
 format du Brain (`research_graph`). Le tableau `notes/kanban_graph.md` et la feuille de route
 `notes/roadmap_graph.md` sont générés : `research_graph --store notes/graph --repo-root . kanban --write`.
+
+## Licence
+
+[MIT](LICENSE).

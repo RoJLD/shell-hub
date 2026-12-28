@@ -7,7 +7,7 @@ import os
 import shutil
 import sys
 
-from .. import __version__, translate, usage
+from .. import __version__, profiles, translate, usage
 from ..messages import t
 from ..store import (
     StoreError,
@@ -30,7 +30,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     try:
         recipes = load()
         runnable = sum(1 for r in recipes if r.variant_for(shell))
-        verified = sum(1 for r in recipes if shell in r.verified)
+        verified = sum(1 for r in recipes if r.is_verified(shell))
         rows.append(("store", t("{folder}: {recipes} recipes, {runnable} for {shell}, {verified} verified",
                                 folder=store_dir(), recipes=len(recipes), runnable=runnable, shell=shell,
                                 verified=verified)))
@@ -38,7 +38,14 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         rows.append(("store check", t("ok") if not found else t("{problems} problems: run `hub check`", problems=len(found))))
     except StoreError as exc:
         rows.append(("store", t("unreadable: {exc}", exc=exc)))
-    rows.append(("fzf", shutil.which("fzf") or t("not found: the numbered list is used")))
+    rows.append(("fzf", shutil.which("fzf") or (
+        t("not found: the numbered list is used") if sys.platform == "win32" and os.environ.get("MSYSTEM")
+        else t("not found: the built-in picker is used"))))  # the condition of picker._windows_session
+    if shell in profiles.LINES:
+        held = profiles.loaded_from(shell)
+        rows.append(("Ctrl+G", t("loaded by {files}", files=", ".join(map(str, held))) if held else
+                     t("needs Clink, then once: {line}", line=profiles.LINES[shell]) if shell == "cmd" else
+                     t("not found in {profile}: add {line}", profile=profiles.NAMES[shell], line=profiles.LINES[shell])))
     tty = Tty()
     rows.append(("terminal", t("opened directly") if tty._opened else t("not opened: stdin and stderr are used")))
     tty.close()

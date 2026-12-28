@@ -11,7 +11,7 @@ FRENCH = {
     "Examples:": "Exemples :",
     # Help of the commands and of their options
     "add a recipe to the store": "ajoute une recette au magasin",
-    "the command deletes or overwrites": "la commande supprime ou écrase",
+    "the command deletes or overwrites (default: guessed)": "la commande supprime ou écrase (par défaut : deviné)",
     "keep it in the current git repo (.hub/), for this project only":
         "la garde dans le dépôt git courant (.hub/), pour ce projet seulement",
     "file of the store to add to (default: local.yaml, or recipes.yaml with --project)":
@@ -271,6 +271,21 @@ FRENCH = {
     "{folder}: {recipes} recipes, {runnable} for {shell}, {verified} verified":
         "{folder} : {recipes} recettes, {runnable} pour {shell}, {verified} vérifiées",
     "not found: the numbered list is used": "introuvable : la liste numérotée est utilisée",
+    "not found: the built-in picker is used": "introuvable : le sélecteur intégré est utilisé",
+    "loaded by {files}": "chargé par {files}",
+    "not found in {profile}: add {line}": "absent de {profile} : ajoute {line}",
+    "HUB_SHELL is {shell}: use one of {shells}": "HUB_SHELL vaut {shell} : utilise l'un de ceux-ci, {shells}",
+    ". Close to it: {names}": ". Proches : {names}",
+    "nothing matches « {query} » for {shell}": "rien ne correspond à « {query} » pour {shell}",
+    "; --all shows {count} for other shells": " ; --all en montre {count} pour d'autres shells",
+    "{text} is not a number above 0": "{text} n'est pas un nombre au-dessus de 0",
+    "marked as dangerous, since it seems to do this: {effects}. If not: add it with --no-danger":
+        "marquée dangereuse, car elle semble faire ceci : {effects}. Sinon, ajoute-la avec --no-danger",
+    "\nCtrl+G opens the picker once this line is in the profile of your shell, from the next terminal on:":
+        "\nCtrl+G ouvre le sélecteur une fois cette ligne dans le profil de ton shell, dès le prochain terminal :",
+    "{shell}, once: {line}": "{shell}, une seule fois : {line}",
+    "needs Clink, then once: {line}": "demande Clink, puis une seule fois : {line}",
+    "(already there)": "(déjà en place)",
     "opened directly": "ouvert directement",
     "not opened: stdin and stderr are used": "pas ouvert : l'entrée et la sortie d'erreur sont utilisées",
     "yes": "oui",
@@ -400,10 +415,6 @@ FRENCH = {
         "{folder} : tes recettes ; les {count} recettes de départ sont lues dans le hub installé",
     "keep it in a private git repo:   hub sync init --remote <address>":
         "dans un dépôt git privé :   hub sync init --remote <adresse>",
-    "PowerShell:       add to $PROFILE:   Invoke-Expression (& hub shell-init pwsh | Out-String)":
-        "PowerShell :      ajoute à $PROFILE :   Invoke-Expression (& hub shell-init pwsh | Out-String)",
-    "bash (Git Bash, WSL): add to ~/.bashrc:  eval \"$(hub shell-init bash)\"":
-        "bash (Git Bash, WSL) : ajoute à ~/.bashrc :  eval \"$(hub shell-init bash)\"",
     "left as it is: {exc}": "laissé tel quel : {exc}",
     # missing
     "{count} recipes have no spelling for {shell}": "{count} recettes n'ont pas d'écriture pour {shell}",

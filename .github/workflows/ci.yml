@@ -23,6 +23,15 @@ jobs:
       - name: Install zsh and fish
         if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -y -q zsh fish dnsutils jq
+      - name: Install Nushell
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/nu" && cd "$RUNNER_TEMP/nu"
+          gh release download --repo nushell/nushell --pattern '*x86_64-unknown-linux-musl.tar.gz'
+          tar -xzf ./*.tar.gz --strip-components 1
+          echo "$PWD" >> "$GITHUB_PATH"
       - run: python -m pip install -e ".[dev]"
       - run: python -m pytest -q --cov --cov-report=term --cov-report=markdown:coverage.md
       - name: Show the coverage on the page of the run
@@ -87,6 +96,93 @@ jobs:
           path: dist/*
           if-no-files-found: error
 
+  # Ctrl+G in the terminals of Windows: PowerShell, Git Bash in both of its terminals, cmd with Clink, and WSL.
+  terminals-windows:
+    runs-on: windows-latest
+    env:
+      HUB_NO_FZF: "1"
+      HUB_HOME: ${{ github.workspace }}\build\hub
+      BINDING: eval "$(hub shell-init bash)"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install . pywinpty
+      - run: python tests/smoke_ctrl_g.py --recipe build/hub/recipes/local.yaml
+      - name: Windows PowerShell
+        if: "!cancelled()"
+        run: >-
+          python tests/smoke_ctrl_g.py --load "Invoke-Expression (& hub shell-init pwsh | Out-String)" --
+          powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass
+      - name: PowerShell 7
+        if: "!cancelled()"
+        run: >-
+          python tests/smoke_ctrl_g.py --load "Invoke-Expression (& hub shell-init pwsh | Out-String)" --
+          pwsh.exe -NoLogo -NoProfile
+      - name: Git Bash in Windows Terminal
+        if: "!cancelled()"
+        shell: bash
+        run: python tests/smoke_ctrl_g.py --load "$BINDING" -- "C:/Program Files/Git/bin/bash.exe" --noprofile --norc -i
+      - name: Git Bash in its own window
+        if: "!cancelled()"
+        shell: cmd
+        run: |
+          set MSYSTEM=MINGW64
+          set MSYS2_PATH_TYPE=inherit
+          set CHERE_INVOKING=1
+          C:\msys64\usr\bin\bash.exe -lc "pacman -S --noconfirm --needed python >/dev/null"
+          set MSYS=disable_pcon
+          C:\msys64\usr\bin\bash.exe -lc "/usr/bin/python tests/smoke_ctrl_g.py --load \"$BINDING\" -- bash --noprofile --norc -i"
+          if errorlevel 1 set FAILED=1
+          set MSYS=enable_pcon
+          C:\msys64\usr\bin\bash.exe -lc "/usr/bin/python tests/smoke_ctrl_g.py --load \"$BINDING\" -- bash --noprofile --norc -i"
+          if errorlevel 1 set FAILED=1
+          if defined FAILED exit /b 1
+      - name: Git Bash in its own window, with fzf
+        if: "!cancelled()"
+        shell: cmd
+        run: |
+          choco install fzf -y --no-progress >nul
+          fzf --version
+          set HUB_NO_FZF=
+          set MSYSTEM=MINGW64
+          set MSYS2_PATH_TYPE=inherit
+          set CHERE_INVOKING=1
+          set MSYS=enable_pcon
+          C:\msys64\usr\bin\bash.exe -lc "/usr/bin/python tests/smoke_ctrl_g.py --load \"$BINDING\" -- bash --noprofile --norc -i"
+      - name: cmd with Clink
+        if: "!cancelled()"
+        shell: pwsh
+        run: |
+          choco install clink-maintained -y --no-progress | Select-Object -Last 1
+          $clink = 'C:\Program Files (x86)\clink\clink.bat'
+          New-Item -ItemType Directory build/clink | Out-Null
+          cmd /c "hub shell-init clink > build\clink\hub.lua"
+          Set-Content build/start.cmd "@`"$clink`" inject --profile `"$PWD\build\clink`" --scripts `"$PWD\build\clink`""
+          python tests/smoke_ctrl_g.py --cmd --load "echo loaded" -- cmd.exe /k "$PWD\build\start.cmd"
+      - name: Install a WSL distribution
+        if: "!cancelled()"
+        id: wsl
+        shell: pwsh
+        run: |
+          $env:WSL_UTF8 = '1'
+          wsl --version
+          wsl --install -d Ubuntu-24.04 --no-launch --web-download
+          wsl -l -v
+          wsl -d Ubuntu-24.04 -u root -- bash -c 'uname -a; python3 -c "import yaml; print(yaml.__version__)"'
+      - name: WSL
+        if: "!cancelled()"
+        shell: pwsh
+        run: |
+          $at = wsl -d Ubuntu-24.04 -u root -- wslpath -a ($PWD.Path -replace '\\', '/')
+          $setup = "printf '#!/bin/sh\nPYTHONPATH=$at/src exec python3 -m shell_hub.cli \`"\`$@\`"\n' > /usr/local/bin/hub; chmod +x /usr/local/bin/hub; HUB_HOME=$at/build/hub hub doctor"
+          wsl -d Ubuntu-24.04 -u root -- bash -c $setup
+          python tests/smoke_ctrl_g.py --wait 8 --load "export HUB_HOME=$at/build/hub; $env:BINDING" -- wsl.exe -d Ubuntu-24.04 -u root -- bash --noprofile --norc -i
+      - name: The recipe that lists the WSL distributions
+        if: "!cancelled()"
+        run: python tests/smoke_live.py
+
   package-windows:
     runs-on: windows-latest
     steps:
@@ -126,6 +222,28 @@ jobs:
           & $hub check
           & $hub shell-init pwsh | Out-Null
           & $hub doctor
+          scoop uninstall shell-hub
+      - name: Install it with winget and use it
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          python tools/packages.py winget out/hub-windows-x64.zip --to served/winget `
+            --at http://127.0.0.1:8765/hub-windows-x64.zip
+          winget validate --manifest served/winget
+          winget settings --enable LocalManifestFiles
+          $server = Start-Process python -ArgumentList '-m http.server 8765 --bind 127.0.0.1 -d served' -PassThru
+          winget install --manifest served/winget --accept-package-agreements --accept-source-agreements `
+            --disable-interactivity
+          Stop-Process $server.Id
+          $env:Path = [Environment]::GetEnvironmentVariable('Path', 'User') + ';' + `
+            [Environment]::GetEnvironmentVariable('Path', 'Machine')
+          (Get-Command hub).Source
+          $version = & "$env:pythonLocation\python.exe" tools/packages.py version
+          if ((hub --version) -ne "hub $version") { throw 'not the version just built' }
+          $env:HUB_HOME = "$env:RUNNER_TEMP\hub-winget"
+          hub init
+          hub check
       - uses: actions/upload-artifact@v7
         with:
           name: windows
