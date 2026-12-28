@@ -79,7 +79,8 @@ def winget(package: Path, address: str | None = None, root: Path = ROOT) -> dict
         held = {**shared, **content, "ManifestType": kind, "ManifestVersion": "1.10.0"}
         # JSON values are YAML too, and need no library
         lines = "".join(f"{key}: {json.dumps(value)}\n" for key, value in held.items())
-        out[f"{name}{suffix}.yaml"] = lines
+        schema = f"https://aka.ms/winget-manifest.{kind}.1.10.0.schema.json"
+        out[f"{name}{suffix}.yaml"] = f"# yaml-language-server: $schema={schema}\n\n{lines}"
     return out
 
 
