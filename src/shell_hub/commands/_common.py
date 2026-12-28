@@ -83,6 +83,11 @@ def _msys_terminal(fd: int) -> bool:
     return bool(re.search(r"(msys|cygwin)-[0-9a-f]+-pty\d+-(from|to)-master", name))
 
 
+def in_git_bash_window() -> bool:
+    """Git Bash in its own window, where no Windows program can read single keys (fzf waits for ever there)."""
+    return _msys_terminal(0) and _msys_terminal(2)
+
+
 class Tty:
     """The terminal itself, so that stdout stays free for the chosen command."""
 
@@ -90,7 +95,7 @@ class Tty:
         self.inp, self.out, self._opened = sys.stdin, sys.stderr, []
         if os.environ.get("HUB_NO_TTY"):
             return
-        if _msys_terminal(0) and _msys_terminal(2):
+        if in_git_bash_window():
             self.inp = open(0, "r", encoding="utf-8", errors="replace", closefd=False)
             self.out = open(2, "w", encoding="utf-8", errors="replace", closefd=False)
             self._opened = [self.inp, self.out]
