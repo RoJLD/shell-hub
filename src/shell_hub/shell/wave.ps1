@@ -18,8 +18,11 @@
     }
     if ($code -eq 0 -and $picked) {
         # There is no line to write on yet: PSReadLine calls this once it waits for the first key.
-        Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -MaxTriggerCount 1 -MessageData ($picked -join "`n") -Action {
-            [Microsoft.PowerShell.PSConsoleReadLine]::Insert($event.MessageData)
+        # The action sees neither our variables nor a -MessageData: only a global one reaches it.
+        $global:HubPicked = $picked -join "`n"
+        Register-EngineEvent -SourceIdentifier PowerShell.OnIdle -MaxTriggerCount 1 -Action {
+            [Microsoft.PowerShell.PSConsoleReadLine]::Insert([string]$global:HubPicked)
+            Remove-Variable -Name HubPicked -Scope Global
         } | Out-Null
     }
 }

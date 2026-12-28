@@ -60,7 +60,12 @@ def test_ctrl_o_places_the_cd_and_enter_goes_there(shell, hub_home, tmp_path):
         term.send("\x0f")  # Ctrl+O
         assert term.wait_for("browsing"), term.seen[-600:]  # yazi has the terminal, for reading and for writing
         term.send("\r")
-        assert term.wait_for("cd '"), term.seen[-600:]
+        def placed():  # PowerShell colours the words of the line: read the screen when there is one
+            if term.screen:
+                return f"cd '{target}'" in "".join(term.screen.display)  # joined: a long line is cut in two rows
+            return f"cd '{target}'".encode() in term.seen
+
+        assert until(term, placed), term.seen[-600:]
         term.read(2)
         term.send("\r")
         term.read(1)
@@ -89,7 +94,7 @@ def test_the_wave_button_opens_the_picker_and_places_the_command(hub_home, tmp_p
         term.send("aaa-mark")
         term.read(1)
         term.send("\r")
-        assert until(term, lambda: any(row.endswith(f"echo {MARK}") for row in term.rows())), "\n".join(term.rows())
+        assert until(term, lambda: any(row.startswith("PS ") and row.endswith(f"> echo {MARK}") for row in term.rows())), "\n".join(term.rows())
         term.read(2)
         assert not term.ran(), "the command ran before Enter was pressed"
         term.send("\r")
