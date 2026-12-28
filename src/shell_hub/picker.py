@@ -21,7 +21,7 @@ from .search import rank
 from .store import PROJECT, Recipe
 
 ROWS = 10
-HELP = "↑↓ move · Enter choose · Tab details · Esc cancel"
+HELP = "↑↓ move · Enter choose · Ctrl+Y copy · Tab details · Esc cancel"
 
 
 class Unavailable(Exception):
@@ -36,6 +36,7 @@ class Picker:
     query: str = ""
     selected: int = 0
     details: bool = False
+    copy: bool = False  # chosen with Ctrl+Y: the command goes to the clipboard, not on the line
     matches: list[Recipe] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -50,7 +51,8 @@ class Picker:
 
     def key(self, name: str) -> str | None:
         """Take one key. Returns "choose" or "cancel" when the picker is over, else None."""
-        if name == "enter":
+        if name in ("enter", "ctrl-y"):
+            self.copy = name == "ctrl-y" and bool(self.matches)
             return "choose" if self.matches else None
         if name in ("escape", "ctrl-c", "ctrl-g"):
             return "cancel"
@@ -123,7 +125,7 @@ def frame(picker: Picker, width: int = 100, rows: int = ROWS) -> list[str]:
 # --- keys -------------------------------------------------------------------------------------------------------
 
 _CONTROL = {"\r": "enter", "\n": "enter", "\x1b": "escape", "\x03": "ctrl-c", "\x07": "ctrl-g", "\t": "tab",
-            "\x7f": "backspace", "\x08": "backspace", "\x15": "ctrl-u", "\x10": "up", "\x0e": "down"}
+            "\x7f": "backspace", "\x08": "backspace", "\x15": "ctrl-u", "\x19": "ctrl-y", "\x10": "up", "\x0e": "down"}
 _CSI = {"A": "up", "B": "down"}
 _WINDOWS = {"H": "up", "P": "down"}
 

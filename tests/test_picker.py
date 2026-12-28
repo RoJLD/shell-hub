@@ -117,3 +117,12 @@ def test_no_terminal_means_unavailable(monkeypatch):
     monkeypatch.setenv("HUB_NO_TTY", "1")
     with pytest.raises(picker.Unavailable):
         picker.run(picker.Picker(_three(), "bash"))
+
+
+def test_ctrl_y_chooses_for_the_clipboard():
+    p = picker.Picker(_three(), "bash")
+    assert p.key("ctrl-y") == "choose" and p.copy is True
+    q = picker.Picker(_three(), "bash")
+    assert q.key("enter") == "choose" and q.copy is False
+    assert picker.decode_posix(_keys("\x19"), lambda: False) == "ctrl-y"
+    assert picker.decode_windows(_keys("\x19")) == "ctrl-y"

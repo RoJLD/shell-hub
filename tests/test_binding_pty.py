@@ -16,10 +16,20 @@ import pytest
 pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="needs a POSIX pseudo-terminal")
 
 MARK = "picked-ok-42"
+SECOND = "second-ok-43"
+# shell -> (how to start it, what to type to load the binding; None when it is loaded at start)
 SHELLS = {
     "bash": (["bash", "--norc", "--noprofile", "-i"], 'eval "$(hub shell-init bash)"'),
     "zsh": (["zsh", "-f", "-i"], 'eval "$(hub shell-init zsh)"'),
+    "fish": (["fish", "--no-config", "-i"], "hub shell-init fish | source"),
+    "nu": (["nu", "--config", "{binding}"], None),
     "pwsh": (["pwsh", "-NoProfile", "-NoLogo"], "Invoke-Expression (& hub shell-init pwsh | Out-String)"),
+}
+ASKS_THE_CURSOR = ("pwsh", "nu", "fish")
+RECIPES = {
+    "one-line": f"- id: say-mark\n  intent: zzmarker unique words\n  variants:\n    any: echo {MARK}\n",
+    "two-lines": f"- id: say-mark\n  intent: zzmarker unique words\n  variants:\n"
+                 f"    any: |-\n      echo {MARK}\n      echo {SECOND}\n",
 }
 
 
@@ -85,16 +95,17 @@ class Terminal:
             pass
         os.close(self.fd)
 
-    def ran(self):
-        """True once the command's own output is there: the mark at the start of a line."""
+    def ran(self, mark=MARK):
+        """True once the command's own output is there: the mark alone on a line."""
         if self.screen:
-            return any(row.strip() == MARK for row in self.rows())
+            return any(row.strip() == mark for row in self.rows())
         text = self.seen.decode("utf-8", "replace").replace("\r", "\n")
-        return any(line.strip() == MARK for line in text.split("\n"))
+        return any(line.strip() == mark for line in text.split("\n"))
 
 
+@pytest.mark.parametrize("lines", sorted(RECIPES))
 @pytest.mark.parametrize("shell", sorted(SHELLS))
-def test_ctrl_g_places_the_command_and_enter_runs_it(shell, hub_home, tmp_path):
+def test_ctrl_g_places_the_command_and_enter_runs_it(shell, lines, hub_home, tmp_path):
     argv, load = SHELLS[shell]
     if not shutil.which(argv[0]) or not shutil.which("hub"):
         pytest.skip(f"{argv[0]} or hub is not installed here")
@@ -102,18 +113,23 @@ def test_ctrl_g_places_the_command_and_enter_runs_it(shell, hub_home, tmp_path):
         major = subprocess.run(["bash", "-c", "echo ${BASH_VERSINFO[0]}"], capture_output=True, text=True).stdout.strip()
         if major.isdigit() and int(major) < 4:
             pytest.skip("bash 3 cannot bind a key to a function that edits the line")
-    if shell == "pwsh":
-        pytest.importorskip("pyte", reason="PowerShell asks the terminal where its cursor is")
-    (hub_home / "recipes" / "local.yaml").write_text(
-        f"- id: say-mark\n  intent: zzmarker unique words\n  variants:\n    any: echo {MARK}\n", encoding="utf-8"
-    )
-    env = dict(os.environ, HUB_HOME=str(hub_home), HUB_NO_FZF="1", TERM="xterm", HOME=str(tmp_path), PS1="$ ")
+    if shell in ASKS_THE_CURSOR:
+        pytest.importorskip("pyte", reason=f"{shell} asks the terminal where its cursor is")
+    (hub_home / "recipes" / "local.yaml").write_text(RECIPES[lines], encoding="utf-8")
+    binding = tmp_path / "binding"
+    if load is None:
+        script = subprocess.run(["hub", "shell-init", shell], capture_output=True, text=True, check=True).stdout
+        binding.write_text(script, encoding="utf-8")
+    argv = [part.replace("{binding}", str(binding)) for part in argv]
+    env = dict(os.environ, HUB_HOME=str(hub_home), HUB_NO_FZF="1", TERM="xterm", HOME=str(tmp_path), PS1="$ ",
+               XDG_CONFIG_HOME=str(tmp_path / "config"), XDG_DATA_HOME=str(tmp_path / "data"))
     env.pop("HUB_NO_TTY", None)
     term = Terminal(argv, env)
     try:
-        term.read(3)
-        term.send(load + "\r")
-        term.read(3)
+        term.read(6 if shell == "pwsh" else 3)  # PowerShell is slow to give its first prompt
+        if load:
+            term.send(load + "\r")
+            term.read(6 if shell == "pwsh" else 3)
         term.send("zzmarker")
         term.read(1)
         term.send("\x07")  # Ctrl+G
@@ -121,18 +137,30 @@ def test_ctrl_g_places_the_command_and_enter_runs_it(shell, hub_home, tmp_path):
         assert b"say-mark" in term.seen
         term.send("\r")  # choose it
         term.read(4)
-        assert not term.ran(), "the command ran before Enter was pressed"
-        if term.screen:  # the picker is erased and the command is alone on a prompt
+        assert not term.ran() and not term.ran(SECOND), "the command ran before Enter was pressed"
+        if term.screen:  # the picker is erased and the command is on the line
             rows = [row for row in term.rows() if row]
-            assert rows[-1].endswith(f"echo {MARK}"), "\n".join(rows)
+            assert any(f"echo {MARK}" in row for row in rows[-3:]), "\n".join(rows)
             assert not any("[say-mark]" in row for row in rows), "\n".join(rows)
         term.send("\r")
+        wanted = [MARK, SECOND] if lines == "two-lines" else [MARK]
+        if shell == "nu" and lines == "two-lines":
+            wanted = [SECOND]  # Nushell shows the value of the last statement only
         end = time.time() + 15
-        while time.time() < end and not term.ran():
+        while time.time() < end and not all(term.ran(mark) for mark in wanted):
             term.read(0.5)
-        assert term.ran(), term.seen[-800:]
+        assert all(term.ran(mark) for mark in wanted), term.seen[-800:]
     finally:
         term.close()
+
+
+@pytest.mark.parametrize("shell, marker", [("fish", "bind \\cg"), ("nu", "keycode: char_g"), ("clink", "luafunc:hub_pick")])
+def test_shell_init_knows_the_other_shells(shell, marker, hub_home, capsys):
+    from shell_hub.cli import main
+
+    assert main(["shell-init", shell]) == 0
+    script = capsys.readouterr().out
+    assert marker in script and "never run" in script
 
 
 def test_bash_3_is_told_instead_of_bound(hub_home, capsys):
