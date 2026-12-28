@@ -51,6 +51,11 @@ EXAMPLES = {
         ("hub explain port-listen", "a recipe"),
     ),
     "export": (("hub export --tag git -o git-recipes.yaml", "your recipes about git, in one file"),),
+    "go": (
+        ("hub go", "browse from this folder"),
+        ("hub go shell hub", "start in the folder zoxide knows by these words"),
+        ("eval \"$(hub go --init bash)\"", "Ctrl+O, for ~/.bashrc"),
+    ),
     "import": (("hub import git-recipes.yaml --dry-run", "read what a file holds before taking it"),),
     "init": (("hub init", "the first time, and once after an upgrade from 0.3 or older"),),
     "missing": (("hub missing --shell cmd", "what cmd cannot do yet"),),
@@ -93,6 +98,7 @@ EXAMPLES = {
         ("hub verify port-listen --shell bash", "after seeing it work"),
         ("hub verify port-listen --shell bash --undo", "take the mark back"),
     ),
+    "wave": (("hub wave", "what to paste after wsh editconfig widgets.json"),),
 }
 
 

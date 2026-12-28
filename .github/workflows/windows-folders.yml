@@ -1,0 +1,50 @@
+name: windows-folders
+
+# Ctrl+O and the Wave Terminal button in a real Windows console, with the real yazi and zoxide.
+on:
+  push:
+    paths:
+      - "src/shell_hub/commands/go.py"
+      - "src/shell_hub/commands/wave.py"
+      - "src/shell_hub/shell/go.ps1"
+      - "src/shell_hub/shell/wave.ps1"
+      - "tests/smoke_go_windows.py"
+      - ".github/workflows/windows-folders.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install . pywinpty pyte
+      - name: Get yazi and zoxide from their releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tools = "$env:RUNNER_TEMP\tools"
+          gh release download -R sxyazi/yazi -p yazi-x86_64-pc-windows-msvc.zip -D $tools
+          gh release download -R ajeetdsouza/zoxide -p 'zoxide-*-x86_64-pc-windows-msvc.zip' -D $tools
+          Get-ChildItem $tools -Filter *.zip | ForEach-Object { Expand-Archive $_.FullName $tools }
+          foreach ($name in 'yazi.exe', 'zoxide.exe') {
+            $found = Get-ChildItem $tools -Recurse -Filter $name | Select-Object -First 1
+            & $found.FullName --version
+            $found.DirectoryName >> $env:GITHUB_PATH
+          }
+      - run: python tests/smoke_go_windows.py ${{ matrix.shell }}
+        timeout-minutes: 8
+        env:
+          PYTHONIOENCODING: utf-8
