@@ -92,7 +92,7 @@ def test_add_verify_and_secret_refusal(hub_home, capsys):
 def test_seeds_verified_marks_match_the_smoke_run(hub_home):
     recipes = load()
     assert set(by_id(recipes, "list-hidden").verified) >= {"bash", "pwsh", "cmd"}
-    assert by_id(recipes, "wsl-list").verified == []
+    assert set(by_id(recipes, "wsl-list").verified) == {"pwsh", "cmd"}  # seen in the CI job terminals-windows
 
 
 PLAIN = [
