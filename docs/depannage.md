@@ -44,7 +44,9 @@ réponse, c'est le terminal qui garde la touche.
 
 **VS Code ouvre une liste de dossiers.** Son terminal utilise Ctrl+G pour les
 [dossiers récents](https://code.visualstudio.com/docs/terminal/shell-integration). Ctrl+Alt+G envoie Ctrl+G au
-shell.
+shell. Pour échanger les deux, `hub keys vscode` imprime le raccourci à coller : Ctrl+Maj+P, puis
+« Preferences: Open Keyboard Shortcuts (JSON) ». Ctrl+G reste « aller à la ligne » dans l'éditeur. Ctrl+O n'a besoin de
+rien : VS Code le laisse au shell.
 
 **Je veux une autre touche.** Ajoute une ligne après celle du hub, ici pour Ctrl+T :
 
