@@ -58,6 +58,7 @@ from pathlib import Path
 import yaml
 
 from . import project
+from .errors import StoreError as StoreError
 from .messages import t
 from .secrets import looks_secret
 
@@ -195,10 +196,6 @@ def quoted(value: str, shell: str) -> str:
     if family == "pwsh":
         value = re.sub("([`\u201c-\u201e])", r"`\1", value)
     return f'"{value}"'
-
-
-class StoreError(Exception):
-    """A recipe file that cannot be read or a recipe that is not valid."""
 
 
 @dataclass

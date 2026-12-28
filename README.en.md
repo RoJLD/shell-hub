@@ -84,6 +84,7 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub history --add docker` | Makes a recipe of a line of the history that holds this word, after you confirm |
 | `hub history --zoxide` | Prints the `zoxide add` lines that teach your frequent folders to zoxide, for you to paste |
 | `hub go [words]` | Chooses a folder with yazi and zoxide, then prints the `cd` that goes there; `hub go --init pwsh` (or `bash`, `zsh`) prints the script that puts it on Ctrl+O |
+| `hub sessions` | On Windows, shells that go on when their window is closed, found again in their folder after a restart ([in French](docs/sessions.md)) |
 | `hub wave` | Prints a button for Wave Terminal that opens the picker in a new terminal |
 | `hub keys vscode` | Prints the shortcut that gives Ctrl+G back to the shell in the terminal of VS Code; `hub keys windows-terminal` prints a key that opens the picker in a new tab |
 | `hub update` | Installs the latest version; `--check` only says whether there is one |

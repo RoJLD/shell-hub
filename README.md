@@ -1,6 +1,6 @@
 # shell-hub
 
-[English](README.en.md) · [Écrire une recette](docs/ecrire-une-recette.md) · [Dossiers et Wave Terminal](docs/dossiers-et-wave.md) · [Dépannage](docs/depannage.md)
+[English](README.en.md) · [Écrire une recette](docs/ecrire-une-recette.md) · [Dossiers et Wave Terminal](docs/dossiers-et-wave.md) · [Sessions durables](docs/sessions.md) · [Dépannage](docs/depannage.md)
 
 Une mémoire de commandes favorites commune à tous les shells. Une recette est une intention
 (« voir qui écoute sur un port ») avec son écriture pour chaque shell. Les recettes vivent en YAML
@@ -85,6 +85,7 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub history --add docker` | Fait une recette d'une ligne de l'historique qui contient ce mot, après confirmation |
 | `hub history --zoxide` | Imprime les lignes `zoxide add` qui apprennent tes dossiers fréquents à zoxide, à coller toi-même |
 | `hub go [mots]` | Choisit un dossier avec yazi et zoxide, puis imprime le `cd` qui y mène ; [sur Ctrl+O](docs/dossiers-et-wave.md#aller-dans-un-dossier-avec-ctrlo), il l'écrit sur la ligne |
+| `hub sessions` | Sous Windows, des [shells qui continuent](docs/sessions.md) quand leur fenêtre est fermée, et qu'on retrouve dans leur dossier après un redémarrage |
 | `hub wave` | Imprime un [bouton pour Wave Terminal](docs/dossiers-et-wave.md#un-bouton-dans-wave-terminal) qui ouvre le choix dans un nouveau terminal |
 | `hub keys vscode` | Imprime le raccourci qui rend [Ctrl+G au shell dans VS Code](docs/depannage.md#ctrlg) ; `hub keys windows-terminal`, une touche qui ouvre le choix [dans un nouvel onglet](docs/dossiers-et-wave.md#une-touche-dans-windows-terminal) |
 | `hub update` | Installe la dernière version ; `--check` dit seulement s'il y en a une |

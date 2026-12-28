@@ -1,0 +1,45 @@
+name: sessions
+
+# hub sessions, on the two Windows consoles GitHub offers and in both PowerShells.
+on:
+  push:
+    paths:
+      - "src/shell_hub/sessions/**"
+      - "src/shell_hub/commands/sessions.py"
+      - "src/shell_hub/shell/session.*"
+      - "tests/session_*.py"
+      - "tests/test_sessions*.py"
+      - ".github/workflows/sessions.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+        shell: [pwsh, powershell]
+        python: ["3.13"]
+        include:
+          - {os: windows-2025, shell: pwsh, python: "3.10"}  # the oldest one the hub accepts
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      TEST_SHELL: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      # In a virtual environment, whose python.exe runs the real one in a job: the harder case.
+      - run: python -m venv venv
+      - run: venv/Scripts/python -m pip install . pytest pytest-timeout pyte
+      - name: Install a WSL distribution
+        if: matrix.os == 'windows-2025' && matrix.shell == 'pwsh'
+        run: |
+          wsl --install -d Ubuntu-24.04 --no-launch --web-download
+          wsl -d Ubuntu-24.04 -u root -- echo ready
+      - run: venv/Scripts/python -m pytest -v -rA --timeout 300 tests/test_sessions.py tests/test_sessions_windows.py
