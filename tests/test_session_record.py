@@ -248,6 +248,22 @@ def test_the_lines_that_match_best_come_first():
     assert matching(lines, "port 3000", 2) == ([(2, "the port 3000"), (6, "3000 on port")], 3)
 
 
+def test_sessions_that_start_at_the_same_moment(tmp_path, capsys):
+    """Each makes the file ready: none may give up because another is doing it."""
+    for i in range(40):
+        path = tmp_path / str(i) / "outputs.db"
+        recorders = [Recorder(f"s{j}", str(j), ["pwsh"], 80, 24, MARK, path=path) for j in range(6)]
+        for recorder in recorders:
+            recorder.feed(run("ls", "a\n"))
+        for recorder in recorders:
+            recorder.close(0)
+            recorder._thread.join(20)
+        outputs = Outputs(path)
+        assert len(outputs.find()) == 6
+        outputs.close()
+    assert capsys.readouterr().err == ""
+
+
 def test_two_sessions_write_at_the_same_time(path):
     recorders = [Recorder(f"s{i}", str(i), ["pwsh"], 80, 24, MARK, path=path) for i in range(4)]
     for recorder in recorders:
@@ -255,6 +271,7 @@ def test_two_sessions_write_at_the_same_time(path):
             recorder.feed(run(f"command {i}", "out\n" * 50))
     for recorder in recorders:
         recorder.close(0)
+        recorder._thread.join(20)
     outputs = Outputs(path)
     assert len(outputs.find(limit=1000)) == 100
     outputs.close()

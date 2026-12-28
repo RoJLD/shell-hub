@@ -97,13 +97,25 @@ class Outputs:
             os.close(os.open(path, os.O_CREAT | os.O_WRONLY, 0o600))
         self._db = sqlite3.connect(path, timeout=5, isolation_level=None)
         try:
-            self._db.execute("pragma auto_vacuum = incremental")  # before the first table
-            self._db.execute("pragma journal_mode = wal")
-            self._db.execute("pragma secure_delete = on")  # what is erased is overwritten, not only unlinked
-            self._db.executescript(_TABLE)
+            self._prepare()
         except sqlite3.Error:
             self._db.close()
             raise
+
+    def _prepare(self) -> None:
+        """SQLite does not wait, whatever its timeout, when two processes set the journal of a new file at once."""
+        deadline = time.monotonic() + 10
+        while True:
+            try:
+                self._db.execute("pragma auto_vacuum = incremental")  # before the first table
+                self._db.execute("pragma journal_mode = wal")
+                self._db.execute("pragma secure_delete = on")  # what is erased is overwritten, not only unlinked
+                self._db.executescript(_TABLE)
+                return
+            except sqlite3.OperationalError as exc:
+                if "locked" not in str(exc) or time.monotonic() > deadline:
+                    raise
+                time.sleep(0.02)
 
     def close(self) -> None:
         self._db.close()
