@@ -198,7 +198,7 @@ def test_f12_leaves_and_exit_ends(sessions, f12):
 def test_reopened_in_a_window_of_another_size():
     first = window(cols=100, rows=30)
     first.wait_for("PS ")
-    first.type("1..50 | % { \"line $_ \" + 'x' * 70 }\r")
+    first.type("cd C:\\; 1..50 | % { \"line $_ \" + 'x' * 70 }\r")
     first.wait_for("line 50")
     first.settle()
     first.close()
@@ -314,8 +314,6 @@ def test_who_may_connect(sessions):
         Client(state(sessions)["address"], "AF_PIPE", authkey=b"wrong")
     first.type("'not ' + 'disturbed'\r")
     first.wait_for("not disturbed")
-    acl = subprocess.run(["icacls", os.environ["LOCALAPPDATA"]], capture_output=True, text=True).stdout
-    print(acl)
     first.close()
 
 

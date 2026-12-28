@@ -23,7 +23,8 @@ Closing the window leaves the session running, and so does F12.
 - **It is started out of reach of the window.** Some terminals keep their programs in a job that is killed with them.
   The holder leaves that job, and when it cannot, WMI starts it instead. Jobs nest: leaving the inner one succeeds
   while an outer one still holds the process, so this is checked. The PC showed it, under a virtual environment, whose
-  `python.exe` is a launcher with a job of its own; the correction has been seen on GitHub's machines only.
+  `python.exe` is a launcher with a job of its own: the session died 4 times out of 4, and lived 4 out of 4 once this
+  was corrected.
 - **A window is a small client** on a named pipe. Each side proves to the other that it knows a key, kept in a file of
   `%LOCALAPPDATA%` that only the user, the administrators and the system can read.
 - **Reopening replays the last 256 to 512 KB drawn**, without the questions a console asks its window: their answers
@@ -45,8 +46,9 @@ a holder that is killed.
 | 100,000 lines of 80 letters | 5.99 s | 7.18 s | 1.35 s | 1.57 s |
 | Memory of the holder | | 22 MB | | 24 MB |
 
-On the PC, with PowerShell 5.1, in one run whose other load was not noted: 27.5 ms alone and 29.5 ms in a session for a
-letter, 18.3 s and 31.2 s for the long output.
+On the PC, with PowerShell 5.1, a letter took about 2 ms more in a session, in both of two runs (24 to 30 ms in all).
+The long output took 18.3 s alone and 31.2 s in a session in one run, 12.5 s and 10.4 s in the other, with the processor
+over 70% busy with other work: that says nothing either way.
 
 The line editor of PowerShell 5.1 loses some of the « € » and emoji sent to it as plain characters: 8 to 10 of 15
 without any session, 0 to 15 of 15 in one. PowerShell 7 lost none. It is not the session's doing.
@@ -66,9 +68,8 @@ without any session, 0 to 15 of 15 in one. PowerShell 7 lost none. It is not the
 
 ## What it means for what follows
 
-- **Language (G10): Python is enough.** Typing shows almost no added delay. A long output takes 7 to 21% longer on
-  GitHub's machines, and 1.7 times as long on the PC, which matters only for tens of thousands of lines. The hub stays
-  one language and one install. Rust or Go would become worth it if that is felt in use, or if the kernel has to draw
+- **Language (G10): Python is enough.** Typing shows almost no added delay, and a long output takes 7 to 21% longer
+  on GitHub's machines, which matters only for tens of thousands of lines. The hub stays one language and one install. Rust or Go would become worth it if that is felt in use, or if the kernel has to draw
   screens itself, for instance to show one session in two windows of different sizes.
 - **J3 can start from this code.** H1 becomes a holder per session and a folder that lists them, rather than one
   service; then H4 (start with Windows) has nothing left to start.

@@ -22,13 +22,17 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from ctypes import wintypes
 from multiprocessing import AuthenticationError
 from multiprocessing.connection import Client, Connection, Listener, answer_challenge, deliver_challenge
 from pathlib import Path
+from typing import TypeVar
 
 from conpty import CHUNK, PseudoConsole, check, kernel32
 from replay import Answering, Replay
+
+T = TypeVar("T")
 
 # One message is one letter, then its content.
 ATTACH, INPUT, SIZE, INFO, KILL = b"a", b"i", b"s", b"?", b"k"  # from a window
@@ -44,6 +48,18 @@ def state_file(name: str) -> Path:
     if not re.fullmatch(r"[\w-]{1,64}", name):
         raise SystemExit(f"{name!r}: a session name holds letters, digits, - and _ only")
     return sessions_dir() / f"{name}.json"
+
+
+def patiently(action: Callable[[], T]) -> T:
+    """Do it, again for a while if refused: another program, an antivirus say, may be reading a file just written."""
+    deadline = time.monotonic() + 3
+    while True:
+        try:
+            return action()
+        except PermissionError:
+            if time.monotonic() > deadline:
+                raise
+            time.sleep(0.05)
 
 
 # --- The session: one process without a window, which holds the pseudoconsole ---------------------------------
@@ -183,9 +199,9 @@ def run_session(name: str, cols: int, rows: int, argv: list[str]) -> None:
         "command": argv, "started": time.time(),
     }))
     try:
-        draft.rename(path)  # fails if the name was taken meanwhile
+        patiently(lambda: draft.rename(path))  # fails if the name was taken meanwhile
         code = session.wait()
-        path.unlink()  # before the window hears of it, so that no one finds an ended session
+        patiently(path.unlink)  # before the window hears of it, so that no one finds an ended session
         session.say_ended(code)
     finally:
         draft.unlink(missing_ok=True)
@@ -331,7 +347,7 @@ def connect(name: str) -> Connection | None:
     """The session of this name, or None. A file left by a session that died without a word is removed."""
     path = state_file(name)
     try:
-        state = json.loads(path.read_text())
+        state = json.loads(patiently(path.read_text))
         return Client(state["address"], "AF_PIPE", authkey=bytes.fromhex(state["key"]))
     except FileNotFoundError:
         path.unlink(missing_ok=True)
@@ -423,7 +439,7 @@ def main() -> int:
             if connection := connect(name):
                 connection.send_bytes(INFO)
                 attached = json.loads(connection.recv_bytes())["attached"]
-                state = json.loads(state_file(name).read_text())
+                state = json.loads(patiently(state_file(name).read_text))
                 print(f"{name}\t{'open' if attached else 'waiting'}\t{subprocess.list2cmdline(state['command'])}")
         return 0
     connection = connect(args.name)
