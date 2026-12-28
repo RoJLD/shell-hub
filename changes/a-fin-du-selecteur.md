@@ -8,5 +8,4 @@
   Git Bash.
 - Ctrl+G for fish (`hub shell-init fish | source`) and for Nushell (`hub shell-init nu`), both run in a real
   terminal by the tests.
-- Ctrl+G for cmd.exe with Clink (`hub shell-init clink`). Written from Clink's documentation and not yet run:
-  no test here can start cmd.exe with Clink.
+- Ctrl+G for cmd.exe with Clink (`hub shell-init clink`), run in cmd on Windows by a CI job.

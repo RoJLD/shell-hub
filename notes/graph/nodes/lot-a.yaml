@@ -6,12 +6,12 @@
    props: {lot: "A", ref: "A2", priority: P1, done: "2026-12-26"}}
 - {id: wi-pty-binding-tests, type: WorkItem, status: done, title: "Test Ctrl+G in a real terminal in CI: PowerShell 7, bash, zsh",
    props: {lot: "A", ref: "A3", priority: P1, done: "2026-12-26"}}
-- {id: wi-verify-ctrl-g-on-windows, type: WorkItem, status: todo, title: "See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL",
-   props: {lot: "A", ref: "A4", priority: P1}}
+- {id: wi-verify-ctrl-g-on-windows, type: WorkItem, status: done, title: "See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL",
+   props: {lot: "A", ref: "A4", priority: P1, done: "2026-12-28"}}
 - {id: wi-fish-binding, type: WorkItem, status: done, title: "Key binding for fish",
    props: {lot: "A", ref: "A5", priority: P1, done: "2026-12-28"}}
-- {id: wi-clink-binding, type: WorkItem, status: doing, title: "Key binding for cmd with Clink",
-   props: {lot: "A", ref: "A6", priority: P1}}
+- {id: wi-clink-binding, type: WorkItem, status: done, title: "Key binding for cmd with Clink",
+   props: {lot: "A", ref: "A6", priority: P1, done: "2026-12-28"}}
 - {id: wi-nushell-binding, type: WorkItem, status: done, title: "Key binding for Nushell",
    props: {lot: "A", ref: "A7", priority: P1, done: "2026-12-28"}}
 - {id: wi-remember-param-values, type: WorkItem, status: done, title: "Remember the last value of each parameter and offer it",
