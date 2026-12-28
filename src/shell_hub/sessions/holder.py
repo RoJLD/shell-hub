@@ -292,7 +292,7 @@ class Session:
         threading.Thread(target=self.keep_written, daemon=True).start()
         threading.Thread(target=self.accept, daemon=True).start()
         code = self.console.wait()
-        lost = lost_not_ended(self.state.shell, code, self.closing, windows_is_stopping())
+        asked, stopping = self.closing, windows_is_stopping()
         self.console.close()
         self.drained.wait(5)
         self._record("close", code)
@@ -300,7 +300,8 @@ class Session:
             self.seen.wait(10)  # a shell that ends at once: let the first window come and see why
         with self.writing:
             self.closing = True  # nothing writes the file any more
-            if not lost:
+            # Ask again: programs may be stopped a little before Windows says that it is stopping.
+            if not lost_not_ended(self.state.shell, code, asked, stopping or windows_is_stopping()):
                 forget(self.name)  # before the window hears of it, so that no one finds an ended session
         with self.lock:
             window = self.window
