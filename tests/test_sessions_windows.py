@@ -214,25 +214,26 @@ def test_f12_leaves_and_exit_ends(sessions, f12):
     assert status() is None
 
 
-def test_reopened_in_a_window_of_another_size():
-    """The console of Windows may believe the prompt is higher than it is, and draw the first line typed there."""
+@pytest.mark.parametrize("size", [(70, 20), (140, 45)], ids=["smaller", "larger"])
+def test_reopened_in_a_window_of_another_size(size):
     first = window(cols=100, rows=30)
     first.wait_for("PS ")
     first.type("cd C:\\; 1..50 | % { \"line $_ \" + 'x' * 70 }\r")
     first.wait_for("line 50")
     first.settle()
     first.close()
-    second = again(cols=70, rows=20)
+    second = again(cols=size[0], rows=size[1])
     second.wait_for("line 50")
     second.settle()
     print(second.text())
+    assert second.text().count("line 50") == 1  # drawn again, and once
     second.type("'one ' + 'two'\r")
     second.settle()
     print("-" * 70, second.text(), sep="\n")
     last = [line for line in second.lines() if line]
     assert last[-1].startswith("PS ") and last[-1].endswith(">")
     assert last[-2] == "one two"
-    assert any(line.endswith("'one ' + 'two'") for line in last)
+    assert last[-3].endswith("'one ' + 'two'")
     second.close()
 
 

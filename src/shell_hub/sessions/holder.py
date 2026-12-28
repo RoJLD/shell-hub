@@ -44,6 +44,9 @@ from .record import Recorder
 from .replay import Answering, Replay
 from .system import take_name, windows_is_stopping
 
+# At a new size the console draws all its lines again, but not the empty ones below: what the window showed there
+# would stay. Colours and cursor are put back as they were.
+CLEAR = b"\x1b7\x1b[m\x1b[H\x1b[J\x1b8"
 NAME_TAKEN = 3  # exit code: another process holds a session of this name
 # How a console program ends when its console is closed under it, or when the system stops it.
 STOPPED = (0xC000013A, 0x40010004)
@@ -101,6 +104,7 @@ class Session:
     def __init__(self, name: str, state: State, cols: int, rows: int):
         self.name = name
         self.state = state
+        self.size = cols, rows
         self.reserved = _reserve(name)
         self.door = Door()
         state.address, state.holder = self.door.address, os.getpid()
@@ -198,6 +202,17 @@ class Session:
         if window:
             window.dismiss(LEFT)
 
+    def resize(self, cols: int, rows: int) -> None:
+        with self.lock:
+            if (cols, rows) == self.size:
+                return
+            self.size = cols, rows
+            window = self.window
+        if window:
+            window.put(OUTPUT + CLEAR)
+        self.console.resize(cols, rows)
+        self._record("resize", cols, rows)
+
     def rename(self, name: str) -> bool:
         with self.writing:
             same = name.lower() == self.name.lower()  # only its capitals change
@@ -242,9 +257,7 @@ class Session:
                 elif kind == INPUT:
                     self.console.write(content)
                 elif kind == SIZE:
-                    cols, rows = json.loads(content)
-                    self.console.resize(cols, rows)
-                    self._record("resize", cols, rows)
+                    self.resize(*json.loads(content))
                 elif kind == INFO:
                     connection.send_bytes(json.dumps({"attached": self.window is not None}).encode())
                 elif kind == DETACH:
