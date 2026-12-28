@@ -49,7 +49,7 @@ jobs:
         if: matrix.os == 'windows-2025' && matrix.shell == 'pwsh'
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
-          wsl -u root -- sh -c 'apt-get update -q && apt-get install -y -q openssh-server tmux && mkdir -p /run/sshd /root/.ssh'
+          wsl -u root -- sh -c 'apt-get update -q && apt-get install -y -q openssh-server tmux && mkdir -p /root/.ssh'
           New-Item -ItemType Directory -Force "$HOME/.ssh" | Out-Null
           ssh-keygen -q -t ed25519 -N '' -f "$HOME/.ssh/hub-test"
           Get-Content "$HOME/.ssh/hub-test.pub" | wsl -u root -- sh -c 'tr -d "\r" > /root/.ssh/authorized_keys; chmod -R go= /root/.ssh'

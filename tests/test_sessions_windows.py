@@ -401,7 +401,8 @@ def server():
     if not host:
         pytest.skip("no server to test with")
     root = ["wsl", "-u", "root", "--"]
-    running = subprocess.Popen([*root, "/usr/sbin/sshd", "-D", "-e", "-p", "2222"])
+    running = subprocess.Popen(  # WSL empties /run each time it starts
+        [*root, "sh", "-c", "mkdir -p /run/sshd && exec /usr/sbin/sshd -D -e -p 2222"])
     wait_until(lambda: not subprocess.run(["ssh", host, "true"], timeout=60).returncode)
     yield host, lambda *words: subprocess.run([*root, *words], check=True)
     subprocess.run([*root, "tmux", "kill-server"])
