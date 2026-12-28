@@ -376,8 +376,10 @@ def test_wsl_if_there_is_one(sessions):
 
 
 def die(sessions, name="work"):
-    """What a power cut does: the session and its shell are gone, and nobody could write anything."""
-    subprocess.run(["taskkill", "/F", "/T", "/PID", str(state(sessions, name)["holder"])])  # 255 when a child was faster
+    """What a power cut does: the session and its shell are gone, and nobody could write anything.
+
+    The session first: were its shell killed before it, it would take that for the end of the shell, as after `exit`."""
+    subprocess.run(["taskkill", "/F", "/PID", str(state(sessions, name)["holder"])], check=True)
     wait_until(lambda: status(name) == "stopped")
 
 
