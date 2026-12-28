@@ -91,10 +91,12 @@ def walk(term: Terminal, load: str, wait: float) -> None:
     term.send("zzmarker")
     term.listen(1)
     term.send("\x07")  # Ctrl+G
-    term.wait_for("[say-mark]", opened, 30)
+    term.wait_for("hub>", opened, 30)  # the prompt of the three ways to choose
+    term.wait_for("zzmarker unique", opened, 10)
     term.listen(1)
     listed = "number (1-" in term.text(opened)
-    print("the numbered list opened" if listed else "the picker opened")
+    built_in = "[say-mark]" in term.text(opened)
+    print("the numbered list opened" if listed else "the picker opened" if built_in else "fzf opened")
     chosen = len(term.seen)
     term.send("1\r" if listed else "\r")
     term.wait_for(COMMAND[6:16], chosen, 30)

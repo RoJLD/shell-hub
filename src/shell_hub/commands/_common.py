@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -61,12 +62,38 @@ def values(pairs: list[str]) -> dict[str, str]:
     return out
 
 
+def _msys_terminal(fd: int) -> bool:
+    """Is this the terminal of Git Bash's own window (mintty)? It reaches a Windows program as a pipe with this name.
+
+    Windows gives such a program a hidden console as well: reading from that one waits for keys nobody can type.
+    """
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    import msvcrt
+
+    held = ctypes.create_string_buffer(4 + 2 * 1024)  # FILE_NAME_INFO: the length in bytes, then the name
+    try:
+        handle = ctypes.c_void_p(msvcrt.get_osfhandle(fd))
+    except OSError:
+        return False
+    if not ctypes.windll.kernel32.GetFileInformationByHandleEx(handle, 2, held, len(held)):
+        return False
+    name = held.raw[4:4 + int.from_bytes(held.raw[:4], "little")].decode("utf-16-le", "replace")
+    return bool(re.search(r"(msys|cygwin)-[0-9a-f]+-pty\d+-(from|to)-master", name))
+
+
 class Tty:
     """The terminal itself, so that stdout stays free for the chosen command."""
 
     def __init__(self) -> None:
         self.inp, self.out, self._opened = sys.stdin, sys.stderr, []
         if os.environ.get("HUB_NO_TTY"):
+            return
+        if _msys_terminal(0) and _msys_terminal(2):
+            self.inp = open(0, "r", encoding="utf-8", errors="replace", closefd=False)
+            self.out = open(2, "w", encoding="utf-8", errors="replace", closefd=False)
+            self._opened = [self.inp, self.out]
             return
         names = ("CONIN$", "CONOUT$") if os.name == "nt" else ("/dev/tty", "/dev/tty")
         try:

@@ -130,6 +130,23 @@ jobs:
           C:\msys64\usr\bin\bash.exe -lc "/usr/bin/python tests/smoke_ctrl_g.py --load \"$BINDING\" -- bash --noprofile --norc -i"
           if errorlevel 1 set FAILED=1
           if defined FAILED exit /b 1
+      - name: Git Bash in its own window, with fzf
+        if: "!cancelled()"
+        shell: cmd
+        run: |
+          choco install fzf -y --no-progress >nul
+          fzf --version
+          set HUB_NO_FZF=
+          set MSYSTEM=MINGW64
+          set MSYS2_PATH_TYPE=inherit
+          set CHERE_INVOKING=1
+          set MSYS=disable_pcon
+          C:\msys64\usr\bin\bash.exe -lc "/usr/bin/python tests/smoke_ctrl_g.py --load \"$BINDING\" -- bash --noprofile --norc -i"
+          if errorlevel 1 set FAILED=1
+          set MSYS=enable_pcon
+          C:\msys64\usr\bin\bash.exe -lc "/usr/bin/python tests/smoke_ctrl_g.py --load \"$BINDING\" -- bash --noprofile --norc -i"
+          if errorlevel 1 set FAILED=1
+          if defined FAILED exit /b 1
       - name: Install a WSL distribution
         if: "!cancelled()"
         id: wsl
