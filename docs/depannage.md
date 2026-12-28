@@ -46,13 +46,13 @@ réponse, c'est le terminal qui garde la touche.
 [dossiers récents](https://code.visualstudio.com/docs/terminal/shell-integration). Ctrl+Alt+G envoie Ctrl+G au
 shell.
 
-**Je veux une autre touche.** Ajoute une ligne après celle du hub, ici pour Ctrl+O :
+**Je veux une autre touche.** Ajoute une ligne après celle du hub, ici pour Ctrl+T :
 
 | Shell | Ligne |
 | --- | --- |
-| PowerShell | `Set-PSReadLineKeyHandler -Chord 'Ctrl+o' -ScriptBlock { Invoke-HubPick }` |
-| bash | `bind -x '"\C-o": __hub_pick'` |
-| zsh | `bindkey '^O' __hub_pick` |
+| PowerShell | `Set-PSReadLineKeyHandler -Chord 'Ctrl+t' -ScriptBlock { Invoke-HubPick }` |
+| bash | `bind -x '"\C-t": __hub_pick'` |
+| zsh | `bindkey '^T' __hub_pick` |
 
 **Dans bash, Entrée ne valide pas et ce que je tape ne s'affiche pas.** C'est un défaut de la version 0.4.0 et des
 précédentes : mets `hub` à jour, puis ouvre un nouveau terminal. En attendant, valide avec Ctrl+J.

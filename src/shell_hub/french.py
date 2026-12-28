@@ -124,7 +124,20 @@ FRENCH = {
     "forget what is older than DAYS days (0: everything)": "oublie ce qui a plus de DAYS jours (0 : tout)",
     "make a recipe of a line that holds docker": "faire une recette d'une ligne qui contient docker",
     "the recipes that serve no one": "les recettes qui ne servent à personne",
+    "choose a folder in yazi or among those zoxide knows, and print the cd that goes there":
+        "choisit un dossier dans yazi ou parmi ceux que zoxide connaît, et imprime le cd qui y mène",
+    "start in the folder zoxide knows by these words (default: $HUB_QUERY, else this folder)":
+        "part du dossier que zoxide connaît par ces mots (par défaut : $HUB_QUERY, sinon le dossier courant)",
+    "print the script that puts this on Ctrl+O": "imprime le script qui met ce choix sur Ctrl+O",
+    "print the Wave Terminal button that opens the picker; writes nothing":
+        "imprime le bouton de Wave Terminal qui ouvre le choix ; n'écrit rien",
+    "print the script this button runs in the new terminal":
+        "imprime le script que ce bouton lance dans le nouveau terminal",
     # Comments of the examples
+    "browse from this folder": "parcourir depuis le dossier courant",
+    "start in the folder zoxide knows by these words": "partir du dossier que zoxide connaît par ces mots",
+    "Ctrl+O, for ~/.bashrc": "Ctrl+O, pour ~/.bashrc",
+    "what to paste after wsh editconfig widgets.json": "ce qu'il faut coller après wsh editconfig widgets.json",
     "is there a newer version": "y a-t-il une version plus récente",
     "install it, then run hub init once": "l'installer, puis lancer hub init une fois",
     "one command per shell, recorded after a yes": "une commande par shell, enregistrée après un oui",
@@ -273,6 +286,19 @@ FRENCH = {
     "{count} more need a program not found here ({tools}): --all shows them":
         "{count} autres demandent un programme absent d'ici ({tools}) : --all les montre",
     "(no spelling for {shell})": "(pas d'écriture pour {shell})",
+    # go
+    "no terminal to open yazi in ({exc})": "pas de terminal où ouvrir yazi ({exc})",
+    "yazi did not start: {exc}": "yazi n'a pas démarré : {exc}",
+    "yazi ended with code {code}": "yazi s'est arrêté avec le code {code}",
+    "hub go needs yazi, to browse, or zoxide, for the folders you use: "
+    "https://yazi-rs.github.io/docs/installation, https://github.com/ajeetdsouza/zoxide":
+        "hub go demande yazi, pour parcourir, ou zoxide, pour les dossiers que tu utilises : "
+        "https://yazi-rs.github.io/docs/installation, https://github.com/ajeetdsouza/zoxide",
+    "only zoxide can find a folder from words, and it is not installed; without words, yazi opens here":
+        "seul zoxide peut trouver un dossier à partir de mots, et il n'est pas installé ; sans mots, yazi s'ouvre ici",
+    "zoxide knows no folder for « {words} »": "zoxide ne connaît aucun dossier pour « {words} »",
+    "zoxide knows no folder yet: see hub history --zoxide":
+        "zoxide ne connaît encore aucun dossier : vois hub history --zoxide",
     # history
     "today": "aujourd'hui",
     "hub> number (1-{last}), empty to cancel: ": "hub> numéro (1-{last}), vide pour annuler : ",
@@ -646,4 +672,10 @@ FRENCH = {
     # syntax
     "syntax error": "erreur de syntaxe",
     "{name} cannot read it: {error}": "{name} ne sait pas la lire : {error}",
+    # wave
+    "Pick a recipe in a new terminal": "Choisir une recette dans un nouveau terminal",
+    "Nothing was written. In a Wave terminal, open the file with: wsh editconfig widgets.json\n"
+    "then paste this in it; if it already holds widgets, add only the \"hub\" entry beside them.":
+        "Rien n'a été écrit. Dans un terminal de Wave, ouvre le fichier avec : wsh editconfig widgets.json\n"
+        "puis colles-y ceci ; s'il contient déjà des widgets, ajoute seulement l'entrée « hub » à côté d'eux.",
 }
