@@ -1,6 +1,6 @@
 """Ctrl+O and the Wave button in a real Windows console, with the real yazi and zoxide.
 
-Run by hand on Windows: python -m pip install pywinpty pyte, put yazi and zoxide on the PATH, then
+Run by .github/workflows/windows-folders.yml, or by hand on Windows: python -m pip install pywinpty pyte, put yazi and zoxide on the PATH, then
     python tests/smoke_go_windows.py [powershell|pwsh ...]
 Everything is written in a temporary folder: neither your profile, nor ~/.hub, nor zoxide's memory is touched.
 """
@@ -20,6 +20,8 @@ import pyte
 from winpty import PtyProcess
 
 MARK = "picked-ok-42"
+# Without this, PSReadLine writes what is typed here in the real history of the user, even with -NoProfile.
+NO_HISTORY = "Set-PSReadLineOption -HistorySaveStyle SaveNothing"
 
 
 class Console:
@@ -63,7 +65,7 @@ class Console:
 
 def ctrl_o(shell, env, root):
     project = root / "my project"
-    console = Console([shell, "-NoProfile", "-NoLogo"], env, root / "start")
+    console = Console([shell, "-NoProfile", "-NoLogo", "-NoExit", "-Command", NO_HISTORY], env, root / "start")
     try:
         console.until("prompt", lambda text, rows: "PS " in text, 60)
         console.send("Invoke-Expression (& hub go --init pwsh | Out-String)\r")
@@ -89,7 +91,7 @@ def ctrl_o(shell, env, root):
 
 def wave(shell, env, root):
     start = root / "start.ps1"
-    start.write_text("Invoke-Expression (& hub wave --start pwsh | Out-String)", encoding="utf-8")
+    start.write_text(NO_HISTORY + "\nInvoke-Expression (& hub wave --start pwsh | Out-String)", encoding="utf-8")
     console = Console([shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-NoExit", "-File", str(start)], env, root)
     try:
         console.until("the picker opens by itself", lambda text, rows: "hub> " in text, 60)
