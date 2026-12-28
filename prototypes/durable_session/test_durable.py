@@ -259,7 +259,8 @@ def test_accents_and_emoji_both_ways():
     # The line editor of PowerShell 5.1 loses some of the € and emoji typed, without a session too: measure.py counts
     # them. There, they are only printed.
     typed = "été 日本" if "powershell" in POWERSHELL[0].lower() else "été 日本 € 🎉"
-    first = window()
+    # Wide enough for the line: a console and pyte do not give an emoji the same width, so they wrap differently.
+    first = window(cols=140)
     first.wait_for("PS ")
     first.type(f"'{typed}' + ' ' + [char]0x20AC + [char]::ConvertFromUtf32(0x1F389) + '.'\r")
     first.wait_for("€🎉.")
@@ -267,7 +268,7 @@ def test_accents_and_emoji_both_ways():
     seen = first.text()
     assert f"'{typed}'" in seen
     first.close()
-    second = window()
+    second = window(cols=140)
     second.wait_for("€🎉.")
     second.settle()
     assert second.text() == seen
