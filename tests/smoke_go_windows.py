@@ -24,10 +24,15 @@ MARK = "picked-ok-42"
 NO_HISTORY = "Set-PSReadLineOption -HistorySaveStyle SaveNothing"
 
 
+class Screen(pyte.Screen):
+    def report_device_status(self, mode, **_):
+        """yazi asks for a private report, which pyte does not know."""
+
+
 class Console:
     def __init__(self, argv, env, cwd):
         self.process = PtyProcess.spawn(argv, dimensions=(40, 160), env=env, cwd=str(cwd))
-        self.screen = pyte.Screen(160, 40)
+        self.screen = Screen(160, 40)
         self.stream = pyte.Stream(self.screen)
         threading.Thread(target=self._read, daemon=True).start()
 
