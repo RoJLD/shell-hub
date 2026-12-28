@@ -1,5 +1,6 @@
 """Sessions on a real Windows: a shell stays alive, its window closed then reopened."""
 
+import contextlib
 import ctypes
 import json
 import os
@@ -31,6 +32,10 @@ POWERSHELL = os.environ.get("TEST_SHELL") or ("pwsh" if shutil.which("pwsh") els
 @pytest.fixture(autouse=True)
 def sessions(tmp_path, monkeypatch):
     monkeypatch.setenv("HUB_SESSIONS", str(tmp_path))
+    # What is typed here must not reach the history of the person who runs the tests.
+    monkeypatch.setenv("APPDATA", str(tmp_path / "appdata"))  # where PowerShell keeps it
+    monkeypatch.setenv("HISTFILE", "/dev/null")
+    monkeypatch.setenv("WSLENV", "HISTFILE/u")
     yield tmp_path
     for state in tmp_path.glob("*.json"):
         subprocess.run([*HUB, "close", state.stem], timeout=30)
@@ -209,17 +214,19 @@ def test_f12_leaves_and_exit_ends(sessions, f12):
     assert status() is None
 
 
-def test_reopened_in_a_window_of_another_size():
+@pytest.mark.parametrize("size", [(70, 20), (140, 45)], ids=["smaller", "larger"])
+def test_reopened_in_a_window_of_another_size(size):
     first = window(cols=100, rows=30)
     first.wait_for("PS ")
     first.type("cd C:\\; 1..50 | % { \"line $_ \" + 'x' * 70 }\r")
     first.wait_for("line 50")
     first.settle()
     first.close()
-    second = again(cols=70, rows=20)
+    second = again(cols=size[0], rows=size[1])
     second.wait_for("line 50")
     second.settle()
     print(second.text())
+    assert second.text().count("line 50") == 1  # drawn again, and once
     second.type("'one ' + 'two'\r")
     second.settle()
     print("-" * 70, second.text(), sep="\n")
@@ -253,15 +260,17 @@ def test_a_prompt_wider_than_the_new_window(tmp_path):
     second.close()
 
 
-def test_a_full_screen_program_comes_back():
-    vim = [r"C:\Program Files\Git\usr\bin\vim.exe", "-u", "NONE", "-i", "NONE", "-N", str(HERE / "session_terminal.py")]
+def test_a_full_screen_program_comes_back(tmp_path):
+    text = tmp_path / "text.txt"
+    text.write_text("A text to edit\n" + "".join(f"line {number} of it\n" for number in range(100)))
+    vim = [r"C:\Program Files\Git\usr\bin\vim.exe", "-u", "NONE", "-i", "NONE", "-N", str(text)]
     first = window(program=vim)
-    first.wait_for("A terminal window for the tests")
+    first.wait_for("A text to edit")
     first.settle()
     seen = first.text()
     first.close()
     second = again()
-    second.wait_for("A terminal window for the tests")
+    second.wait_for("A text to edit")
     second.settle()
     assert second.text() == seen
     second.type(":q!\r")
@@ -368,7 +377,7 @@ def test_wsl_if_there_is_one(sessions):
 
 def die(sessions, name="work"):
     """What a power cut does: the session and its shell are gone, and nobody could write anything."""
-    subprocess.run(["taskkill", "/F", "/T", "/PID", str(state(sessions, name)["holder"])], check=True)
+    subprocess.run(["taskkill", "/F", "/T", "/PID", str(state(sessions, name)["holder"])])  # 255 when a child was faster
     wait_until(lambda: status(name) == "stopped")
 
 
@@ -509,12 +518,10 @@ def test_the_pipe_and_the_folder_are_for_their_user_alone(tmp_path, monkeypatch)
     first = window()
     first.wait_for("PS ")
     held = state(tmp_path / "private")
-    ask = "$input | Out-Null; (Get-Acl -LiteralPath $env:ASKED).Sddl"
-    folder = subprocess.run(["powershell", "-NoProfile", "-Command", ask], capture_output=True, text=True,
-                            env={**os.environ, "ASKED": str(tmp_path / "private")}, stdin=subprocess.DEVNULL).stdout
+    folder = rules_of(str(tmp_path / "private"), 1)
     for everybody in (";WD)", ";BU)", ";AU)", ";AN)"):
-        assert folder.strip() and everybody not in folder
-    rules = pipe_rules(held["address"])
+        assert "D:P" in folder and everybody not in folder
+    rules = rules_of(held["address"], 6)
     assert "D:P(A;;" in rules and rules.count("(A;") == 2
     assert all(everybody not in rules for everybody in (";WD)", ";BU)", ";AU)", ";AN)"))
     if ctypes.windll.shell32.IsUserAnAdmin():
@@ -523,21 +530,57 @@ def test_the_pipe_and_the_folder_are_for_their_user_alone(tmp_path, monkeypatch)
     hub("close", "work")
 
 
-def pipe_rules(address):
-    """Who may open this pipe, as Windows writes it."""
+def rules_of(name, kind):
+    """Who may open this file (1) or this pipe (6), as Windows writes it."""
     advapi32 = ctypes.WinDLL("advapi32")
-    kernel32.CreateFileW.restype = wintypes.HANDLE
-    handle = wintypes.HANDLE(kernel32.CreateFileW(address, 0xC0000000, 0, None, 3, 0, None))
-    try:
-        descriptor, text = ctypes.c_void_p(), wintypes.LPWSTR()
-        asked = 0x4 | 0x10  # the list of rights, and the level
-        assert advapi32.GetSecurityInfo(
-            handle, 6, asked, None, None, None, None, ctypes.byref(descriptor)) == 0
-        assert advapi32.ConvertSecurityDescriptorToStringSecurityDescriptorW(
-            descriptor, 1, asked, ctypes.byref(text), None)
-        return text.value
-    finally:
+    advapi32.ConvertSecurityDescriptorToStringSecurityDescriptorW.argtypes = [
+        ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, ctypes.c_void_p]
+    handle = wintypes.HANDLE(open_pipe(name)) if kind == 6 else None
+    descriptor, text = ctypes.c_void_p(), wintypes.LPWSTR()
+    asked = 0x4 | 0x10  # the list of rights, and the level
+    if handle:
+        assert advapi32.GetSecurityInfo(handle, kind, asked, None, None, None, None, ctypes.byref(descriptor)) == 0
         kernel32.CloseHandle(handle)
+    else:
+        assert advapi32.GetNamedSecurityInfoW(name, kind, asked, None, None, None, None, ctypes.byref(descriptor)) == 0
+    assert advapi32.ConvertSecurityDescriptorToStringSecurityDescriptorW(
+        descriptor, 1, asked, ctypes.byref(text), None)
+    return text.value
+
+
+def open_pipe(address):
+    """Its handle, or the error of Windows."""
+    opening = ctypes.WinDLL("kernel32", use_last_error=True).CreateFileW
+    opening.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD,
+                        wintypes.DWORD, wintypes.HANDLE]
+    opening.restype = wintypes.HANDLE
+    handle = opening(address, 0xC0000000, 0, None, 3, 0, None)
+    if handle == wintypes.HANDLE(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    return handle
+
+
+@contextlib.contextmanager
+def as_an_ordinary_program():
+    """This thread with the level that Windows gives to a program not run as administrator."""
+    advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
+    current = ctypes.WinDLL("kernel32").GetCurrentProcess
+    current.restype = wintypes.HANDLE
+    mine, lowered, level = wintypes.HANDLE(), wintypes.HANDLE(), ctypes.c_void_p()
+    assert advapi32.OpenProcessToken(wintypes.HANDLE(current()), 0x2 | 0x8, ctypes.byref(mine))
+    assert advapi32.DuplicateTokenEx(mine, 0x4 | 0x8 | 0x80, None, 2, 2, ctypes.byref(lowered))  # to impersonate
+    assert advapi32.ConvertStringSidToSidW("S-1-16-8192", ctypes.byref(level))  # medium
+
+    class Label(ctypes.Structure):
+        _fields_ = [("sid", ctypes.c_void_p), ("attributes", wintypes.DWORD)]
+
+    label = Label(level, 0x20)
+    assert advapi32.SetTokenInformation(lowered, 25, ctypes.byref(label), ctypes.sizeof(label))
+    assert advapi32.SetThreadToken(None, lowered)
+    try:
+        yield
+    finally:
+        advapi32.RevertToSelf()
 
 
 def test_an_ordinary_program_cannot_type_in_the_shell_of_an_administrator(sessions):
@@ -545,17 +588,19 @@ def test_an_ordinary_program_cannot_type_in_the_shell_of_an_administrator(sessio
         pytest.skip("this test runs without the rights of an administrator")
     first = window()
     first.wait_for("PS ")
-    # runas /trustlevel starts a program with the rights of an ordinary user, as a click in Explorer does.
-    ask = sessions / "ask.py"
-    ask.write_text(
-        "import ctypes, json, pathlib\n"
-        f"here = pathlib.Path({str(sessions)!r})\n"
-        "address = json.loads((here / 'work.json').read_text())['address']\n"
-        "said = 'admin' if ctypes.windll.shell32.IsUserAnAdmin() else 'ordinary'\n"
-        "try:\n    open(address, 'r+b', buffering=0)\n    said += ' came in'\n"
-        "except PermissionError:\n    said += ' refused'\n"
-        "(here / 'said.txt').write_text(said)\n")
-    subprocess.run(["runas", "/trustlevel:0x20000", f'"{sys.executable}" "{ask}"'], check=True)
-    wait_until(lambda: (sessions / "said.txt").exists() and (sessions / "said.txt").read_text())
-    assert (sessions / "said.txt").read_text() == "ordinary refused"
+    address = state(sessions)["address"]
+    kernel32.CloseHandle(wintypes.HANDLE(open_pipe(address)))
+    with as_an_ordinary_program(), pytest.raises(PermissionError):
+        open_pipe(address)
+    first.close()
+
+
+def test_windows_powershell_finds_its_modules_when_opened_from_the_other():
+    """Its modules are not those of PowerShell 7, whose list would come along in the environment."""
+    if not shutil.which("pwsh"):
+        pytest.skip("no PowerShell 7 here")
+    first = Terminal(["pwsh", "-NoProfile", "-Command", *HUB, "open", "work", "--shell", "powershell"])
+    first.wait_for("PS ")
+    first.type("(Get-Acl C:\\).GetType().Name\r")
+    first.wait_for("DirectorySecurity")
     first.close()

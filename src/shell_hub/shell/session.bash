@@ -10,18 +10,20 @@ done
 unset __hub_file
 
 __hub_mark=$HUB_SESSION_MARK
-if [ -n "$HUB_SESSION_FOLDER" ]; then cd "$HUB_SESSION_FOLDER" || true; fi
+if [ -n "$HUB_SESSION_FOLDER" ]; then cd "$HUB_SESSION_FOLDER" 2>/dev/null || true; fi
 if [ -n "$HUB_SESSION_VENV" ]; then
     for __hub_file in "$HUB_SESSION_VENV/Scripts/activate" "$HUB_SESSION_VENV/bin/activate"; do
         if [ -r "$__hub_file" ]; then . "$__hub_file"; fi
     done
     unset __hub_file
 fi
-unset HUB_SESSION_MARK HUB_SESSION_SCRIPT HUB_SESSION_VENV HUB_SESSION_FOLDER
+__hub_pause=$HUB_SESSION_PAUSE
+unset HUB_SESSION_PAUSE HUB_SESSION_MARK HUB_SESSION_SCRIPT HUB_SESSION_VENV HUB_SESSION_FOLDER
 
 # The folder and the virtual environment, said when they change: base64 is a program, slow to start in Git Bash.
 __hub_report() {
     local code=$? folder=$PWD
+    [ -n "$__hub_pause" ] && sleep 0.05  # what the command wrote must be drawn first
     printf '\033]133;D;%s;aid=%s\007' "$code" "$__hub_mark"
     if [ -z "$__hub_was" ]; then  # the history is read after this file: at the first prompt, it is there
         __hub_was=$(HISTTIMEFORMAT='' builtin history 1)
@@ -61,6 +63,7 @@ __hub_typed() {
     typed=${typed//$'\n'/\\x0a}
     typed=${typed//$'\e'/\\x1b}
     typed=${typed//$'\a'/\\x07}
+    [ -n "$__hub_pause" ] && sleep 0.05
     printf '\033]7734;%s;%s;%s\007\033]133;C;aid=%s\007' "$__hub_mark" "$how" "$typed" "$__hub_mark"
 }
 PS0='$(__hub_typed)${__hub_mark:$((__hub_was=\!, 0)):0}'$PS0

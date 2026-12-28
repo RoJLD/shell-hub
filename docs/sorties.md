@@ -57,3 +57,5 @@ L'effacement a lieu quand une session tourne ou quand tu lances `hub output`.
 - Le code de retour de PowerShell est celui du dernier programme lancé ; une erreur de PowerShell lui-même donne 1.
 - Un shell lancé dans la session (`bash` tapé dans PowerShell, `ssh`) compte pour une seule commande.
 - Une commande coupée par la fin de la session est marquée « interrompue ».
+- Avant Windows 11 24H2, chaque commande attend un dixième de seconde de plus : la console de ces versions peut
+  annoncer la fin d'une commande avant d'avoir dessiné sa sortie.
