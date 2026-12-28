@@ -71,6 +71,13 @@ def test_ctrl_o_places_the_cd_and_enter_goes_there(shell, hub_home, tmp_path):
         term.read(1)
         term.send("echo at=$PWD=\r")
         assert until(term, lambda: f"at={target}=".encode() in term.seen), term.seen[-800:]
+        # a command is not a folder: yazi stays closed, the hub says why, and the line is kept
+        term.send("half typed\x0f")
+        assert term.wait_for("hub: "), term.seen[-600:]
+        term.read(2)
+        assert term.seen.count(b"browsing") == 1
+        if term.screen:
+            assert [row for row in term.rows() if row][-1].endswith("> half typed"), "\n".join(term.rows())
     finally:
         term.close()
 

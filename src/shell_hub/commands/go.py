@@ -97,10 +97,17 @@ def cmd_go(args: argparse.Namespace) -> int:
         return 0
     try:
         return _go(args)
-    except StoreError:
-        if "HUB_QUERY" in os.environ:  # called by the key: the cursor is still on the prompt line
-            print(file=sys.stderr)
-        raise
+    except StoreError as exc:
+        if "HUB_QUERY" not in os.environ:
+            raise
+        # Called by the key: PowerShell drops what a key handler writes to stderr, so speak to the terminal itself,
+        # and leave the prompt line first.
+        tty = Tty()
+        try:
+            tty.say(f"\nhub: {exc}")
+        finally:
+            tty.close()
+        return 2
 
 
 def _go(args: argparse.Namespace) -> int:
