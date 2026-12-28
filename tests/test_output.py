@@ -94,3 +94,10 @@ def test_a_long_line_is_shown_where_the_word_is():
     line = "a" * 500 + " needle " + "b" * 500
     shown = output._around(line, "Needle")
     assert "needle" in shown and len(shown) == 162
+
+
+def test_without_windows(monkeypatch, capsys):
+    monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    monkeypatch.delenv("HUB_SESSIONS", raising=False)
+    assert main(["output"]) == 2
+    assert "for Windows" in capsys.readouterr().err

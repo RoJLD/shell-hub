@@ -57,6 +57,8 @@ class Done:
 
 
 def outputs_file() -> Path:
+    if not (os.environ.get("HUB_SESSIONS") or os.environ.get("LOCALAPPDATA")):
+        raise StoreError(t("hub sessions is for Windows; on Linux and macOS, tmux does this"))
     from .places import sessions_dir
 
     return sessions_dir() / "records" / "outputs.db"

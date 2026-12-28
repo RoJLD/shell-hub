@@ -7,15 +7,15 @@
    props: {lot: "H", ref: "H3", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
 - {id: wi-service-autostart, type: WorkItem, status: todo, title: "Start the service with the Windows session",
    props: {lot: "H", ref: "H4", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
-- {id: wi-capture-osc-133, type: WorkItem, status: todo, title: "Capture each command and its exit code through OSC 133 marks",
+- {id: wi-capture-osc-133, type: WorkItem, status: doing, title: "Capture each command and its exit code through OSC 133 marks",
    props: {lot: "H", ref: "H5", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
-- {id: wi-scrollback-storage, type: WorkItem, status: todo, title: "Store scrollback, with the secrets filter and a retention time",
+- {id: wi-scrollback-storage, type: WorkItem, status: doing, title: "Store scrollback, with the secrets filter and a retention time",
    props: {lot: "H", ref: "H6", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
 - {id: wi-hub-sessions-command, type: WorkItem, status: todo, title: "hub sessions: list, attach, detach, name, close",
    props: {lot: "H", ref: "H7", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
 - {id: wi-attach-to-wave, type: WorkItem, status: todo, title: "Attach a kernel session to a Wave Terminal block",
    props: {lot: "H", ref: "H8", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
-- {id: wi-search-session-output, type: WorkItem, status: todo, title: "Search in the output of sessions",
+- {id: wi-search-session-output, type: WorkItem, status: doing, title: "Search in the output of sessions",
    props: {lot: "H", ref: "H9", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
 - {id: wi-resume-after-reboot, type: WorkItem, status: todo, title: "Resume after a reboot: reopen folder and environment",
    props: {lot: "H", ref: "H10", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
