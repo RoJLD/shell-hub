@@ -104,11 +104,11 @@ def cmd_list(args: argparse.Namespace) -> int:
 def _wanted(args: argparse.Namespace) -> State:
     """The session to start: the one a restart left, else a new one."""
     before = read_state(args.name)
-    if before and not args.shell and not args.command:
+    if before and not args.shell and not args.program:
         before.id, before.started = uuid.uuid4().hex, time.time()
         return before
-    shell = "" if args.command else args.shell or _my_shell()
-    command = args.command or [shells.program(shell)]
+    shell = "" if args.program else args.shell or _my_shell()
+    command = args.program or [shells.program(shell)]
     if not shell and not shutil.which(command[0]):
         raise StoreError(t("{shell} was not found on this computer", shell=command[0]))
     return State(id=uuid.uuid4().hex, shell=shell, command=command, folder=os.getcwd(),
@@ -129,7 +129,7 @@ def cmd_open(args: argparse.Namespace) -> int:
         raise StoreError(t("you are in the session {name}: leave it first, with F12", name=mine))
     console = Console()
     connection = reach(args.name)
-    if connection and (args.shell or args.command):
+    if connection and (args.shell or args.program):
         connection.close()
         raise StoreError(t("{name} already runs: open it without a shell, or choose another name", name=args.name))
     if not connection:
@@ -217,7 +217,7 @@ def register(sub) -> None:
     q = actions.add_parser("open", help="open a session, or find it again; F12 leaves it without ending it")
     q.add_argument("name", nargs="?", help="default: the name of the current folder")
     q.add_argument("--shell", choices=shells.SHELLS, help="default: the shell you are in")
-    q.add_argument("command", nargs="*", metavar="COMMAND", help="another program to run, after the name and --")
+    q.add_argument("program", nargs="*", metavar="COMMAND", help="another program to run, after the name and --")
     q.set_defaults(run=cmd_open)
     q = actions.add_parser("detach", help="close the window of a session, which goes on")
     q.add_argument("name", nargs="?", help="default: the session you are in")
