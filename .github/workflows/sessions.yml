@@ -11,6 +11,7 @@ on:
       - "tests/session_*.py"
       - "tests/test_sessions*.py"
       - "tests/test_output*.py"
+      - "tests/test_ssh.py"
       - ".github/workflows/sessions.yml"
   workflow_dispatch:
 
@@ -44,4 +45,21 @@ jobs:
         run: |
           wsl --install -d Ubuntu-24.04 --no-launch --web-download
           wsl -d Ubuntu-24.04 -u root -- echo ready
-      - run: venv/Scripts/python -m pytest -v -rA --timeout 300 tests/test_sessions.py tests/test_sessions_windows.py tests/test_output_windows.py
+      - name: Make it a server for ssh, with tmux
+        if: matrix.os == 'windows-2025' && matrix.shell == 'pwsh'
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          wsl -u root -- sh -c 'apt-get update -q && apt-get install -y -q openssh-server tmux && mkdir -p /run/sshd /root/.ssh'
+          New-Item -ItemType Directory -Force "$HOME/.ssh" | Out-Null
+          ssh-keygen -q -t ed25519 -N '' -f "$HOME/.ssh/hub-test"
+          Get-Content "$HOME/.ssh/hub-test.pub" | wsl -u root -- sh -c 'tr -d "\r" > /root/.ssh/authorized_keys; chmod -R go= /root/.ssh'
+          Add-Content "$HOME/.ssh/config" @"
+          Host hub-test
+            HostName 127.0.0.1
+            Port 2222
+            User root
+            IdentityFile ~/.ssh/hub-test
+            StrictHostKeyChecking accept-new
+          "@
+          "HUB_TEST_SSH=hub-test" >> $env:GITHUB_ENV
+      - run: venv/Scripts/python -m pytest -v -rA --timeout 300 tests/test_sessions.py tests/test_ssh.py tests/test_sessions_windows.py tests/test_output_windows.py

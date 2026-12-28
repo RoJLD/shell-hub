@@ -818,6 +818,28 @@ FRENCH = {
     "stopped": "arrêtée",
     "hub sessions is for Windows; on Linux and macOS, tmux does this":
         "hub sessions est pour Windows ; sous Linux et macOS, tmux fait cela",
+    "hub sessions is for Windows; on Linux and macOS, tmux does this. For a server: hub sessions open --ssh HOST":
+        "hub sessions est pour Windows ; sous Linux et macOS, tmux fait cela. Pour un serveur : hub sessions open --ssh HOST",
+    "on a server, in its tmux or Zellij": "sur un serveur, dans son tmux ou son Zellij",
+    "on this server, in its tmux or Zellij; from any system":
+        "sur ce serveur, dans son tmux ou son Zellij ; depuis n'importe quel système",
+    "those of tmux and Zellij on this server, from any system":
+        "celles de tmux et de Zellij sur ce serveur, depuis n'importe quel système",
+    "{host!r} is not a server for ssh": "{host!r} n'est pas un serveur pour ssh",
+    "neither tmux nor Zellij on this server: what runs here stops if the connection is cut":
+        "ni tmux ni Zellij sur ce serveur : ce qui tourne ici s'arrête si la connexion est coupée",
+    "no answer from {host} (ssh ended with code {code})":
+        "pas de réponse de {host} (ssh s'est terminé avec le code {code})",
+    "{host} has neither tmux nor Zellij: nothing goes on there without a window":
+        "{host} n'a ni tmux ni Zellij : rien n'y continue sans fenêtre",
+    "no session on {host}; to open one: hub sessions open NAME --ssh {host}":
+        "aucune session sur {host} ; pour en ouvrir une : hub sessions open NOM --ssh {host}",
+    "--ssh opens the shell of the server: give neither a shell nor a program":
+        "--ssh ouvre le shell du serveur : ne donne ni shell ni programme",
+    "The connection to {host} failed or was cut. To connect again: hub sessions open {name}":
+        "La connexion à {host} a échoué ou a été coupée. Pour la reprendre : hub sessions open {name}",
+    "closed here; in tmux or Zellij it goes on: hub sessions list --ssh {host}":
+        "fermée ici ; dans tmux ou Zellij, elle continue : hub sessions list --ssh {host}",
     "no session {name}: see hub sessions": "pas de session {name} : voir hub sessions",
     "no session; to open one here: hub sessions open": "aucune session ; pour en ouvrir une ici : hub sessions open",
     "a session is already called {name}": "une session s'appelle déjà {name}",

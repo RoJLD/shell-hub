@@ -20,7 +20,7 @@ from multiprocessing import AuthenticationError
 if sys.platform != "win32":
     raise ImportError("sessions are for Windows")
 
-from . import shells
+from . import shells, ssh
 from .channel import (
     ATTACH,
     DETACH,
@@ -54,8 +54,8 @@ STOPPED = (0xC000013A, 0x40010004)
 
 def lost_not_ended(shell: str, code: int, asked: bool, stopping: bool) -> bool:
     """Did it end because Windows stops, rather than by `exit` or `hub sessions close`? Such a session stays written
-    down, to be opened again. Another program than a shell can also end this way on a mere Ctrl+C."""
-    return not asked and (stopping or bool(shell) and code in STOPPED)
+    down, to be opened again, and so does one whose ssh lost its server. Another program than a shell can also end this way on a mere Ctrl+C."""
+    return not asked and (stopping or bool(shell) and code in STOPPED or shell == ssh.SHELL and code == ssh.LOST)
 
 
 class Window:
