@@ -1,6 +1,6 @@
 """A local log of which recipe was picked, to tell whether the hub is used.
 
-One JSON line per pick: time, recipe id, shell. Never the command text.
+One JSON line per pick: time, recipe id, shell, and the name of the git repo it was made in. Never the command text.
 Searches that found nothing go to a file of their own: time, words, shell. They tell which recipes are missing.
 
 A log that grows past MAX_BYTES is set aside under a numbered name and a new one starts; only the newest
@@ -16,8 +16,9 @@ from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from . import project
 from .secrets import looks_secret
-from .store import hub_home
+from .store import Recipe, hub_home
 
 PICKS, SEARCHES = "usage", "searches"
 MAX_BYTES = 512 * 1024
@@ -62,7 +63,8 @@ def _write(log: str, entry: dict) -> None:
 
 
 def record(recipe_id: str, shell: str) -> None:
-    _write(PICKS, {"id": recipe_id, "shell": shell})
+    here = project.name()
+    _write(PICKS, {"id": recipe_id, "shell": shell, **({"project": here} if here else {})})
 
 
 def record_empty(query: str, shell: str) -> None:
@@ -105,6 +107,23 @@ def empty_searches() -> list[dict]:
 
 def counts() -> dict[str, int]:
     return dict(Counter(e["id"] for e in entries()))
+
+
+def picked_in(name: str | None) -> Counter[str]:
+    """How often each recipe was picked in the project of this name."""
+    return Counter(e["id"] for e in entries() if name and e.get("project") == name)
+
+
+def order(recipes: list[Recipe]) -> dict[str, int]:
+    """What settles a tie in a search, the highest first: picks in the current project, then picks anywhere.
+
+    A recipe the project keeps counts as picked there once, so that it shows before anyone has used it.
+    """
+    everywhere = Counter(counts())
+    here = picked_in(project.name())
+    here.update(r.id for r in recipes if r.of_project)
+    step = sum(everywhere.values()) + 1  # one pick here weighs more than all those made elsewhere
+    return {recipe_id: here[recipe_id] * step + everywhere[recipe_id] for recipe_id in {*here, *everywhere}}
 
 
 def day(entry: dict) -> date:

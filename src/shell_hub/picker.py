@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 
 from .messages import t
 from .search import rank
-from .store import Recipe
+from .store import PROJECT, Recipe
 
 ROWS = 10
 HELP = "↑↓ move · Enter choose · Tab details · Esc cancel"
@@ -77,9 +77,14 @@ def marks(recipe: Recipe, shell: str) -> str:
     return ("✓" if recipe.is_verified(shell) else " ") + ("!" if recipe.danger else " ")
 
 
+def origin(recipe: Recipe) -> str:
+    """The project a recipe belongs to, shown because someone else may have written it."""
+    return f"  @{recipe.store.removeprefix(PROJECT)}" if recipe.of_project else ""
+
+
 def label(recipe: Recipe, shell: str) -> str:
     tags = "  " + " ".join(f"#{tag}" for tag in recipe.tags) if recipe.tags else ""
-    return f"{marks(recipe, shell)} {recipe.intent}  [{recipe.id}]{tags}"
+    return f"{marks(recipe, shell)} {recipe.intent}  [{recipe.id}]{origin(recipe)}{tags}"
 
 
 def _cut(text: str, width: int) -> str:
