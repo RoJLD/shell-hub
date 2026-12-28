@@ -76,6 +76,13 @@ EXAMPLES = {
         ("hub project", "what this git repo keeps, and what you pick in it"),
         ("hub project trust", "read its recipes, then use them"),
     ),
+    "sessions": (
+        ("hub sessions open", "a session named after this folder, in the shell you are in"),
+        ("hub sessions open build --shell bash", "Git Bash, under a name you choose"),
+        ("hub sessions open notes -- vim notes.md", "a program instead of a shell"),
+        ("hub sessions", "what runs, and what a restart stopped"),
+        ("hub sessions close build", "end it for good"),
+    ),
     "shell-init": (("eval \"$(hub shell-init bash)\"", "for ~/.bashrc"),),
     "show": (
         ("hub show port-listen", "every spelling"),
