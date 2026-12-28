@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from .. import usage
+from .. import project, usage
 from ..messages import t
 from ..search import rank
 from ..store import usable
@@ -18,7 +18,7 @@ def cmd_find(args: argparse.Namespace) -> int:
     if not args.all:
         recipes, lacking = usable(recipes, shell)
     words = " ".join(args.words)
-    ranked = rank(words, recipes, None if args.all else shell, usage.counts())
+    ranked = rank(words, recipes, None if args.all else shell, usage.order(recipes))
     for r in ranked:
         found = r.variant_for(shell)
         mark = "✓" if r.is_verified(shell) else " "
@@ -34,6 +34,9 @@ def cmd_find(args: argparse.Namespace) -> int:
         others = [] if args.all else rank(words, load_checked())
         print(t("nothing matches « {query} » for {shell}", query=words, shell=shell)
               + (t("; --all shows {count} for other shells", count=len(others)) if others else ""), file=sys.stderr)
+    unread = project.notice()
+    if unread:
+        print(unread, file=sys.stderr)
     return 0 if ranked else 1
 
 

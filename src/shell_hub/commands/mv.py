@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 
+from .. import project
 from ..messages import t
 from ..store import (
+    Recipe,
     StoreError,
     load,
     lookup,
@@ -18,11 +20,13 @@ from ..store import (
 )
 
 
-def rename(old_id: str, new_id: str) -> None:
-    """Make the personal recipes that pointed to the old id point to the new one."""
-    for r in load(store_dir()):
+def rename(old_id: str, recipe: Recipe) -> None:
+    """Make the recipes kept beside this one that pointed to its old id point to the new one."""
+    folder = project.folder() if recipe.of_project else store_dir()
+    for r in load(folder):
         if old_id in r.see_also:
-            r.see_also = [new_id if other == old_id else other for other in r.see_also]
+            r.store = recipe.store
+            r.see_also = [recipe.id if other == old_id else other for other in r.see_also]
             put(r)
 
 
@@ -38,7 +42,7 @@ def cmd_mv(args: argparse.Namespace) -> int:
         found = new_problems(load(), recipes)
         if found:
             raise StoreError("; ".join(found))
-    if recipe.store == "personal":
+    if recipe.writable:
         path = move(recipe, args.file, old_id) if args.file else put(recipe, old_id=old_id)
     else:
         path = put(recipe, args.file or "local")
@@ -48,7 +52,7 @@ def cmd_mv(args: argparse.Namespace) -> int:
             print(t("{old_id} comes from {store}: {new_id} is your copy of it, and {old_id} is hidden", old_id=old_id,
                     store=recipe.store, new_id=new_id))
     if new_id != old_id:
-        rename(old_id, new_id)
+        rename(old_id, recipe)
     print(t("{new_id} is in {path}", new_id=new_id, path=path))
     return 0
 

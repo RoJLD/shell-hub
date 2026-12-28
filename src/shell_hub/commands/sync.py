@@ -65,7 +65,7 @@ def is_public(remote: str) -> bool:
             return False
 
 
-def _recipe_leaks(recipe: Recipe) -> bool:
+def recipe_leaks(recipe: Recipe) -> bool:
     """A secret can be cut in two by YAML, or be the default of a parameter named token: look at the values too."""
     texts = [recipe.intent, recipe.notes, *recipe.variants.values()]
     for name, spec in recipe.params.items():
@@ -79,7 +79,7 @@ def leaks_in_files() -> list[str]:
     """Where the files to send look like they hold a secret. Never the text itself."""
     found = []
     for r in load(store_dir()):
-        if _recipe_leaks(r):
+        if recipe_leaks(r):
             found.append(t("{path}: recipe {id}", path=r.source.relative_to(hub_home()).as_posix(), id=r.id))
     listed = _out("ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", *KEPT)
     for name in filter(None, listed.split("\0")):

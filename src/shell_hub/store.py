@@ -1,10 +1,13 @@
 """The recipe stores: folders of YAML files, read together.
 
-Three kinds of store, the first that knows an id wins:
+Four kinds of store, the first that knows an id wins:
 
-1. personal: `~/.hub/recipes`, the only one the hub writes to;
-2. team: each folder of `~/.hub/team/` (a clone, for example), then the folders of $HUB_TEAM_STORES;
-3. seeds: read from the installed package, so that an upgrade brings them.
+1. project: `.hub/` in the git repo of the current folder, once the person trusts it (see project.py);
+2. personal: `~/.hub/recipes`;
+3. team: each folder of `~/.hub/team/` (a clone, for example), then the folders of $HUB_TEAM_STORES;
+4. seeds: read from the installed package, so that an upgrade brings them.
+
+The hub writes to the first two only.
 
 What a person says about a recipe of a team or of the seeds (seen working here, not wanted) goes to
 `~/.hub/marks.yaml`; changing such a recipe makes a personal copy of it.
@@ -54,12 +57,15 @@ from pathlib import Path
 
 import yaml
 
+from . import project
 from .messages import t
 from .secrets import looks_secret
 
 FORMAT = 2  # the format this version writes, and the newest it reads
 
 _Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # the C one is ten times faster, when PyYAML has it
+
+PROJECT = "project:"  # how the name of a project's store starts
 
 SYSTEMS = ("linux", "macos", "windows")
 SHELLS = ("any", "bash", "zsh", "fish", "pwsh", "cmd", "nu")
@@ -209,8 +215,22 @@ class Recipe:
     aliases: list[str] = field(default_factory=list)
     see_also: list[str] = field(default_factory=list)
     needs: dict[str, list[str]] = field(default_factory=dict)  # spelling key -> programs; "" for every spelling
-    store: str = ""  # personal, team:<name> or seeds
+    store: str = ""  # project:<name>, personal, team:<name> or seeds
     hides: list[str] = field(default_factory=list)  # the stores whose recipe of the same id this one replaces
+
+    @property
+    def of_project(self) -> bool:
+        return self.store.startswith(PROJECT)
+
+    @property
+    def writable(self) -> bool:
+        """True when a change goes in the file it comes from, not in a personal copy."""
+        return self.store == "personal" or self.of_project
+
+    @property
+    def mark_key(self) -> str:
+        """Its name in marks.yaml. Many projects have a `test` or a `build`: theirs carry the project's name."""
+        return f"{self.store}/{self.id}" if self.of_project else self.id
 
     def variant_for(self, shell: str, system: str | None = None) -> tuple[str, str] | None:
         """The (spelling key, command) this shell runs on this system (default: the current one), or None."""
@@ -324,7 +344,9 @@ def seeds_dir() -> Path:
 
 def stores() -> list[tuple[str, Path]]:
     """(name, folder) of every store that exists, the one that wins first."""
-    found = [("personal", store_dir())]
+    current = project.trusted_store()
+    found = [current] if current else []
+    found.append(("personal", store_dir()))
     team = hub_home() / "team"
     folders = sorted(p for p in team.iterdir() if p.is_dir()) if team.is_dir() else []
     folders += [Path(p).expanduser() for p in os.environ.get("HUB_TEAM_STORES", "").split(os.pathsep) if p.strip()]
@@ -443,7 +465,7 @@ def load_file(path: Path) -> list[Recipe]:
     return parse(read_text(path), path)
 
 
-def _files(directory: Path) -> list[Path]:
+def files(directory: Path) -> list[Path]:
     """The recipe files of a folder in name order; hidden folders (.git, .github) hold none."""
     return [p for p in sorted(directory.rglob("*.yaml"))
             if not any(part.startswith(".") for part in p.relative_to(directory).parts)]
@@ -487,21 +509,21 @@ def _apply_marks(recipe: Recipe, marks: dict) -> None:
 def load(directory: Path | None = None, hidden: bool = False, broken: list[str] | None = None) -> list[Recipe]:
     """Every recipe of a folder; without one, of every store, each id once, from the store that wins.
 
-    A team file that cannot be read is left out rather than stopping everything: it is reported on stderr, or added
-    to `broken` when a list is given. `hidden` also returns the recipes the person set aside with `hub rm`.
+    A team or project file that cannot be read is left out rather than stopping everything: it is reported on stderr,
+    or added to `broken` when a list is given. `hidden` also returns the recipes the person set aside with `hub rm`.
     """
     if directory is not None:
-        return [r for path in _files(directory) for r in load_file(path)] if directory.is_dir() else []
+        return [r for path in files(directory) for r in load_file(path)] if directory.is_dir() else []
     verified, unwanted = read_marks()
     winners: dict[str, Recipe] = {}
     recipes: list[Recipe] = []
     for name, folder in stores():
         batch: list[Recipe] = []
-        for path in _files(folder):
+        for path in files(folder):
             try:
                 batch.extend(load_file(path))
             except StoreError as exc:
-                if not name.startswith("team:"):
+                if name in ("personal", "seeds"):
                     raise
                 if broken is None:
                     print(t("hub: left out, {exc}", exc=exc), file=sys.stderr)
@@ -515,9 +537,9 @@ def load(directory: Path | None = None, hidden: bool = False, broken: list[str] 
                     winners[r.id].hides.append(name)
                 continue
             if name != "personal":
-                if r.id in unwanted and not hidden:
+                if r.id in unwanted and not hidden and not r.of_project:
                     continue
-                _apply_marks(r, verified.get(r.id, {}))
+                _apply_marks(r, verified.get(r.mark_key, {}))
             kept.append(r)
         # after the whole store is read: an id used twice in one store is a mistake for `problems` to report
         for r in kept:
@@ -639,6 +661,10 @@ def _write(path: Path, text: str) -> None:
         raise StoreError(f"{path}: {exc}") from exc
 
 
+def write_yaml(path: Path, data: object) -> None:
+    _write(path, _dump(data))
+
+
 def _is_personal(path: Path) -> bool:
     """False for a file of the seeds or of a team."""
     path = path.resolve()
@@ -660,17 +686,24 @@ def save_file(path: Path, recipes: list[Recipe]) -> None:
             put(r)
 
 
-def store_file(name: str) -> Path:
-    """The path of a file of the personal store, from the name a person gives."""
-    path = store_dir() / (name if name.endswith(".yaml") else name + ".yaml")
-    if not path.resolve().is_relative_to(store_dir().resolve()):
+def _folder_of(recipe: Recipe) -> Path:
+    """The folder a changed recipe is written in: the project's for one of its own, else the personal store."""
+    current = project.folder() if recipe.of_project else None
+    return current or store_dir()
+
+
+def store_file(name: str, folder: Path | None = None) -> Path:
+    """The path of a file of the personal store (or of `folder`), from the name a person gives."""
+    folder = folder or store_dir()
+    path = folder / (name if name.endswith(".yaml") else name + ".yaml")
+    if not path.resolve().is_relative_to(folder.resolve()):
         raise StoreError(t("{name}: not a file of the store", name=name))
     return path
 
 
-def _holding(recipe_id: str) -> tuple[Path, list[Recipe]] | None:
-    """The personal file that holds this recipe, with its content."""
-    for path in _files(store_dir()) if store_dir().is_dir() else []:
+def _holding(recipe_id: str, folder: Path) -> tuple[Path, list[Recipe]] | None:
+    """The file of this folder that holds this recipe, with its content."""
+    for path in files(folder) if folder.is_dir() else []:
         content = load_file(path)
         if any(r.id == recipe_id for r in content):
             return path, content
@@ -678,32 +711,34 @@ def _holding(recipe_id: str) -> tuple[Path, list[Recipe]] | None:
 
 
 def put(recipe: Recipe, file: str = "local", old_id: str | None = None) -> Path:
-    """Write one recipe in the personal store: in place when it (or `old_id`) is there, else at the end of `file`."""
+    """Write one recipe in its project or in the personal store: in place when it (or `old_id`) is there, else at the end of `file`."""
     old_id = old_id or recipe.id
-    held = _holding(old_id)
+    folder = _folder_of(recipe)
+    held = _holding(old_id, folder)
     if held:
         path, content = held
         content = [recipe if r.id == old_id else r for r in content]
     else:
-        path = store_file(file)
+        path = store_file(file, folder)
         content = (load_file(path) if path.is_file() else []) + [recipe]
     _write(path, dump(content))
     return path
 
 
-def take_out(recipe_id: str) -> Path | None:
-    """Remove a recipe from the personal store; None when it is not there."""
-    held = _holding(recipe_id)
+def take_out(recipe: Recipe) -> Path | None:
+    """Remove a recipe from its project or from the personal store; None when it is not there."""
+    held = _holding(recipe.id, _folder_of(recipe))
     if held is None:
         return None
     path, content = held
-    _write(path, dump([r for r in content if r.id != recipe_id]))
+    _write(path, dump([r for r in content if r.id != recipe.id]))
     return path
 
 
 def move(recipe: Recipe, file: str, old_id: str) -> Path:
-    """Put a personal recipe, known until now as `old_id`, in this file of the store."""
-    target, held = store_file(file), _holding(old_id)
+    """Put a recipe, known until now as `old_id`, in this file of the store it is in."""
+    folder = _folder_of(recipe)
+    target, held = store_file(file, folder), _holding(old_id, folder)
     if held is None or held[0].resolve() == target.resolve():
         return put(recipe, file, old_id)
     path, content = held

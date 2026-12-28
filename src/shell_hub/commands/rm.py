@@ -24,8 +24,8 @@ def cmd_rm(args: argparse.Namespace) -> int:
         print(t("{id}: back", id=args.id))
         return 0
     recipe = lookup(load(), args.id)
-    if recipe.store == "personal":
-        path = take_out(recipe.id)
+    if recipe.writable:
+        path = take_out(recipe)
         print(t("removed {id} from {path}", id=recipe.id, path=path))
         if recipe.hides:
             print(t("the one from {store} is back in its place: run `hub rm {id}` again to hide it",
