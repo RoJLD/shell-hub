@@ -48,6 +48,9 @@ a holder that is killed.
 On the PC, with PowerShell 5.1, in one run whose other load was not noted: 27.5 ms alone and 29.5 ms in a session for a
 letter, 18.3 s and 31.2 s for the long output.
 
+The line editor of PowerShell 5.1 loses some of the « € » and emoji sent to it as plain characters: 8 to 10 of 15
+without any session, 0 to 15 of 15 in one. PowerShell 7 lost none. It is not the session's doing.
+
 ## Limits
 
 - **A restart, a sign-out or the death of the holder ends the session.** Its programs cannot be brought back. H10 can
