@@ -8,6 +8,7 @@ from __future__ import annotations
 import ctypes
 import json
 import os
+import re
 import statistics
 import subprocess
 import sys
@@ -25,13 +26,40 @@ KEYS = 200
 LINES = 100_000
 
 
-def keys(terminal: Terminal) -> list[float]:
-    """Milliseconds between a key sent and what it draws."""
+class Counting(Terminal):
+    """Keeps the end of what is drawn instead of a screen: pyte is far slower than what is measured."""
+
+    end = b""
+
+    def _draw(self) -> None:
+        while data := self.console.read():
+            with self.lock:
+                self.end = (self.end + data)[-4096:]
+            if b"x" in data:
+                self.arrived.set()
+
+    def wait_for_match(self, pattern: bytes) -> re.Match[bytes]:
+        deadline = time.monotonic() + 100
+        while time.monotonic() < deadline:
+            with self.lock:
+                found = re.search(pattern, self.end)
+            if found:
+                return found
+            time.sleep(0.005)
+        raise AssertionError(f"{pattern!r} never came: {self.end[-500:]!r}")
+
+
+def clear_line(terminal: Counting) -> None:
+    terminal.type("\x1b")
+    time.sleep(0.5)  # or Escape and the next key would be read as Alt and that key
+
+
+def keys(terminal: Counting) -> list[float]:
+    """Milliseconds between a letter typed and the same letter drawn."""
     delays = []
     for number in range(KEYS):
         if number % 40 == 0:
-            terminal.type("\x1b")  # empties the line
-            time.sleep(0.5)
+            clear_line(terminal)
         terminal.arrived.clear()
         sent = time.perf_counter()
         terminal.type("x")
@@ -42,28 +70,13 @@ def keys(terminal: Terminal) -> list[float]:
     return delays
 
 
-def flood(terminal: Terminal) -> float:
+def flood(terminal: Counting) -> float:
     """Seconds to print LINES lines, by the shell's own clock: it waits for whoever reads it."""
-    terminal.type("\x1b")
+    clear_line(terminal)
     terminal.type(
         f"$w = [Diagnostics.Stopwatch]::StartNew(); $t = ('y' * 80 + \"`n\") * 100; "
-        f"1..{LINES // 100} | % {{ [Console]::Write($t) }}; 'took ' + $w.ElapsedMilliseconds + ' ms'\r")
-    terminal.wait_for("took ", 300)
-    terminal.settle()
-    return next(int(line.split()[1]) for line in terminal.lines() if line.startswith("took ")) / 1000
-
-
-class Raw(Terminal):
-    """Keeps no screen while it floods: pyte is far slower than what is measured."""
-
-    fast = False
-
-    def _draw(self) -> None:
-        while data := self.console.read():
-            if not self.fast or b"took " in data:
-                with self.lock:
-                    self.stream.feed(data)
-            self.arrived.set()
+        f"1..{LINES // 100} | % {{ [Console]::Write($t) }}; \"took $($w.ElapsedMilliseconds) ms\"\r")
+    return int(terminal.wait_for_match(rb"took (\d+) ms")[1]) / 1000
 
 
 def memory(pid: int) -> float:
@@ -82,11 +95,10 @@ def main() -> None:
     os.environ["HUB_SESSIONS"] = str(folder)
     print(f"Windows {sys.getwindowsversion().build}, Python {sys.version.split()[0]}")
     for name, argv in (("alone", SHELL), ("in a session", [*DURABLE, "open", "measured", *SHELL])):
-        terminal = Raw(argv)
-        terminal.wait_for("PS ")
-        terminal.settle()
+        terminal = Counting(argv)
+        terminal.wait_for_match(rb"PS ")
+        time.sleep(3)  # PowerShell still loads its line editor
         delays = sorted(keys(terminal))
-        terminal.fast = True
         seconds = flood(terminal)
         print(f"{name}: key {statistics.median(delays):.1f} ms, 95% under {delays[int(KEYS * 0.95)]:.1f} ms; "
               f"{LINES} lines in {seconds:.2f} s")
@@ -94,8 +106,8 @@ def main() -> None:
             print(f"holder: {memory(json.loads((folder / 'measured.json').read_text())['holder']):.0f} MB")
         terminal.close()
     begun = time.perf_counter()
-    terminal = Raw([*DURABLE, "open", "measured"])
-    terminal.wait_for("took ")
+    terminal = Counting([*DURABLE, "open", "measured"])
+    terminal.wait_for_match(rb"took \d+ ms")
     print(f"reopened in {time.perf_counter() - begun:.2f} s")
     terminal.close()
     subprocess.run([*DURABLE, "close", "measured"], check=True)
