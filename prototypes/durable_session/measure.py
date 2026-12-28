@@ -28,6 +28,7 @@ SHELL = [
 DURABLE = [sys.executable, str(Path(__file__).with_name("durable.py"))]
 KEYS = 200
 LINES = 100_000
+TIMES = 15
 
 
 class Counting(Terminal):
@@ -83,6 +84,19 @@ def flood(terminal: Counting) -> float:
     return int(terminal.wait_for_match(rb"took (\d+) ms")[1]) / 1000
 
 
+def lost(terminal: Counting) -> str:
+    """The characters, typed many times, that the shell did not always print back."""
+    missing = dict.fromkeys("é€日🎉", 0)
+    for number in range(TIMES):
+        for character in missing:
+            terminal.type(f"'{number}' + ':{character};'\r")
+            deadline = time.monotonic() + 2
+            while f"{number}:{character};".encode() not in terminal.end and time.monotonic() < deadline:
+                time.sleep(0.01)
+            missing[character] += f"{number}:{character};".encode() not in terminal.end
+    return ", ".join(f"{character} {count}" for character, count in missing.items())
+
+
 def memory(pid: int) -> float:
     class Counters(ctypes.Structure):
         _fields_ = [("cb", wintypes.DWORD), ("faults", wintypes.DWORD)] + [
@@ -103,9 +117,11 @@ def main() -> None:
         terminal.wait_for_match(rb"PS ")
         time.sleep(3)  # PowerShell still loads its line editor
         delays = sorted(keys(terminal))
+        clear_line(terminal)
+        missing = lost(terminal)
         seconds = flood(terminal)
         print(f"{name}: key {statistics.median(delays):.1f} ms, 95% under {delays[int(KEYS * 0.95)]:.1f} ms; "
-              f"{LINES} lines in {seconds:.2f} s")
+              f"{LINES} lines in {seconds:.2f} s; lost out of {TIMES}: {missing}")
         if argv is not SHELL:
             print(f"holder: {memory(json.loads((folder / 'measured.json').read_text())['holder']):.0f} MB")
         terminal.close()
