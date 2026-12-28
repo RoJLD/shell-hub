@@ -41,7 +41,7 @@ def until(term, holds, seconds=20):
     return holds()
 
 
-@pytest.mark.parametrize("shell", sorted(SHELLS))
+@pytest.mark.parametrize("shell", ["bash", "pwsh", "zsh"])
 def test_ctrl_o_places_the_cd_and_enter_goes_there(shell, hub_home, tmp_path):
     if shell == "bash" and sys.platform == "darwin":
         pytest.skip("bash 3 cannot bind a key to a function that edits the line")
@@ -54,9 +54,12 @@ def test_ctrl_o_places_the_cd_and_enter_goes_there(shell, hub_home, tmp_path):
     load = {"pwsh": "Invoke-Expression (& hub go --init pwsh | Out-String)"}.get(
         shell, f'eval "$(hub go --init {shell})"')
     try:
-        term.read(2)
+        assert term.wait_for("PS " if shell == "pwsh" else "ready> ", 40), term.seen[-600:]
+        term.read(1)
         term.send(load + "\r")
-        term.read(3)
+        term.send('echo loa"ded"-7\r')  # its output, unlike the line typed, holds the word whole
+        assert term.wait_for("loaded-7", 40), term.seen[-600:]
+        term.read(1)
         term.send("\x0f")  # Ctrl+O
         assert term.wait_for("browsing"), term.seen[-600:]  # yazi has the terminal, for reading and for writing
         term.send("\r")
