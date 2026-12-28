@@ -96,7 +96,7 @@ def test_a_command_goes_on_while_the_window_is_closed(tmp_path):
     first = window()
     first.wait_for("PS ")
     # One file per tick: a file that PowerShell writes cannot always be read at the same time.
-    first.type(f"1..60 | % {{ \"tick $_\"; Set-Content '{tmp_path}\\tick$_' ''; Start-Sleep -m 200 }}; 'all done'\r")
+    first.type(f"1..60 | % {{ \"tick $_\"; Set-Content \"{tmp_path}\\tick$_\" ''; Start-Sleep -m 200 }}; 'all done'\r")
     first.wait_for("tick 3")
     first.close()
     before = len(list(tmp_path.glob("tick*")))

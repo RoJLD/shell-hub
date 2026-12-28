@@ -31,10 +31,11 @@ Closing the window leaves the session running, and so does F12.
 
 ## What was tried
 
-`test_durable.py` runs on both servers, with PowerShell 5.1 and 7, when the prototype changes (workflow `prototype-durable-session`): the window closed
-as a terminal closes a tab, or by the X of a real console window; a window that kills all it started; a command that
-goes on meanwhile; Ctrl+C after reopening; vim; accents and emoji; a window of another size; a second window taking the
-session from a frozen one; 30,000 lines of output; a wrong key; a holder that is killed.
+`test_durable.py` runs on both servers, with PowerShell 5.1 and 7, when the prototype changes (workflow
+`prototype-durable-session`): the window closed as a terminal closes a tab, or by the X of a real console window; a
+window that kills all it started; a command that goes on meanwhile; Ctrl+C after reopening; vim; accents and emoji; a
+window of another size; a second window taking the session from a frozen one; 8,000 long lines of output; a wrong key;
+a holder that is killed.
 
 `measure.py`, on GitHub's machines:
 
