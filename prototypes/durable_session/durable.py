@@ -318,14 +318,16 @@ def attach(connection: Connection, name: str) -> int:
             connection.send_bytes(message)
 
     def keys() -> None:
+        before = b""  # Windows Server 2025 can give a key's sequence in two reads
         while True:
             typed = console.read()
-            if leave := LEAVE.search(typed):
+            if leave := LEAVE.search(before + typed):
                 said.append(f"[{name} goes on. Reopen it: python durable.py open {name}]")
-                send(INPUT + typed[:leave.start()])
+                send(INPUT + typed[:max(0, leave.start() - len(before))])
                 connection.close()
                 return
             send(INPUT + typed)
+            before = (before + typed)[-32:]
 
     def follow_size(size: os.terminal_size) -> None:
         while True:
