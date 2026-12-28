@@ -11,7 +11,8 @@ Quand un `id` existe à plusieurs endroits, le premier gagne :
 3. les magasins d'équipe : chaque dossier de `~/.hub/team/`, puis ceux de `HUB_TEAM_STORES` ;
 4. les recettes de départ, dans le paquet installé.
 
-Le hub ne modifie jamais les deux derniers.
+Le hub ne modifie jamais les deux derniers, sauf `~/.hub/team/tldr`, que remplit
+[`hub tldr`](../README.md#les-recettes-de-tldr).
 
 `hub edit <id>` ouvre une recette dans ton éditeur. Si elle vient d'une équipe ou des recettes de départ, ta
 version est enregistrée dans ton magasin et passe devant. `hub rm <id>` supprime une recette à toi et cache les

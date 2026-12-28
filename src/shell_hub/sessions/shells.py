@@ -12,6 +12,7 @@ import binascii
 import os
 import re
 import shutil
+import sys
 from importlib import resources
 from pathlib import Path
 
@@ -61,6 +62,12 @@ def dressed(shell: str, command: list[str]) -> list[str]:
     return command
 
 
+def marks_overtake() -> bool:
+    """Before Windows 11 24H2 the console draws text up to 60 times a second, but passes on at once the sequences it
+    does not know: the shell must wait a little, or the end of a command is said before its output."""
+    return sys.platform == "win32" and sys.getwindowsversion().build < 26100
+
+
 def environment(shell: str, mark: str, folder: str, venv: str) -> dict[str, str]:
     """What the script of this shell reads, then removes."""
     path = script(shell)
@@ -68,11 +75,11 @@ def environment(shell: str, mark: str, folder: str, venv: str) -> dict[str, str]
         return {}
     # The folder too: a profile may go elsewhere, and PowerShell 5.1 does not start in a folder named with [ ].
     found = {"HUB_SESSION_SCRIPT": path, "HUB_SESSION_MARK": mark, "HUB_SESSION_VENV": venv,
-             "HUB_SESSION_FOLDER": folder}
+             "HUB_SESSION_FOLDER": folder, "HUB_SESSION_PAUSE": "1" if marks_overtake() else ""}
     if shell == "wsl":
         if not folder.startswith("/"):
             found["HUB_SESSION_FOLDER"] = ""  # a folder of Windows: wsl.exe starts there by itself
-        passed = "HUB_SESSION_SCRIPT/up:HUB_SESSION_MARK/u:HUB_SESSION_VENV/u:HUB_SESSION_FOLDER/u"
+        passed = "HUB_SESSION_SCRIPT/up:HUB_SESSION_MARK/u:HUB_SESSION_VENV/u:HUB_SESSION_FOLDER/u:HUB_SESSION_PAUSE/u"
         found["WSLENV"] = ":".join(filter(None, (os.environ.get("WSLENV"), passed)))
     return found
 

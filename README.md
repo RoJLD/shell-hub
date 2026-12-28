@@ -74,6 +74,7 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub rm <id>` | Supprime une recette à toi, cache une recette de départ (`--undo` la remontre) |
 | `hub export -o fichier.yaml` | Écrit tes recettes dans un fichier à transmettre |
 | `hub import fichier.yaml` | Ajoute les recettes d'un fichier, sans remplacer les tiennes |
+| `hub tldr tar git-commit` | Fait des recettes de [pages tldr](#les-recettes-de-tldr) : `--dry-run` les montre, `--remove` les retire |
 | `hub sync` | Garde tes recettes dans un dépôt git privé, après avoir cherché les secrets |
 | `hub verify <id>` | Note que la recette marche dans le shell courant |
 | `hub check` | Valide les magasins de recettes |
@@ -85,6 +86,7 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub history --shell pwsh` | Trie l'historique sans rien écrire : commandes fréquentes et encore utilisées, dossiers où l'on va, lignes écrites par les outils. `--sort count` ou `recent`, `--recent 2000` pour la fin du fichier, `--since 30` pour les derniers jours quand le shell écrit des dates (pas PowerShell) |
 | `hub history --add docker` | Fait une recette d'une ligne de l'historique qui contient ce mot, après confirmation |
 | `hub history --zoxide` | Imprime les lignes `zoxide add` qui apprennent tes dossiers fréquents à zoxide, à coller toi-même |
+| `hub output refused` | Retrouve une commande de tes sessions par ce qu'elle a écrit, avec son code de retour ; voir [Retrouver une commande et sa sortie](docs/sorties.md) |
 | `hub go [mots]` | Choisit un dossier avec yazi et zoxide, puis imprime le `cd` qui y mène ; [sur Ctrl+O](docs/dossiers-et-wave.md#aller-dans-un-dossier-avec-ctrlo), il l'écrit sur la ligne |
 | `hub sessions` | Sous Windows, des [shells qui continuent](docs/sessions.md) quand leur fenêtre est fermée, et qu'on retrouve dans leur dossier après un redémarrage |
 | `hub wave` | Imprime un [bouton pour Wave Terminal](docs/dossiers-et-wave.md#un-bouton-dans-wave-terminal) qui ouvre le choix dans un nouveau terminal |
@@ -105,6 +107,7 @@ Ce sont des variables d'environnement, toutes facultatives.
 | `HUB_SHELL` | Le shell pour lequel écrire, quand `--shell` n'est pas donné |
 | `HUB_BRAIN` | `off` : le sélecteur ne montre pas le lot en cours du Brain |
 | `HUB_PICKER` | `fzf`, `builtin` (le sélecteur intégré) ou `list` (la liste numérotée) impose la façon de choisir |
+| `HUB_OUTPUT_DAYS` | Combien de jours garder les [sorties des sessions](docs/sorties.md#effacer) : 30 sans elle, `0` pour ne rien garder |
 | `HUB_TEAM_STORES` | Des dossiers de recettes d'équipe, lus en plus des tiens |
 | `HUB_TEAM_COMMANDS` | `1` laisse les recettes d'équipe et de projet lancer leur commande `choices_from` |
 | `HUB_TRANSLATOR`, `HUB_MODEL` | Le traducteur et son modèle : voir [Traduire une recette](#traduire-une-recette) |
@@ -175,6 +178,22 @@ première vague pas encore close. Le hub cherche d'abord `notes/graph` dans le d
 personnel, que nomme `~/.brain/personal.json`. Il lit ces fichiers et n'y écrit jamais ; rien n'en est copié ni envoyé.
 Dans un Brain de plus de 60 fichiers, les items en cours ne sont pas listés : seules la branche et la vague comptent.
 `hub lot` montre la même chose en détail, et `HUB_BRAIN=off` retire la ligne. Sans Brain, rien ne change.
+
+## Les recettes de tldr
+
+[tldr-pages](https://tldr.sh) est un recueil d'exemples courts pour des milliers de commandes. `hub tldr tar` télécharge
+la page de `tar` et en fait des recettes, en français quand la page est traduite et que `HUB_LANG` ou `--lang` le
+demande, sinon en anglais. Tu nommes les pages une à une, pour que le choix de Ctrl+G reste court. `hub tldr` seul liste
+celles que tu as prises.
+
+- Elles vivent dans `~/.hub/team/tldr`, à part des tiennes : `hub sync` ne les envoie pas, `hub stats --gate` ne les
+  compte pas comme ajoutées par toi, et `hub translate --all` les laisse de côté. `hub edit <id>` en fait une à toi.
+- Une page dit pour quel système elle vaut, pas pour quel shell. Le hub ne propose une commande à PowerShell ou à cmd
+  que si elle s'y lit pareil, et seulement quand son programme est installé. C'est une estimation : aucune n'est
+  vérifiée, et le choix le rappelle.
+- Les pages sont l'œuvre des contributeurs de tldr-pages, sous
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ce dépôt n'en contient aucune ; chaque recette
+  importée nomme sa page et cette licence dans ses `notes`. Garde-les si tu la transmets.
 
 ## Traduire une recette
 

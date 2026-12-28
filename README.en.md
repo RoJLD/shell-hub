@@ -73,6 +73,7 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub rm <id>` | Removes a recipe of yours, hides a seed recipe (`--undo` shows it again) |
 | `hub export -o file.yaml` | Writes your recipes to a file to pass on |
 | `hub import file.yaml` | Adds the recipes of a file, without replacing yours |
+| `hub tldr tar git-commit` | Makes recipes of [tldr pages](#recipes-from-tldr): `--dry-run` shows them, `--remove` takes them away |
 | `hub sync` | Keeps your recipes in a private git repo, after looking for secrets |
 | `hub verify <id>` | Records that the recipe works in the current shell |
 | `hub check` | Validates the recipe stores |
@@ -84,6 +85,7 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub history --shell pwsh` | Sorts the history and writes nothing: commands typed often and still in use, folders you go to, lines written by tools. `--sort count` or `recent`, `--recent 2000` for the end of the file, `--since 30` for the last days when the shell writes dates (not PowerShell) |
 | `hub history --add docker` | Makes a recipe of a line of the history that holds this word, after you confirm |
 | `hub history --zoxide` | Prints the `zoxide add` lines that teach your frequent folders to zoxide, for you to paste |
+| `hub output refused` | Finds a command of your sessions by what it wrote, with its exit code; see [the page in French](docs/sorties.md) |
 | `hub go [words]` | Chooses a folder with yazi and zoxide, then prints the `cd` that goes there; `hub go --init pwsh` (or `bash`, `zsh`) prints the script that puts it on Ctrl+O |
 | `hub sessions` | On Windows, shells that go on when their window is closed, found again in their folder after a restart ([in French](docs/sessions.md)) |
 | `hub wave` | Prints a button for Wave Terminal that opens the picker in a new terminal |
@@ -104,6 +106,7 @@ These are environment variables, all optional.
 | `HUB_SHELL` | The shell to write for when `--shell` is not given |
 | `HUB_BRAIN` | `off`: the picker does not show the Brain's lot in progress |
 | `HUB_PICKER` | `fzf`, `builtin` (the built-in picker) or `list` (the numbered list) forces the way to choose |
+| `HUB_OUTPUT_DAYS` | How many days to keep the output of sessions: 30 without it, `0` keeps nothing |
 | `HUB_TEAM_STORES` | Folders of team recipes, read besides yours |
 | `HUB_TEAM_COMMANDS` | `1` lets team and project recipes run their `choices_from` command |
 | `HUB_TRANSLATOR`, `HUB_MODEL` | The translator and its model: see [Translating a recipe](#translating-a-recipe) |
@@ -169,6 +172,21 @@ first wave not closed yet. The hub looks for `notes/graph` in the current repo f
 one `~/.brain/personal.json` names. It reads these files and never writes there; nothing of them is copied or sent.
 In a Brain of more than 60 files the items in progress are not listed: only the branch and the wave count.
 `hub lot` shows the same in full, and `HUB_BRAIN=off` takes the line out. Without a Brain, nothing changes.
+
+## Recipes from tldr
+
+[tldr-pages](https://tldr.sh) is a collection of short examples for thousands of commands. `hub tldr tar` downloads the
+page of `tar` and makes recipes of it, in French with `HUB_LANG` or `--lang fr` when the page is translated, else in
+English. You name the pages one by one, so that the Ctrl+G picker stays short. `hub tldr` alone lists those you took.
+
+- They live in `~/.hub/team/tldr`, apart from yours: `hub sync` does not send them, `hub stats --gate` does not count
+  them as added by you, and `hub translate --all` leaves them alone. `hub edit <id>` makes one yours.
+- A page says for which system it is, not for which shell. The hub offers a command to PowerShell or cmd only when it
+  reads the same there, and only when its program is installed. This is a guess: none is verified, and the picker says
+  so.
+- The pages are the work of the tldr-pages contributors, under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This repo holds none of them; each imported recipe names
+  its page and this licence in its `notes`. Keep them if you pass it on.
 
 ## Translating a recipe
 

@@ -71,6 +71,12 @@ EXAMPLES = {
         ("hub rm port-listen", "yours is removed, a seed is hidden"),
         ("hub rm --undo port-listen", "show again a hidden recipe"),
     ),
+    "output": (
+        ("hub output", "the latest commands of your sessions, with their exit code"),
+        ("hub output refused 5432", "where was that error, in a command or in what it wrote"),
+        ("hub output --failed --since 1", "what failed in the last day"),
+        ("hub output --show 42", "everything command 42 wrote"),
+    ),
     "sync": (
         ("hub sync init --remote git@example.com:me/recipes.git", "the first time, with an empty private repo"),
         ("hub sync", "then, on each machine"),
@@ -100,6 +106,11 @@ EXAMPLES = {
         ("hub translate tail-follow --to cmd --dry-run", "see a proposal without recording it"),
         ("hub translate tail-follow --to cmd --with 'ollama run mistral'", "with a local model"),
         ("hub translate --all --to cmd", "everything cmd lacks, answered one by one"),
+    ),
+    "tldr": (
+        ("hub tldr tar git-commit --dry-run", "read what two pages would bring"),
+        ("hub tldr tar --lang fr", "the French page, the English one where there is none"),
+        ("hub tldr", "the pages imported so far"),
     ),
     "update": (
         ("hub update --check", "is there a newer version"),

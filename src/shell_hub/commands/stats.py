@@ -6,7 +6,7 @@ import argparse
 from collections import Counter
 from datetime import datetime, timedelta
 
-from .. import usage
+from .. import tldr, usage
 from ..messages import t
 from ..store import (
     StoreError,
@@ -21,8 +21,8 @@ GATE_RECIPES = 20
 
 def _gate() -> int:
     """Gate G1 of docs/specs: one pick a day on average over 30 days, and 20 recipes added."""
-    # A personal version of a seed or of a team recipe is a change, not an addition.
-    added = sum(r.store == "personal" and not r.hides for r in load())
+    # A personal version of a seed or of a team recipe is a change, not an addition; nor is one of a tldr page.
+    added = sum(r.store == "personal" and not r.hides and not tldr.imported(r) for r in load())
     entries = usage.entries()
     today = datetime.now().astimezone().date()
     days = [usage.day(e) for e in entries]
