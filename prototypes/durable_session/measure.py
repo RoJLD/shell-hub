@@ -9,6 +9,7 @@ import ctypes
 import json
 import os
 import re
+import shutil
 import statistics
 import subprocess
 import sys
@@ -20,7 +21,10 @@ from pathlib import Path
 from conpty import kernel32
 from terminal import Terminal
 
-SHELL = ["pwsh", "-NoLogo", "-NoProfile"]
+SHELL = [
+    os.environ.get("TEST_SHELL") or shutil.which("pwsh") or "powershell",
+    "-NoLogo", "-NoProfile", "-NoExit", "-Command", "Set-PSReadLineOption -HistorySaveStyle SaveNothing",
+]
 DURABLE = [sys.executable, str(Path(__file__).with_name("durable.py"))]
 KEYS = 200
 LINES = 100_000

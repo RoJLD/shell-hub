@@ -206,30 +206,46 @@ exit $made.ReturnValue
 """
 
 
-def start(name: str, argv: list[str]) -> str:
-    """Start the session, and say how: "breakaway" or "wmi"."""
-    sessions_dir().mkdir(parents=True, exist_ok=True)
-    cols, rows = shutil.get_terminal_size()
-    command = [sys.executable, str(Path(__file__).resolve()), "hold", name, str(cols), str(rows), *argv]
-    log = sessions_dir() / f"{name}.log"
-    environment = {**os.environ, "HUB_LOG": str(log)}
+kernel32.IsProcessInJob.argtypes = [wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL)]
+
+
+def start_free(command: list[str], environment: dict[str, str]) -> subprocess.Popen[bytes] | None:
+    """Start a process that belongs to no job, or nothing at all."""
     try:
-        subprocess.Popen(
+        process = subprocess.Popen(
             command, env=environment, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_BREAKAWAY_FROM_JOB)
-        how = "breakaway"
     except PermissionError:
+        return None
+    # Jobs nest. Leaving the inner one succeeds, and says nothing of an outer one that still holds the process.
+    held = wintypes.BOOL()
+    check(kernel32.IsProcessInJob(int(process._handle), None, ctypes.byref(held)))  # type: ignore[attr-defined]
+    if held:
+        process.kill()
+        process.wait()
+        return None
+    return process
+
+
+def start(name: str, argv: list[str]) -> None:
+    sessions_dir().mkdir(parents=True, exist_ok=True)
+    cols, rows = shutil.get_terminal_size()
+    # Not the python.exe of a virtual environment: it only starts the real one, in a job of its own.
+    python = getattr(sys, "_base_executable", sys.executable)
+    command = [python, str(Path(__file__).resolve()), "hold", name, str(cols), str(rows), *argv]
+    log = sessions_dir() / f"{name}.log"
+    environment = {**os.environ, "HUB_LOG": str(log)}
+    process = start_free(command, environment)
+    if not process:
         # The window keeps its programs in a job that ends with it, and lets none out.
         subprocess.run(
             ["powershell", "-NoProfile", "-NonInteractive", "-Command", START_BY_WMI],
             env={**environment, "HUB_START": subprocess.list2cmdline(command)}, check=True)
-        how = "wmi"
     deadline = time.monotonic() + 20
     while not state_file(name).exists():
-        if time.monotonic() > deadline:
+        if time.monotonic() > deadline or (process and process.poll() is not None):
             raise SystemExit(f"the session did not start: see {log}")
         time.sleep(0.05)
-    return how
 
 
 # --- The window ------------------------------------------------------------------------------------------------

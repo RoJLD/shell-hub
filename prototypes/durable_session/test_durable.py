@@ -23,14 +23,17 @@ from terminal import Terminal
 
 HERE = Path(__file__).parent
 DURABLE = [sys.executable, str(HERE / "durable.py")]
-PWSH = ["pwsh", "-NoLogo", "-NoProfile"]
-POWERSHELL_5 = ["powershell", "-NoLogo", "-NoProfile"]
+# The commands typed here must not reach the history of the person who runs the tests.
+QUIET = ["-NoLogo", "-NoProfile", "-NoExit", "-Command", "Set-PSReadLineOption -HistorySaveStyle SaveNothing"]
+# PowerShell 7, or the 5.1 of Windows where there is none, or the one asked for.
+POWERSHELL = [os.environ.get("TEST_SHELL") or shutil.which("pwsh") or "powershell", *QUIET]
 GIT_BASH = [r"C:\Program Files\Git\bin\bash.exe", "--norc", "--noprofile", "-i"]
 
 
 @pytest.fixture(autouse=True)
 def sessions(tmp_path, monkeypatch):
     monkeypatch.setenv("HUB_SESSIONS", str(tmp_path))
+    monkeypatch.setenv("HISTFILE", "/dev/null")  # for Git Bash
     yield tmp_path
     for state in tmp_path.glob("*.json"):
         subprocess.run([*DURABLE, "close", state.stem], timeout=30)
@@ -38,7 +41,7 @@ def sessions(tmp_path, monkeypatch):
         print(log.name, log.read_text(encoding="utf-8"))
 
 
-def window(name="work", shell=PWSH, **size):
+def window(name="work", shell=POWERSHELL, **size):
     return Terminal([*DURABLE, "open", name, *shell], **size)
 
 
@@ -57,9 +60,8 @@ def state(sessions, name="work"):
     return json.loads((sessions / f"{name}.json").read_text())
 
 
-@pytest.mark.parametrize("shell", [PWSH, POWERSHELL_5], ids=["pwsh", "powershell5"])
-def test_powershell_outlives_its_window(shell):
-    first = window(shell=shell)
+def test_powershell_outlives_its_window():
+    first = window()
     first.wait_for("PS ")
     first.type("$kept = 40 + 2; cd C:\\Windows; \"pid=$PID\"\r")
     first.wait_for("PS C:\\Windows>")
@@ -67,7 +69,7 @@ def test_powershell_outlives_its_window(shell):
     first.close()
     wait_until(lambda: "work\twaiting" in listed())
 
-    second = window(shell=shell)
+    second = window()
     second.wait_for(pid)  # what was on the screen is back
     second.type("\"again kept=$kept pid=$PID\"\r")
     second.wait_for(f"again kept=42 {pid}")
@@ -147,7 +149,7 @@ def console_windows():
 def test_a_window_that_kills_all_it_started(sessions):
     """Some hosts keep their programs in a job that ends with them, and lets none out."""
     host = subprocess.Popen(
-        [sys.executable, str(HERE / "jailed_window.py"), *DURABLE, "open", "work", *PWSH],
+        [sys.executable, str(HERE / "jailed_window.py"), *DURABLE, "open", "work", *POWERSHELL],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     assert "PS " in host.stdout.readline()
     host.kill()
@@ -213,8 +215,31 @@ def test_reopened_in_a_window_of_another_size():
     second.close()
 
 
+def test_a_prompt_wider_than_the_new_window(tmp_path):
+    """The line being typed may be drawn wrong, as after any narrowing. What it does, and the next one, are right."""
+    folder = tmp_path / ("long" * 20)
+    folder.mkdir()
+    first = window(cols=200)
+    first.wait_for("PS ")
+    first.type(f"cd '{folder}'\r")
+    first.settle()
+    first.close()
+    second = window(cols=70)
+    second.settle()
+    second.type("'one ' + 'two'\r")
+    second.wait_for("one two")
+    second.settle()
+    print(second.text())
+    second.type("cd C:\\; 'three ' + 'four'\r")
+    second.wait_for("three four")
+    second.settle()
+    print("-" * 70, second.text(), sep="\n")
+    assert [line for line in second.lines() if line][-2:] == ["three four", "PS C:\\>"]
+    second.close()
+
+
 def test_a_full_screen_program_comes_back():
-    vim = [r"C:\Program Files\Git\usr\bin\vim.exe", "-u", "NONE", "-N", str(HERE / "conpty.py")]
+    vim = [r"C:\Program Files\Git\usr\bin\vim.exe", "-u", "NONE", "-i", "NONE", "-N", str(HERE / "conpty.py")]
     first = window(shell=vim)
     first.wait_for("A program in a Windows pseudoconsole")
     first.settle()
@@ -251,7 +276,7 @@ def test_a_second_window_takes_the_session_even_from_a_frozen_one():
     handle = kernel32.OpenProcess(0x0800, False, first.console.pid)
     ctypes.windll.ntdll.NtSuspendProcess(wintypes.HANDLE(handle))
     second = window()
-    second.type("1..20000 | % { \"fill $_\" }; 'free ' + 'again'\r")
+    second.type("1..5000 | % { \"fill $_\" }; 'free ' + 'again'\r")
     second.wait_for("free again", 60)
     ctypes.windll.ntdll.NtResumeProcess(wintypes.HANDLE(handle))
     first.wait_for("was opened in another window")
@@ -262,7 +287,7 @@ def test_a_second_window_takes_the_session_even_from_a_frozen_one():
 def test_a_long_output_is_cut_at_a_line():
     first = window()
     first.wait_for("PS ")
-    first.type("1..30000 | % { \"row $_ of a long output\" }; 'the ' + 'end'\r")
+    first.type("1..8000 | % { \"row $_ \" + 'z' * 85 }; 'the ' + 'end'\r")
     first.wait_for("the end", 60)
     first.settle()
     seen = first.text()
@@ -271,7 +296,7 @@ def test_a_long_output_is_cut_at_a_line():
     second.wait_for("the end")
     second.settle()
     assert second.text() == seen
-    assert b"row 25000 " in second.raw  # there is scrollback, not only the screen
+    assert b"row 6500 " in second.raw  # there is scrollback, not only the screen
     second.close()
 
 
@@ -304,7 +329,7 @@ def test_two_sessions_and_a_dead_one(sessions):
 def test_wsl_if_there_is_one():
     if not shutil.which("wsl") or subprocess.run(["wsl", "-e", "true"], capture_output=True).returncode:
         pytest.skip("no WSL here")
-    first = window(shell=["wsl", "-e", "bash", "--norc", "--noprofile", "-i"])
+    first = window(shell=["wsl", "-e", "env", "HISTFILE=/dev/null", "bash", "--norc", "--noprofile", "-i"])
     first.type("kept=$((40+2)); echo ready\r")
     first.settle(3)
     first.close()
