@@ -1,1 +1,0 @@
-- shell-hub is under the MIT licence.

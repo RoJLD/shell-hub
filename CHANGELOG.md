@@ -4,6 +4,46 @@ The version lives in `src/shell_hub/__init__.py` and goes up with every change m
 can see, so that `hub --version` tells which one is installed. Entries are gathered from `changes/` by
 `python tools/release.py <version>`.
 
+## 0.7.0 (2026-12-28)
+
+- The picker remembers the last value given to each parameter of a recipe and offers it: Enter repeats it.
+  Kept in `values.json` of the hub's home; a value that looks like a secret is not kept.
+- Search forgives a slip of the keyboard (`dokcer` finds docker) and knows words that mean the same in French
+  and in English (`delete folder` finds « Supprimer un dossier »). The exact word still ranks first.
+- `hub pick --copy`, and Ctrl+Y in the built-in picker, copy the command to the clipboard instead of placing it
+  on the line (clip.exe, pbcopy, wl-copy, xclip or xsel; under WSL, the clipboard of Windows).
+- A command of several lines reaches the line whole in every shell, without a stray carriage return under
+  Git Bash.
+- Ctrl+G for fish (`hub shell-init fish | source`) and for Nushell (`hub shell-init nu`), both run in a real
+  terminal by the tests.
+- Ctrl+G for cmd.exe with Clink (`hub shell-init clink`), run in cmd on Windows by a CI job.
+- In Git Bash's own window, Ctrl+G no longer starts fzf, which cannot read keys there and waited for ever:
+  the built-in picker or the numbered list is used. `HUB_PICKER=fzf` still forces fzf.
+- `hub` alone shows the help. Ctrl+C, a reader that leaves early (`hub find | head`), a full disk or a store that
+  cannot be written end with one line or none, not with a traceback.
+- An unknown id names the ids close to it, and `hub find` says when nothing matches, and how many recipes `--all`
+  would show.
+- `hub add` marks a command that deletes, overwrites or kills as dangerous by itself, and says so; `--no-danger` when it
+  is wrong. `hub history --add` recognises more of them.
+- `hub init` starts with the shell in use, then shows the shells found here (fish, Nushell and
+  Clink too), and says when the Ctrl+G line is already in the profile. `hub doctor` says which profile loads it, and which picker is used without `fzf`.
+- `hub sync` no longer takes the help of a parameter named `token` for a secret.
+- In the window of Git Bash (mintty), Ctrl+G and every question of the hub no longer wait for ever without showing
+  anything.
+- `HUB_SHELL` with an unknown name is refused, and `hub history --recent` takes a number above 0 only.
+- shell-hub is under the MIT licence.
+- `hub go` opens yazi, and prints the `cd` to the folder you leave it in. With words, it starts in the folder zoxide
+  knows by them; without yazi, zoxide's folders are a numbered list. `hub go --init pwsh` (or `bash`, `zsh`) puts it
+  on Ctrl+O, which writes the `cd` on the line and never runs it. A line that names no folder is left as it is.
+- `hub wave` prints a button for Wave Terminal: it opens a new PowerShell on the picker, and the chosen command waits
+  on its first line. It writes nothing: paste it after `wsh editconfig widgets.json`.
+- A git repo can keep its own recipes in `.hub/`: `hub add ... --project` writes one there. They show only in that
+  project, marked `@name`, and win over a recipe of the same id. `hub edit`, `mv` and `rm` change the project's file.
+- The recipes of a repo are read only after `hub project trust`, which shows them; `hub project ignore` leaves them
+  out. Their `choices_from` command is not run unless `HUB_TEAM_COMMANDS` is `1`.
+- In a git repo, the picker and `hub find` put first, among equal matches, what you already picked in that repo. The
+  usage log now keeps the name of the repo beside each pick; `hub project` shows it.
+
 ## 0.6.0 (2026-12-26)
 
 - A search that no recipe answers is remembered from every picker (numbered list, built-in picker, fzf), as it

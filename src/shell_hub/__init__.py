@@ -1,3 +1,3 @@
 """shell-hub: one memory of favourite commands for every shell."""
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
