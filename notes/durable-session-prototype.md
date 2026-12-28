@@ -56,7 +56,7 @@ session from a frozen one; 30,000 lines of output; a wrong key; a holder that is
 
 ## What it means for what follows
 
-- **Language (G10): Python is enough.** Typing shows no added delay, and a long output takes 14 to 20% longer. The hub
+- **Language (G10): Python is enough.** Typing shows no added delay, and a long output takes 14 to 21% longer. The hub
   stays one language and one install. Rust or Go would become worth it if the kernel has to draw screens itself, for
   instance to show one session in two windows of different sizes.
 - **J3 can start from this code.** H1 becomes a holder per session and a folder that lists them, rather than one
