@@ -86,6 +86,7 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub output refused` | Finds a command of your sessions by what it wrote, with its exit code; see [the page in French](docs/sorties.md) |
 | `hub go [words]` | Chooses a folder with yazi and zoxide, then prints the `cd` that goes there; `hub go --init pwsh` (or `bash`, `zsh`) prints the script that puts it on Ctrl+O |
 | `hub sessions` | On Windows, shells that go on when their window is closed, found again in their folder after a restart ([in French](docs/sessions.md)) |
+| `hub agents` | The Claude Code agents of this computer: which one works, which one waits for you; `--watch` notifies ([in French](docs/agents.md)) |
 | `hub wave` | Prints a button for Wave Terminal that opens the picker in a new terminal |
 | `hub keys vscode` | Prints the shortcut that gives Ctrl+G back to the shell in the terminal of VS Code; `hub keys windows-terminal` prints a key that opens the picker in a new tab |
 | `hub update` | Installs the latest version; `--check` only says whether there is one |

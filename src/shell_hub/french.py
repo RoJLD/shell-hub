@@ -846,4 +846,38 @@ FRENCH = {
     "[{name} was opened in another window]": "[{name} a été ouverte dans une autre fenêtre]",
     "[{name} was lost: its process is gone. To start it again in its folder: hub sessions open {name}]":
         "[{name} est perdue : son processus a disparu. Pour la relancer dans son dossier : hub sessions open {name}]",
+
+    # agents
+    "the Claude Code agents of this computer: who works, who waits for you":
+        "les agents Claude Code de cet ordinateur : lequel travaille, lequel t'attend",
+    "also those that have ended and are more than a day old": "aussi ceux qui sont terminés et ont plus d'un jour",
+    "keep the list up to date, and notify when an agent waits":
+        "tient la liste à jour, et prévient quand un agent attend",
+    "for another program": "pour un autre programme",
+    "those that wait for you come first": "ceux qui t'attendent viennent en premier",
+    "in a corner of the screen, with a notification when one waits":
+        "dans un coin de l'écran, avec une notification quand l'un attend",
+    "for a dashboard or a script": "pour un tableau de bord ou un script",
+    "waits for you": "t'attend",
+    "working": "travaille",
+    "finished": "a fini",
+    "in error": "en erreur",
+    "was stopped": "arrêté",
+    "idle": "au repos",
+    "a permission": "une autorisation",
+    "an answer": "une réponse",
+    "a permission of the sandbox": "une autorisation du bac à sable",
+    "a request of a worker": "une demande d'un sous-agent",
+    "an open dialog": "une fenêtre de choix ouverte",
+    "no agent is running": "aucun agent ne tourne",
+    "{count} older ones have ended: hub agents --all": "{count} plus anciens sont terminés : hub agents --all",
+    "Ctrl+C to leave": "Ctrl+C pour quitter",
+    "{name} waits for you": "{name} t'attend",
+    "Claude Code was not found: its claude command must be on the PATH":
+        "Claude Code est introuvable : sa commande claude doit être dans le PATH",
+    "claude agents --json does not answer": "claude agents --json ne répond pas",
+    "claude agents --json failed; an old Claude Code does not have it (claude update): {reason}":
+        "claude agents --json a échoué ; un ancien Claude Code ne l'a pas (claude update) : {reason}",
+    "the answer of claude agents --json was not understood: {reason}":
+        "la réponse de claude agents --json n'a pas été comprise : {reason}",
 }

@@ -148,8 +148,8 @@ def _born(pid: int) -> int | None:
     return times[0].dwHighDateTime << 32 | times[0].dwLowDateTime if known else None
 
 
-def ancestors() -> list[tuple[int, str]]:
-    """(pid, program) of what started this process, what started that, and so on."""
+def ancestors(of: int | None = None) -> list[tuple[int, str]]:
+    """(pid, program) of what started a process, this one by default, what started that, and so on."""
     snapshot = kernel32.CreateToolhelp32Snapshot(0x2, 0)  # processes
     if snapshot == INVALID_HANDLE:
         return []
@@ -161,8 +161,9 @@ def ancestors() -> list[tuple[int, str]]:
         more = kernel32.Process32NextW(snapshot, ctypes.byref(entry))
     kernel32.CloseHandle(snapshot)
     found: list[tuple[int, str]] = []
-    pid = running.get(os.getpid(), (0, ""))[0]
-    child_born = _born(os.getpid())
+    of = os.getpid() if of is None else of
+    pid = running.get(of, (0, ""))[0]
+    child_born = _born(of)
     while pid in running:
         born = _born(pid)
         if born is None or child_born is None or born > child_born:
