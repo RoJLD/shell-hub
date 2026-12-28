@@ -44,7 +44,10 @@ def _my_session() -> str | None:
 
     above = {pid for pid, _ in ancestors()}
     for name in names():
-        state = read_state(name)
+        try:
+            state = read_state(name)
+        except StoreError:
+            continue  # hub sessions says which one is damaged
         if state and state.holder in above:
             return name
     return None
@@ -86,8 +89,8 @@ def cmd_list(args: argparse.Namespace) -> int:
     for name in names():
         try:
             state = read_state(name)
-        except StoreError as exc:
-            print(f"hub: {exc}", file=sys.stderr)
+        except (StoreError, OSError) as exc:
+            print(f"hub: {exc}", file=sys.stderr)  # the others are still worth showing
             continue
         if state:
             rows.append((f"{name} *" if name == mine else name, _status(state), _ago(time.time() - state.started),

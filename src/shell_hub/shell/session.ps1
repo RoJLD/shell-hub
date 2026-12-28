@@ -9,7 +9,8 @@ if ($env:HUB_SESSION_VENV) {
         $global:HubSession.Prompt = $function:prompt
     }
 }
-if ($env:HUB_SESSION_FOLDER -and (Test-Path -LiteralPath $env:HUB_SESSION_FOLDER -PathType Container)) {
+if ($env:HUB_SESSION_FOLDER) {
+    # PowerShell says when it is gone.
     Set-Location -LiteralPath $env:HUB_SESSION_FOLDER
 }
 Remove-Item Env:HUB_SESSION_MARK, Env:HUB_SESSION_SCRIPT, Env:HUB_SESSION_VENV, Env:HUB_SESSION_FOLDER -ErrorAction SilentlyContinue

@@ -44,7 +44,7 @@ def start(name: str, state: State, size: os.terminal_size) -> PipeConnection:
     # Its folder is not that of the user, which could then be neither moved nor deleted.
     process = start_out_of_reach(
         command, {**os.environ, **needed, "HUB_SESSION_START": json.dumps(given)}, sessions_dir())
-    deadline = time.monotonic() + 30
+    deadline = time.monotonic() + 120  # a busy computer takes its time, and giving up would leave it running
     while True:
         # Look at the process first: what it wrote before it ended is then there to read.
         ended = process is not None and process.poll() is not None

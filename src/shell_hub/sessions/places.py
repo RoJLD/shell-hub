@@ -57,7 +57,7 @@ def state_file(name: str) -> Path:
 
 def patiently(action: Callable[[], T]) -> T:
     """Do it, again for a while if refused: another program, an antivirus say, may be reading a file just written."""
-    deadline = time.monotonic() + 3
+    deadline = time.monotonic() + 10
     while True:
         try:
             return action()

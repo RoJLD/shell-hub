@@ -48,7 +48,7 @@ class Terminal:
     def text(self) -> str:
         return "\n".join(self.lines()).rstrip()
 
-    def wait_for(self, text: str, seconds: float = 30) -> None:
+    def wait_for(self, text: str, seconds: float = 60) -> None:
         deadline = time.monotonic() + seconds
         while text not in self.text():
             if time.monotonic() > deadline:

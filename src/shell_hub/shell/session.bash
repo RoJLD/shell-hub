@@ -10,7 +10,7 @@ done
 unset __hub_file
 
 __hub_mark=$HUB_SESSION_MARK
-if [ -n "$HUB_SESSION_FOLDER" ]; then cd "$HUB_SESSION_FOLDER" 2>/dev/null || true; fi
+if [ -n "$HUB_SESSION_FOLDER" ]; then cd "$HUB_SESSION_FOLDER" || true; fi  # bash says when it is gone
 if [ -n "$HUB_SESSION_VENV" ]; then
     for __hub_file in "$HUB_SESSION_VENV/Scripts/activate" "$HUB_SESSION_VENV/bin/activate"; do
         if [ -r "$__hub_file" ]; then . "$__hub_file"; fi
