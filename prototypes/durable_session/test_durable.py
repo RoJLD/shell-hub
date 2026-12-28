@@ -95,11 +95,12 @@ def test_git_bash_outlives_its_window():
 def test_a_command_goes_on_while_the_window_is_closed(tmp_path):
     first = window()
     first.wait_for("PS ")
-    first.type(f"1..60 | % {{ \"tick $_\"; Add-Content '{tmp_path}\\ticks' $_; Start-Sleep -m 200 }}; 'all done'\r")
+    # One file per tick: a file that PowerShell writes cannot always be read at the same time.
+    first.type(f"1..60 | % {{ \"tick $_\"; Set-Content '{tmp_path}\\tick$_' ''; Start-Sleep -m 200 }}; 'all done'\r")
     first.wait_for("tick 3")
     first.close()
-    before = len((tmp_path / "ticks").read_text().split())
-    wait_until(lambda: len((tmp_path / "ticks").read_text().split()) > before + 10)
+    before = len(list(tmp_path.glob("tick*")))
+    wait_until(lambda: len(list(tmp_path.glob("tick*"))) > before + 10)
     second = window()
     second.wait_for("tick 60")
     second.wait_for("all done")
