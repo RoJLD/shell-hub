@@ -13,7 +13,7 @@
    props: {lot: "G", ref: "G6", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before", done: "2026-12-28"}}
 - {id: wi-zoxide-link, type: WorkItem, status: done, title: "Link with zoxide for frequent folders",
    props: {lot: "G", ref: "G7", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before", done: "2026-12-28"}}
-- {id: wi-terminal-keys, type: WorkItem, status: todo, title: "A key in Windows Terminal and in the VS Code terminal",
+- {id: wi-terminal-keys, type: WorkItem, status: doing, title: "A key in Windows Terminal and in the VS Code terminal",
    props: {lot: "G", ref: "G8", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
 - {id: wi-conpty-prototype, type: WorkItem, status: doing, title: "One-week prototype: a PowerShell session that outlives its window (ConPTY)",
    props: {lot: "G", ref: "G9", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}

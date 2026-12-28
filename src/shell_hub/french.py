@@ -139,6 +139,10 @@ FRENCH = {
     "print the script that puts this on Ctrl+O": "imprime le script qui met ce choix sur Ctrl+O",
     "print the Wave Terminal button that opens the picker; writes nothing":
         "imprime le bouton de Wave Terminal qui ouvre le choix ; n'écrit rien",
+    "print the key of the hub for Windows Terminal or VS Code; writes nothing":
+        "imprime la touche du hub pour Windows Terminal ou VS Code ; n'écrit rien",
+    "a key that opens the picker in a new tab": "une touche qui ouvre le choix dans un nouvel onglet",
+    "Ctrl+G for the shell, not for VS Code": "Ctrl+G pour le shell, pas pour VS Code",
     "print the script this button runs in the new terminal":
         "imprime le script que ce bouton lance dans le nouveau terminal",
     # Comments of the examples
@@ -730,6 +734,18 @@ FRENCH = {
     # syntax
     "syntax error": "erreur de syntaxe",
     "{name} cannot read it: {error}": "{name} ne sait pas la lire : {error}",
+    # keys
+    "hub: pick a recipe in a new tab": "hub : choisir une recette dans un nouvel onglet",
+    "Nothing was written. In VS Code, press Ctrl+Shift+P, choose « Preferences: Open Keyboard Shortcuts "
+    "(JSON) »\nand paste this; if the file already holds shortcuts, add only the two entries beside them.":
+        "Rien n'a été écrit. Dans VS Code, appuie sur Ctrl+Maj+P, choisis « Preferences: Open Keyboard Shortcuts "
+        "(JSON) »\npuis colles-y ceci ; si le fichier contient déjà des raccourcis, ajoute seulement les deux entrées "
+        "à côté d'eux.",
+    "Nothing was written. In Windows Terminal, press Ctrl+Shift+, to open settings.json\n"
+    "and add this entry to the \"actions\" list. Ctrl+Shift+G then opens the picker in a new tab.":
+        "Rien n'a été écrit. Dans Windows Terminal, clique sur la flèche des onglets, puis sur Paramètres et sur\n"
+        "« Ouvrir le fichier JSON », et ajoute cette entrée à la liste « actions ». Ctrl+Maj+G ouvre alors le choix\n"
+        "dans un nouvel onglet.",
     # wave
     "Pick a recipe in a new terminal": "Choisir une recette dans un nouveau terminal",
     "Nothing was written. In a Wave terminal, open the file with: wsh editconfig widgets.json\n"

@@ -1,0 +1,56 @@
+name: terminal-keys
+
+# The keys of `hub keys` pressed in the real Windows Terminal and the real VS Code.
+on:
+  push:
+    paths:
+      - "src/shell_hub/commands/keys.py"
+      - "src/shell_hub/shell/wave.ps1"
+      - "tests/smoke_keys_windows.py"
+      - ".github/workflows/terminal-keys.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        terminal: [windows-terminal, vscode]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install . pillow
+      - name: Get Windows Terminal from its release
+        if: matrix.terminal == 'windows-terminal'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tools = "$env:RUNNER_TEMP\terminal"
+          gh release download -R microsoft/terminal -p 'Microsoft.WindowsTerminal_*_x64.zip' -D $tools
+          Expand-Archive (Get-Item "$tools\*.zip").FullName $tools
+          $found = Get-ChildItem $tools -Recurse -Filter WindowsTerminal.exe | Select-Object -First 1
+          "TERMINAL_EXE=$($found.FullName)" >> $env:GITHUB_ENV
+      - name: Get VS Code
+        if: matrix.terminal == 'vscode'
+        shell: pwsh
+        run: |
+          choco install vscode.install -y --no-progress | Select-Object -Last 3
+          "TERMINAL_EXE=C:\Program Files\Microsoft VS Code\Code.exe" >> $env:GITHUB_ENV
+      - run: python tests/smoke_keys_windows.py ${{ matrix.terminal }} --program "$env:TERMINAL_EXE" --shots shots
+        timeout-minutes: 8
+        env:
+          PYTHONIOENCODING: utf-8
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: shots-${{ matrix.terminal }}
+          path: shots
