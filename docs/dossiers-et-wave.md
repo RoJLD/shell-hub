@@ -36,6 +36,9 @@ Dans yazi, les flèches déplacent, `q` quitte et écrit le `cd` du dossier où 
 Avec un seul des deux programmes, le raccourci sert encore : sans yazi, les dossiers de zoxide s'affichent en liste
 numérotée ; sans zoxide, yazi s'ouvre seulement sur une ligne vide ou sur un dossier.
 
+**Dans la fenêtre de Git Bash**, yazi ne peut pas s'ouvrir : le hub montre la liste de zoxide à la place. Pour avoir
+yazi, ouvre Git Bash dans Windows Terminal.
+
 **zoxide ne connaît encore rien.** `hub history --zoxide` imprime les lignes qui lui apprennent les dossiers de ton
 historique. Pour qu'il retienne ensuite les nouveaux, il lui faut sa propre ligne dans le profil : voir
 [son installation](https://github.com/ajeetdsouza/zoxide#installation).

@@ -95,6 +95,16 @@ def test_without_yazi_and_zoxide_the_hub_says_what_is_missing(tools, capsys):
     assert "needs yazi" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("zoxide, said", [(True, "  1  "), (False, "use Git Bash in Windows Terminal")])
+def test_yazi_is_not_opened_in_the_window_of_git_bash(tools, tmp_path, monkeypatch, capsys, zoxide, said):
+    calls = tools(yazi="/elsewhere", zoxide=[str(tmp_path / "a")] if zoxide else False)
+    monkeypatch.setattr(go, "in_git_bash_window", lambda: True)
+    monkeypatch.setattr(sys, "stdin", io.StringIO("1\n"))
+    assert main(["go", "--shell", "bash"]) == (0 if zoxide else 2)
+    assert said in capsys.readouterr().err
+    assert not any(call[0] == "yazi" for call in calls)
+
+
 def test_a_yazi_that_fails_is_told(tools, monkeypatch, capsys):
     tools(yazi=None)
     monkeypatch.setattr(go.subprocess, "run", lambda argv, **_: go.subprocess.CompletedProcess(argv, 3))

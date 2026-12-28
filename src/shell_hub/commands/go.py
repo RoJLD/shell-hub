@@ -15,7 +15,7 @@ from pathlib import Path
 
 from ..messages import t
 from ..store import StoreError
-from ._common import SHELLS, Tty, detect_shell
+from ._common import SHELLS, Tty, detect_shell, in_git_bash_window
 from .history import _word
 
 _KEYS = {"pwsh": "go.ps1", "bash": "go.bash", "zsh": "go.zsh"}
@@ -119,6 +119,11 @@ def _go(args: argparse.Namespace) -> int:
     if not yazi and not zoxide:
         raise StoreError(t("hub go needs yazi, to browse, or zoxide, for the folders you use: "
                            "https://yazi-rs.github.io/docs/installation, https://github.com/ajeetdsouza/zoxide"))
+    if yazi and in_git_bash_window():
+        # That window is a pipe for a Windows program: yazi would open on a hidden console and wait for ever.
+        if not zoxide:
+            raise StoreError(t("yazi cannot open in the window of Git Bash: use Git Bash in Windows Terminal"))
+        yazi = None
     here = os.getcwd()
     if typed and os.path.isdir(os.path.expanduser(typed)):
         folders = [os.path.abspath(os.path.expanduser(typed))]

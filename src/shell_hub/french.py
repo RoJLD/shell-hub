@@ -328,6 +328,8 @@ FRENCH = {
         "{count} autres demandent un programme absent d'ici ({tools}) : --all les montre",
     "(no spelling for {shell})": "(pas d'écriture pour {shell})",
     # go
+    "yazi cannot open in the window of Git Bash: use Git Bash in Windows Terminal":
+        "yazi ne peut pas s'ouvrir dans la fenêtre de Git Bash : utilise Git Bash dans Windows Terminal",
     "no terminal to open yazi in ({exc})": "pas de terminal où ouvrir yazi ({exc})",
     "yazi did not start: {exc}": "yazi n'a pas démarré : {exc}",
     "yazi ended with code {code}": "yazi s'est arrêté avec le code {code}",
