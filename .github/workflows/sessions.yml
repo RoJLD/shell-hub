@@ -40,3 +40,5 @@ jobs:
           wsl --install -d Ubuntu-24.04 --no-launch --web-download
           wsl -d Ubuntu-24.04 -u root -- echo ready
       - run: venv/Scripts/python -m pytest -v -rA --timeout 180 tests/test_sessions.py tests/test_sessions_windows.py
+      - if: always()
+        run: venv/Scripts/python tests/session_diag.py

@@ -111,6 +111,9 @@ class Session:
         self.reports = shells.Reports(mark)
         given = shells.environment(state.shell, mark, state.folder, state.venv)
         os.environ.update(given)
+        if state.shell == "powershell":
+            # From PowerShell 7 it would inherit a list of modules it cannot load. Without one, it makes its own.
+            os.environ.pop("PSModulePath", None)
         self.replay = Replay()
         self.answering = Answering()
         self.window: Window | None = None
@@ -122,7 +125,7 @@ class Session:
         self.drained = threading.Event()
         self.recorder: Recorder | None = None
         try:
-            self.recorder = Recorder(name, state.id, state.command, cols, rows)
+            self.recorder = Recorder(name, state.id, state.command, cols, rows, mark)
         except Exception:
             traceback.print_exc()
         folder = state.folder if os.path.isdir(state.folder) else os.path.expanduser("~")

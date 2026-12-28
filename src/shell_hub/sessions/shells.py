@@ -66,9 +66,12 @@ def environment(shell: str, mark: str, folder: str, venv: str) -> dict[str, str]
     path = script(shell)
     if not path:
         return {}
-    found = {"HUB_SESSION_SCRIPT": path, "HUB_SESSION_MARK": mark, "HUB_SESSION_VENV": venv}
+    # The folder too: a profile may go elsewhere, and PowerShell 5.1 does not start in a folder named with [ ].
+    found = {"HUB_SESSION_SCRIPT": path, "HUB_SESSION_MARK": mark, "HUB_SESSION_VENV": venv,
+             "HUB_SESSION_FOLDER": folder}
     if shell == "wsl":
-        found["HUB_SESSION_FOLDER"] = folder if folder.startswith("/") else ""
+        if not folder.startswith("/"):
+            found["HUB_SESSION_FOLDER"] = ""  # a folder of Windows: wsl.exe starts there by itself
         passed = "HUB_SESSION_SCRIPT/up:HUB_SESSION_MARK/u:HUB_SESSION_VENV/u:HUB_SESSION_FOLDER/u"
         found["WSLENV"] = ":".join(filter(None, (os.environ.get("WSLENV"), passed)))
     return found

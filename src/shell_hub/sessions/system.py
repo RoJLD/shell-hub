@@ -20,6 +20,7 @@ user32 = ctypes.WinDLL("user32", use_last_error=True)
 TOKEN_QUERY = 0x0008
 TOKEN_USER = 1
 SM_SHUTTINGDOWN = 0x2000
+PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 ERROR_ALREADY_EXISTS = 183
 INVALID_HANDLE = wintypes.HANDLE(-1).value
 
@@ -56,6 +57,9 @@ kernel32.CreateNamedPipeW.argtypes = [
 kernel32.CreateNamedPipeW.restype = wintypes.HANDLE
 kernel32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
 kernel32.CreateToolhelp32Snapshot.restype = wintypes.HANDLE
+kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+kernel32.OpenProcess.restype = wintypes.HANDLE
+kernel32.GetProcessTimes.argtypes = [wintypes.HANDLE, *[ctypes.POINTER(wintypes.FILETIME)] * 4]
 kernel32.Process32FirstW.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESSENTRY32)]
 kernel32.Process32NextW.argtypes = [wintypes.HANDLE, ctypes.POINTER(PROCESSENTRY32)]
 advapi32.OpenProcessToken.argtypes = [wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE)]
@@ -133,6 +137,17 @@ def take_name(name: str) -> int | None:
 # --- Processes -------------------------------------------------------------------------------------------------
 
 
+def _born(pid: int) -> int | None:
+    """When a process started, in a unit of Windows; None when it is gone or not ours to look at."""
+    process = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+    if not process:
+        return None
+    times = [wintypes.FILETIME() for _ in range(4)]
+    known = kernel32.GetProcessTimes(process, *(ctypes.byref(time) for time in times))
+    kernel32.CloseHandle(process)
+    return times[0].dwHighDateTime << 32 | times[0].dwLowDateTime if known else None
+
+
 def ancestors() -> list[tuple[int, str]]:
     """(pid, program) of what started this process, what started that, and so on."""
     snapshot = kernel32.CreateToolhelp32Snapshot(0x2, 0)  # processes
@@ -147,10 +162,14 @@ def ancestors() -> list[tuple[int, str]]:
     kernel32.CloseHandle(snapshot)
     found: list[tuple[int, str]] = []
     pid = running.get(os.getpid(), (0, ""))[0]
-    while pid in running and pid not in [seen for seen, _ in found]:
+    child_born = _born(os.getpid())
+    while pid in running:
+        born = _born(pid)
+        if born is None or child_born is None or born > child_born:
+            break  # the real parent is gone, and Windows gave its number to another
         parent, program = running[pid]
         found.append((pid, program))
-        pid = parent
+        pid, child_born = parent, born
     return found
 
 

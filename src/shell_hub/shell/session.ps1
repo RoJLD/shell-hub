@@ -9,7 +9,10 @@ if ($env:HUB_SESSION_VENV) {
         $global:HubSession.Prompt = $function:prompt
     }
 }
-Remove-Item Env:HUB_SESSION_MARK, Env:HUB_SESSION_SCRIPT, Env:HUB_SESSION_VENV -ErrorAction SilentlyContinue
+if ($env:HUB_SESSION_FOLDER -and (Test-Path -LiteralPath $env:HUB_SESSION_FOLDER -PathType Container)) {
+    Set-Location -LiteralPath $env:HUB_SESSION_FOLDER
+}
+Remove-Item Env:HUB_SESSION_MARK, Env:HUB_SESSION_SCRIPT, Env:HUB_SESSION_VENV, Env:HUB_SESSION_FOLDER -ErrorAction SilentlyContinue
 Remove-Variable activate -ErrorAction SilentlyContinue
 
 function global:prompt {
