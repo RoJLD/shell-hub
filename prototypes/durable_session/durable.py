@@ -1,4 +1,4 @@
-"""A shell session that outlives its window, on Windows. Prototype of gate G2: see README.md.
+"""A shell session that outlives its window, on Windows. Prototype of gate G2: see notes/durable-session-prototype.md.
 
     python durable.py open work          open the session "work", starting it if needed
     python durable.py list               the sessions that are running
