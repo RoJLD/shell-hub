@@ -67,3 +67,21 @@ commands.
 **Why.** The thesis is tested by one person's use; a second user does not make that test faster.
 
 **Revisit if.** Another user of the Brain asks for it before J4.
+
+## 2026-12-28 — One process per session, in Python, and no service
+
+**Context.** J3 was cut around one local service that owns every session and starts with Windows (H1, H4). The
+prototype (`notes/durable-session-prototype.md`) kept sessions alive with one windowless process each, in Python with
+the standard library alone, at 22 to 24 MB per session and almost no added delay. The owner asked on 2026-12-28 to
+start J3 without waiting for the week of use that gate G2 asks for; G2 is not declared reached.
+
+**Decision.** A session is one process that holds its pseudoconsole, and one file that says how to reach it and how to
+start it again. There is no service and nothing starts with Windows (H4 is dropped). The process imports the standard
+library alone.
+
+**Why.** A process that dies takes one session with it, not all. After a restart nothing could be resumed by a service
+that opening the session does not do as well. An installed hub can be updated while sessions run, except the packaged
+program, whose own file is in use.
+
+**Revisit if.** The cockpit (J4) needs what only a common process can give, or typing or long outputs feel slow in
+daily use.

@@ -33,7 +33,8 @@ Le dossier est suivi dans PowerShell, Git Bash et bash sous WSL. Pour un autre p
 ## Limites
 
 - Une seule fenêtre à la fois : ouvrir une session ailleurs la retire de la fenêtre qui l'avait.
-- Dans une fenêtre d'une autre taille, les anciennes lignes restent coupées à l'ancienne largeur.
+- Dans une fenêtre d'une autre taille, les anciennes lignes restent coupées à l'ancienne largeur,
+  et la première ligne tapée peut s'afficher trop haut. Ce qu'elle fait est juste, et la suivante est à sa place.
 - Les variables d'environnement sont celles de la première fenêtre.
 - La fenêtre propre à Git Bash ne convient pas : ouvre Git Bash dans Windows Terminal.
 - Avant une mise à jour du hub installé par winget ou scoop, ferme les sessions : le programme en cours d'usage ne
