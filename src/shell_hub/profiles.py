@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -15,9 +16,17 @@ LINES = {
     "pwsh": "Invoke-Expression (& hub shell-init pwsh | Out-String)",
     "bash": 'eval "$(hub shell-init bash)"',
     "zsh": 'eval "$(hub shell-init zsh)"',
+    "fish": "hub shell-init fish | source",
+    "nu": "source ($nu.default-config-dir | path join hub.nu)",
+    "cmd": 'hub shell-init clink > "%LOCALAPPDATA%\\clink\\hub.lua"',
 }
+# What to run once before that line works. For cmd, the line itself is run once: Clink loads what is in its folder.
+FIRST = {"nu": "hub shell-init nu | save -f ($nu.default-config-dir | path join hub.nu)"}
+# shell -> the programs that say it is here. cmd has no key binding of its own: Clink gives it one.
+PROGRAMS = {"pwsh": ("pwsh", "powershell"), "cmd": ("clink",)}
 # shell -> the profile as a person names it.
-NAMES = {"pwsh": "$PROFILE", "bash": "~/.bashrc", "zsh": "~/.zshrc"}
+NAMES = {"pwsh": "$PROFILE", "bash": "~/.bashrc", "zsh": "~/.zshrc", "fish": "~/.config/fish/config.fish",
+         "nu": "config.nu", "cmd": "Clink"}
 
 
 def _documents() -> Path:
@@ -47,7 +56,20 @@ def files(shell: str) -> list[Path]:
         else:
             folders = [Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "powershell"]
         return [folder / name for folder in folders for name in ("Microsoft.PowerShell_profile.ps1", "profile.ps1")]
+    if shell == "fish":
+        return [Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "fish" / "config.fish"]
+    if shell == "nu":
+        folder = os.environ.get("XDG_CONFIG_HOME") or (
+            os.environ.get("APPDATA") if os.name == "nt"
+            else home / "Library" / "Application Support" if sys.platform == "darwin" else None)
+        return [Path(folder or home / ".config") / "nushell" / "config.nu"]
+    if shell == "cmd" and os.environ.get("LOCALAPPDATA"):
+        return [Path(os.environ["LOCALAPPDATA"]) / "clink" / "hub.lua"]
     return []
+
+
+def here(shell: str) -> bool:
+    return any(shutil.which(program) for program in PROGRAMS.get(shell, (shell,)))
 
 
 def _text(path: Path) -> str:
@@ -61,5 +83,7 @@ def _text(path: Path) -> str:
 
 def loaded_from(shell: str) -> list[Path]:
     """The profiles that hold the line, commented lines left out."""
-    line = re.compile(rf"^[^#\n]*\bhub(?:\.exe)?\s+shell-init\s+{shell}\b", re.MULTILINE)
+    wanted = {"nu": r"\bsource\b.*\bhub\.nu\b", "cmd": r"\bhub_pick\b"}.get(
+        shell, rf"\bhub(?:\.exe)?\s+shell-init\s+{shell}\b")
+    line = re.compile(rf"^[^#\n]*{wanted}", re.MULTILINE)
     return [path for path in files(shell) if line.search(_text(path))]

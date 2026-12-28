@@ -100,9 +100,14 @@ def cmd_init(args: argparse.Namespace) -> int:
             count=len(seeds)))
     print(t("keep it in a private git repo:   hub sync init --remote <address>"))
     print(t("\nCtrl+G opens the picker once this line is in the profile of your shell, from the next terminal on:"))
-    for shell in sorted(profiles.LINES, key=lambda s: s != detect_shell()):  # the one in use first
+    used = detect_shell()
+    for shell in sorted(profiles.LINES, key=lambda s: s != used):  # the one in use first, then those found here
+        if shell != used and not profiles.here(shell):
+            continue
+        if shell in profiles.FIRST:
+            print("  " + t("{shell}, once: {line}", shell=shell, line=profiles.FIRST[shell]))
         there = " " + t("(already there)") if profiles.loaded_from(shell) else ""
-        print(f"  {shell:<5} {profiles.NAMES[shell]:<10} {profiles.LINES[shell]}{there}")
+        print(f"  {shell:<5} {profiles.NAMES[shell]:<26} {profiles.LINES[shell]}{there}")
     return 0
 
 

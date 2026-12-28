@@ -153,7 +153,8 @@ Le journal d'usage devient commun lui aussi.
 PowerShell. Dans cmd, ajoute `--shell cmd`, ou `set HUB_SHELL=cmd` pour toute la session. Ne rends pas ce réglage
 permanent avec `setx` : il vaudrait aussi pour PowerShell et Git Bash.
 
-**Ctrl+G ne fait rien.** Il n'y a pas encore de raccourci pour cmd. Sers-toi de `hub find` et de
+**Ctrl+G ne fait rien.** cmd seul n'a pas de raccourcis : il faut Clink, voir le
+[README](../README.md#le-raccourci-ctrlg). Sans lui, sers-toi de `hub find` et de
 `hub show <id> --shell cmd`.
 
 ## Recettes

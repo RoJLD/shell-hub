@@ -4,7 +4,7 @@
   would show.
 - `hub add` marks a command that deletes, overwrites or kills as dangerous by itself, and says so; `--no-danger` when it
   is wrong. `hub history --add` recognises more of them.
-- `hub init` starts with the shell in use, includes zsh, and says when the Ctrl+G line is already in the profile.
+- `hub init` starts with the shell in use, then shows the shells found here (fish, Nushell and Clink too), and says when the Ctrl+G line is already in the profile.
   `hub doctor` says which profile loads it, and which picker is used without `fzf`.
 - `hub sync` no longer takes the help of a parameter named `token` for a secret.
 - In the window of Git Bash (mintty), Ctrl+G and every question of the hub no longer wait for ever without showing

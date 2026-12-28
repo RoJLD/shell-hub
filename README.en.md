@@ -45,6 +45,9 @@ private git repo: `hub sync init --remote <address>`.
 | PowerShell 5.1 and 7 | `Invoke-Expression (& hub shell-init pwsh \| Out-String)` | `$PROFILE` |
 | bash (Git Bash, WSL, Linux) | `eval "$(hub shell-init bash)"` | `~/.bashrc` |
 | zsh | `eval "$(hub shell-init zsh)"` | `~/.zshrc` |
+| fish | `hub shell-init fish \| source` | `~/.config/fish/config.fish` |
+| Nushell | `source ($nu.default-config-dir \| path join hub.nu)`, after running once `hub shell-init nu \| save -f ($nu.default-config-dir \| path join hub.nu)` | `config.nu` |
+| cmd with [Clink](https://chrisant996.github.io/clink/) | `hub shell-init clink > "%LOCALAPPDATA%\clink\hub.lua"` | Run it once |
 
 Ctrl+G opens the picker. What is already typed on the line is the search. `hub` asks for the parameters, then
 replaces the line with the command: you are the one who presses Enter.
@@ -185,8 +188,8 @@ the name of the git repo the pick was made in.
 - CI runs on Linux, Windows and macOS: the `pytest` suite, then most of the seed recipes for real in bash, Git Bash,
   Windows PowerShell 5.1, PowerShell 7, cmd, zsh and fish. Those seen working there are marked verified, shell by shell.
 - `hub check` gives, for each shell, the number of verified recipes.
-- CI tries Ctrl+G in a real terminal: bash and zsh on Linux and macOS, PowerShell 5.1 and 7, Git Bash (in Windows
-  Terminal and in its own window) and WSL on Windows. `hub doctor` says what this machine and shell give the hub, and
+- CI tries Ctrl+G in a real terminal: bash and zsh on Linux and macOS, fish and Nushell on Linux, PowerShell 5.1 and 7,
+  Git Bash (in Windows Terminal and in its own window), cmd with Clink and WSL on Windows. `hub doctor` says what this machine and shell give the hub, and
   which profile loads the key.
 - Under WSL, `hub` is installed separately, in the Python of the distribution.
 

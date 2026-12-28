@@ -270,6 +270,8 @@ FRENCH = {
         "marquée dangereuse, car elle semble faire ceci : {effects}. Sinon, ajoute-la avec --no-danger",
     "\nCtrl+G opens the picker once this line is in the profile of your shell, from the next terminal on:":
         "\nCtrl+G ouvre le sélecteur une fois cette ligne dans le profil de ton shell, dès le prochain terminal :",
+    "{shell}, once: {line}": "{shell}, une seule fois : {line}",
+    "needs Clink, then once: {line}": "demande Clink, puis une seule fois : {line}",
     "(already there)": "(déjà en place)",
     "opened directly": "ouvert directement",
     "not opened: stdin and stderr are used": "pas ouvert : l'entrée et la sortie d'erreur sont utilisées",

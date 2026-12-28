@@ -44,6 +44,7 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     if shell in profiles.LINES:
         held = profiles.loaded_from(shell)
         rows.append(("Ctrl+G", t("loaded by {files}", files=", ".join(map(str, held))) if held else
+                     t("needs Clink, then once: {line}", line=profiles.LINES[shell]) if shell == "cmd" else
                      t("not found in {profile}: add {line}", profile=profiles.NAMES[shell], line=profiles.LINES[shell])))
     tty = Tty()
     rows.append(("terminal", t("opened directly") if tty._opened else t("not opened: stdin and stderr are used")))
