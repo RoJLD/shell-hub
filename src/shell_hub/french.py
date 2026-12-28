@@ -183,7 +183,12 @@ FRENCH = {
     "translator": "traducteur",
     "picks recorded": "choix enregistrés",
     # Constants: the help line of the picker, the head of the file hub edit opens
-    "↑↓ move · Enter choose · Tab details · Esc cancel": "↑↓ déplacer · Entrée choisir · Tab détails · Échap annuler",
+    "↑↓ move · Enter choose · Ctrl+Y copy · Tab details · Esc cancel": "↑↓ déplacer · Entrée choisir · Ctrl+Y copier · Tab détails · Échap annuler",
+    "hub: copied to the clipboard: {command}": "hub : copié dans le presse-papiers : {command}",
+    "hub: no program to reach the clipboard here; the command goes on the line instead":
+        "hub : aucun programme pour atteindre le presse-papiers ici ; la commande va sur la ligne",
+    "copy the command to the clipboard instead of printing it for the line":
+        "copier la commande dans le presse-papiers au lieu de l'écrire pour la ligne",
     "# Save and close to record the recipe. Leave it as it is to change nothing.\n":
         "# Sauve et ferme pour enregistrer la recette. Laisse-la telle quelle pour ne rien changer.\n",
     # ask
