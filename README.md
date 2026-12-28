@@ -170,8 +170,9 @@ compter. Le journal d'usage (`~/.hub/usage.jsonl`) ne garde que la date, l'ident
   pour de bon dans bash, Git Bash, Windows PowerShell 5.1, PowerShell 7, cmd, zsh et fish. Celles qui y ont marché sont
   marquées vérifiées, shell par shell.
 - `hub check` donne, pour chaque shell, le nombre de recettes vérifiées.
-- Ctrl+G est essayé par la CI dans un vrai terminal avec bash, zsh et PowerShell 7. Pas encore vu à la main : Ctrl+G
-  sous Windows (PowerShell, Git Bash) et dans WSL. `hub doctor` dit ce que la machine et le shell offrent au hub.
+- Ctrl+G est essayé par la CI dans un vrai terminal : bash et zsh sous Linux et macOS, PowerShell 5.1 et 7, Git Bash
+  (dans Windows Terminal et dans sa propre fenêtre) et WSL sous Windows. `hub doctor` dit ce que la machine et le shell
+  offrent au hub, et quel profil charge le raccourci.
 - Sous WSL, `hub` s'installe à part, dans le Python de la distribution.
 
 ## Tests

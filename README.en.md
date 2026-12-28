@@ -163,8 +163,9 @@ A command that names its secret without holding it (`--token $TOKEN`, `{{passwor
 - CI runs on Linux, Windows and macOS: the `pytest` suite, then most of the seed recipes for real in bash, Git Bash,
   Windows PowerShell 5.1, PowerShell 7, cmd, zsh and fish. Those seen working there are marked verified, shell by shell.
 - `hub check` gives, for each shell, the number of verified recipes.
-- CI tries Ctrl+G in a real terminal with bash, zsh and PowerShell 7. Not yet seen by hand: Ctrl+G on Windows
-  (PowerShell, Git Bash) and in WSL.
+- CI tries Ctrl+G in a real terminal: bash and zsh on Linux and macOS, PowerShell 5.1 and 7, Git Bash (in Windows
+  Terminal and in its own window) and WSL on Windows. `hub doctor` says what this machine and shell give the hub, and
+  which profile loads the key.
 - Under WSL, `hub` is installed separately, in the Python of the distribution.
 
 ## Tests

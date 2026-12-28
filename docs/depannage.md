@@ -31,7 +31,7 @@ terminé. Si aucune ne s'est ouverte, colle la ligne que `hub update` a affiché
 
 ## Ctrl+G
 
-**Rien ne se passe.** Vérifie que le raccourci est chargé :
+**Rien ne se passe.** `hub doctor` dit quel profil charge le raccourci. Vérifie ensuite que le shell le connaît :
 
 | Shell | Commande | Réponse attendue |
 | --- | --- | --- |
@@ -59,6 +59,9 @@ précédentes : mets `hub` à jour, puis ouvre un nouveau terminal. En attendant
 
 **Dans bash sur macOS, le hub dit que Ctrl+G demande bash 4.** Le bash fourni par Apple est la version 3.2, qui ne
 peut pas poser ce raccourci. Utilise zsh, le shell par défaut de macOS, ou installe un bash récent.
+
+**Dans la fenêtre de Git Bash, Ctrl+G ne montre rien et ne rend pas la main.** C'est un défaut de la version 0.6.0 et
+des précédentes : quitte avec Ctrl+C, puis mets `hub` à jour.
 
 **PowerShell ISE.** Le raccourci passe par PSReadLine, qu'ISE n'utilise pas. Prends Windows Terminal ou la console.
 

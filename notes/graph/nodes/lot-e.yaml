@@ -8,8 +8,8 @@
    props: {lot: "E", ref: "E3", priority: P2}}
 - {id: wi-smoke-zsh-fish, type: WorkItem, status: done, title: "Run the seeds in zsh and fish in CI",
    props: {lot: "E", ref: "E4", priority: P2}}
-# E5: CI now runs all of them but wsl-list, which needs an installed distribution (tests/smoke_live.py).
-- {id: wi-verify-seeds-ci-cannot-run, type: WorkItem, status: doing, title: "See by hand the 15 seeds CI does not run: they kill, need a network, a daemon or a terminal",
+# E5: CI runs all of them (tests/smoke_live.py); wsl-list in the job terminals-windows, which installs a distribution.
+- {id: wi-verify-seeds-ci-cannot-run, type: WorkItem, status: done, title: "See by hand the 15 seeds CI does not run: they kill, need a network, a daemon or a terminal",
    props: {lot: "E", ref: "E5", priority: P2}}
 - {id: wi-python-3-14, type: WorkItem, status: done, title: "Python 3.14 in the matrix",
    props: {lot: "E", ref: "E6", priority: P2}}
