@@ -72,6 +72,7 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub rm <id>` | Removes a recipe of yours, hides a seed recipe (`--undo` shows it again) |
 | `hub export -o file.yaml` | Writes your recipes to a file to pass on |
 | `hub import file.yaml` | Adds the recipes of a file, without replacing yours |
+| `hub tldr tar git-commit` | Makes recipes of [tldr pages](#recipes-from-tldr): `--dry-run` shows them, `--remove` takes them away |
 | `hub sync` | Keeps your recipes in a private git repo, after looking for secrets |
 | `hub verify <id>` | Records that the recipe works in the current shell |
 | `hub check` | Validates the recipe stores |
@@ -155,6 +156,21 @@ git add .hub
 Anyone may have written the recipes of a cloned repo. The hub therefore reads them only after `hub project trust`,
 which shows them; `hub project ignore` leaves them out. Your answer holds for that folder on this machine, and covers
 the recipes that arrive later through `git pull`.
+
+## Recipes from tldr
+
+[tldr-pages](https://tldr.sh) is a collection of short examples for thousands of commands. `hub tldr tar` downloads the
+page of `tar` and makes recipes of it, in French with `HUB_LANG` or `--lang fr` when the page is translated, else in
+English. You name the pages one by one, so that the Ctrl+G picker stays short. `hub tldr` alone lists those you took.
+
+- They live in `~/.hub/team/tldr`, apart from yours: `hub sync` does not send them, `hub stats --gate` does not count
+  them as added by you, and `hub translate --all` leaves them alone. `hub edit <id>` makes one yours.
+- A page says for which system it is, not for which shell. The hub offers a command to PowerShell or cmd only when it
+  reads the same there, and only when its program is installed. This is a guess: none is verified, and the picker says
+  so.
+- The pages are the work of the tldr-pages contributors, under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This repo holds none of them; each imported recipe names
+  its page and this licence in its `notes`. Keep them if you pass it on.
 
 ## Translating a recipe
 
