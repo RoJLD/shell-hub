@@ -18,7 +18,8 @@ from ..messages import t
 from .places import name_for
 
 SHELL = "ssh"  # what State.shell says of such a session
-LOST = 255  # how ssh ends when it could not connect, or no longer hears the server
+# How ssh ends when it could not connect, or no longer hears the server. The ssh of Windows says -1 for a cut one.
+LOST = (255, 0xFFFFFFFF)
 
 # A dead connection is noticed after two minutes, instead of a window frozen for ever.
 _ALIVE = ["-o", "ServerAliveInterval=30", "-o", "ServerAliveCountMax=4"]

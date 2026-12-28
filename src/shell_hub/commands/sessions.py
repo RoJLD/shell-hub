@@ -175,9 +175,10 @@ def cmd_open(args: argparse.Namespace) -> int:
         wanted = _wanted(args)
         connection = start(args.name, wanted, console.size())
     code = attach(connection, args.name, console)
-    if code == ssh.LOST and (state := read_state(args.name)) and state.shell == ssh.SHELL:
+    if code in ssh.LOST and (state := read_state(args.name)) and state.shell == ssh.SHELL:
         print(t("The connection to {host} failed or was cut. To connect again: hub sessions open {name}",
                 host=ssh.host_of(state.command), name=args.name))
+        return 255
     return code
 
 

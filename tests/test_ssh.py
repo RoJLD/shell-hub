@@ -48,7 +48,7 @@ def test_a_computer_without_ssh_says_so(monkeypatch, capsys):
 
 def test_neither_a_shell_nor_a_program_with_a_server(capsys):
     assert main(["sessions", "open", "work", "--ssh", "server", "--shell", "bash"]) == 2
-    assert main(["sessions", "open", "work", "--ssh", "server", "--", "vim"]) == 2
+    assert main(["sessions", "open", "--ssh", "server", "work", "--", "vim"]) == 2
     assert capsys.readouterr().err.count("neither a shell nor a program") == 2
 
 
