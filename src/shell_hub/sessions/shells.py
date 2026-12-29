@@ -75,7 +75,7 @@ def environment(shell: str, mark: str, folder: str, venv: str) -> dict[str, str]
         return {}
     # The folder too: a profile may go elsewhere, and PowerShell 5.1 does not start in a folder named with [ ].
     found = {"HUB_SESSION_SCRIPT": path, "HUB_SESSION_MARK": mark, "HUB_SESSION_VENV": venv,
-             "HUB_SESSION_FOLDER": folder, "HUB_SESSION_PAUSE": os.environ.get("HUB_SESSION_PAUSE") or ("50" if marks_overtake() else "")}
+             "HUB_SESSION_FOLDER": folder, "HUB_SESSION_PAUSE": "1" if marks_overtake() else ""}
     if shell == "wsl":
         if not folder.startswith("/"):
             found["HUB_SESSION_FOLDER"] = ""  # a folder of Windows: wsl.exe starts there by itself

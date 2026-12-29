@@ -1,6 +1,6 @@
 # shell-hub: loaded by `hub sessions` in the PowerShell (5.1 or 7) of a session, after the user's profile.
 # At each prompt it says the folder and the virtual environment, so that the session can be opened again there.
-$global:HubSession = @{ Mark = $env:HUB_SESSION_MARK; Prompt = $function:prompt; ReadLine = $null; Runs = $false; Error = $null; Pause = [int]$env:HUB_SESSION_PAUSE }
+$global:HubSession = @{ Mark = $env:HUB_SESSION_MARK; Prompt = $function:prompt; ReadLine = $null; Runs = $false; Error = $null; Pause = [bool]$env:HUB_SESSION_PAUSE }
 if ($env:HUB_SESSION_VENV) {
     $activate = Join-Path $env:HUB_SESSION_VENV 'Scripts\Activate.ps1'
     # Read, not run as a file: a policy may refuse script files. It needs its own path, which a block does not have.
@@ -30,7 +30,7 @@ function global:prompt {
                 "$($last.FullyQualifiedErrorId)" -notmatch '^(NativeCommandError|ProgramExitedWithNonZeroCode)'
             $exit = if ($ok) { 0 } elseif ($code -and -not $own) { $code } else { 1 }
             # What the command wrote must be drawn first.
-            if ($global:HubSession.Pause) { [Threading.Thread]::Sleep($global:HubSession.Pause) }
+            if ($global:HubSession.Pause) { [Threading.Thread]::Sleep(50) }
             [Console]::Write("$([char]27)]133;D;$exit;aid=$($global:HubSession.Mark)$([char]7)")
         }
         $folder = $executionContext.SessionState.Path.CurrentFileSystemLocation.ProviderPath
@@ -58,7 +58,7 @@ if ($global:HubSession.ReadLine) {
                 $global:HubSession.Error = if ($global:Error.Count) { $global:Error[0] }
                 $global:HubSession.Runs = $true
                 $text = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("$typed"))
-                if ($global:HubSession.Pause) { [Threading.Thread]::Sleep($global:HubSession.Pause) }
+                if ($global:HubSession.Pause) { [Threading.Thread]::Sleep(50) }
                 [Console]::Write(("{0}]7734;{1};b;{2}{3}{0}]133;C;aid={1}{3}" -f
                     [char]27, $global:HubSession.Mark, $text, [char]7))
             }
