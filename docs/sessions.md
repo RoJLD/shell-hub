@@ -55,7 +55,7 @@ minutes au plus, et `hub sessions open build` s'y reconnecte. `hub sessions clos
 le serveur, la session continue, et c'est `exit` dans son shell qui l'arrête. `hub output` ne garde rien de ce qui
 tourne sur un serveur.
 
-Rejoindre tmux prend une seconde de plus sous Windows. Le `ssh` de Windows fait parfois répondre deux fois le terminal à
+Rejoindre tmux prend une à deux secondes de plus sous Windows. Le `ssh` de Windows fait parfois répondre deux fois le terminal à
 tmux, et la seconde réponse (`61;6;7;21...`) serait tapée dans ton shell. La fenêtre passe donc d'abord par une session
 tmux d'attente, `hub-opening-...`, qui disparaît aussitôt.
 
