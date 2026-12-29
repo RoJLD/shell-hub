@@ -112,3 +112,10 @@ def test_the_same_screen_as_a_real_terminal(seed):
         stream.feed(piece)
         # After each piece: pyte moves lines wrongly when some were never looked at.
         assert [row.text.rstrip() for row in ours.rows] == [line.rstrip() for line in theirs.display]
+
+
+@pytest.mark.parametrize("moved", ["\r\n", "\x1b[3;1H"])
+def test_a_command_said_before_its_line_is_drawn(moved):
+    """An old console under load: the mark of the start comes while the cursor is still after the prompt."""
+    assert lines(f"echo a{moved}a\r\n".encode(), before=b"old\r\n$ ") == ["a"]
+    assert lines(b"echo a\r\na\r\n", before=b"old\r\n" * 9 + b"$ ") == ["a"]  # at the bottom of the window
