@@ -4,6 +4,13 @@ The version lives in `src/shell_hub/__init__.py` and goes up with every change m
 can see, so that `hub --version` tells which one is installed. Entries are gathered from `changes/` by
 `python tools/release.py <version>`.
 
+## 0.9.0 (2026-12-29)
+
+- A session goes on recording its commands for `hub output` when a busy disk, or another session, holds the file of the
+  outputs for more than five seconds. It used to stop until the session was closed.
+- `hub sessions --json` gives the sessions to another program, without their keys. The Brain's cockpit reads it, with
+  `hub agents --json`, to show sessions and agents in one tab: see `docs/agents.md`.
+
 ## 0.8.0 (2026-12-29)
 
 - The picker shows the lot in progress in the [Brain](https://github.com/RoJLD/brain): the item the current git branch
