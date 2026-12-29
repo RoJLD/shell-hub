@@ -321,3 +321,13 @@ def test_a_secret_cut_at_the_edge_of_the_window():
 ])
 def test_commands_made_to_show_a_secret(command, secret):
     assert private.shows_secrets(command) is secret
+
+
+def test_an_old_console_that_says_the_start_before_the_line(recorded):
+    """As seen once on Windows Server 2022: the marks came before what was typed, and its end of line."""
+    typed = base64.b64encode(b"cmd /c 'echo a6& echo b6'").decode()
+    outputs = recorded(
+        f"PS D:\\> \x1b]7734;{MARK};b;{typed}\x07\x1b]133;C;aid={MARK}\x07"
+        "\x1b[36m\x1b[93mcmd \x1b[m/c \x1b[36m'echo a6& echo b6'\r\n\x1b[?25h\x1b[ma6\r\nb6\r\n".encode()
+        + end().encode())
+    assert outputs.lines(outputs.find()[0].id) == ["a6", "b6"]

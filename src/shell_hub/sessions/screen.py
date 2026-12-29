@@ -100,6 +100,7 @@ class Screen:
         self._main: tuple[list[Row], int, int] | None = None  # set aside while a program has the whole screen
         self._gone = 0  # rows that left by the top
         self._start: int | None = None  # where the command began, counted from the first row ever
+        self._late: int | None = None  # the row of a command whose line is not all drawn
         self._kept = Kept()
         self._decode = codecs.getincrementaldecoder("utf-8")("replace").decode
         self._rest = ""
@@ -107,8 +108,17 @@ class Screen:
     # --- What a command wrote ---
 
     def begin(self) -> None:
+        """The output starts here, or on the next line if the cursor is still behind what was typed: an old console
+        under load says that the command starts before it has drawn the end of its line."""
         self._start = self._gone + self.y
+        self._late = self._start if self.x else None
         self._kept = Kept()
+
+    def _begin_late(self) -> None:
+        if self._late is not None and self._gone + self.y > self._late:
+            self._start = self._gone + self.y
+            self._late = None
+            self._kept = Kept()
 
     def written(self) -> Written:
         """The output since `begin`, up to the cursor."""
@@ -137,7 +147,7 @@ class Screen:
         return _joined(self.rows[first:last + 1])[-1] if last >= 0 else ""
 
     def end(self) -> None:
-        self._start = None
+        self._start = self._late = None
         self._kept = Kept()
 
     def resize(self, cols: int, rows: int) -> None:
@@ -252,6 +262,7 @@ class Screen:
     def _control(self, char: str) -> None:
         if char == "\n" or char == "\v" or char == "\f":
             self._down()
+            self._begin_late()
         elif char == "\r":
             self.x = 0
         elif char == "\b":
@@ -294,6 +305,8 @@ class Screen:
             return
         if final in "Hf":
             self._move((values[1] if len(values) > 1 else 1) - 1, first - 1)
+            if self.x == 0:
+                self._begin_late()
         elif final == "A":
             self._move(self.x, max(self.y - count, self._top if self.y >= self._top else 0))
         elif final in "Be":
