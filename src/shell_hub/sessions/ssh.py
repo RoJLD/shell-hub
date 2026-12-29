@@ -71,10 +71,15 @@ def _on_server(script: str) -> str:
 def _through_a_waiting_room(name: str) -> str:
     """The ssh of Windows may write twice what it was writing when the console changes screen (its issue 2275). There
     tmux asks the terminal what it is, gets two answers, and takes the second one for keys: `61;6;7;21...` typed in the
-    shell. So the window first opens a session made for this, where such keys are lost, then goes to the real one."""
-    room = ('stty raw -echo; clear; sleep 1; "$0" new-session -d -s "$1" 2>/dev/null; '
-            'exec "$0" switch-client -t "=$1"')
-    return (f'exec tmux -u new-session -s "hub-opening-$$" sh -c {shlex.quote(room)} "$(command -v tmux)" {name} '
+    shell. So the window first opens a session made for this, where such keys are lost, then goes to the real one.
+
+    When to go: a terminal answers in order. Once it has answered a question of ours, asked straight to it after those
+    of tmux, nothing is left to come. It has five seconds, for a slow computer or a slow line."""
+    room = ('stty raw -echo min 0 time 50; clear; sleep 1; printf "\\033[5n" >"$2"; heard=; '
+            'while part=$(dd bs=200 count=1 2>/dev/null) && [ -n "$part" ]; do heard=$heard$part; '
+            'case $heard in *"[0n"*) break;; esac; done; '
+            '"$0" new-session -d -s "$1" 2>/dev/null; exec "$0" switch-client -t "=$1"')
+    return (f'exec tmux -u new-session -s "hub-opening-$$" sh -c {shlex.quote(room)} "$(command -v tmux)" {name} "$(tty)" '
             "\\; set-option status off")
 
 

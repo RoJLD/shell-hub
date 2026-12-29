@@ -218,7 +218,10 @@ def test_a_window_of_windows_goes_through_another_session(sshd, capfd):
     for turn in ("made", "found"):
         tab = Tab("work", "--ssh", "here", windows=True)
         tab.wait_for("\x1b[c")  # tmux asks what the terminal is
-        tab.type("\x1b[?61;6;7c\x1b[>0;10;1c" * 2)
+        tab.wait_for("\x1b[5n")
+        time.sleep(1.5)  # a slow line
+        assert b"[work]" not in tab.seen
+        tab.type("\x1b[?61;6;7c\x1b[>0;10;1c" * 2 + "\x1b[0n")
         tab.wait_for("[work]")
         tab.type(f"echo {turn}-$((40+2))\r")
         tab.wait_for(f"{turn}-42")
