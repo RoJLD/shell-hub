@@ -1,7 +1,7 @@
 # J4 Cockpit and agents. Only the thread that holds this lot edits this file.
 - {id: wi-brick-or-separate-tool, type: WorkItem, status: done, title: "Decide: a brick of the Brain or a separate tool",
    props: {lot: "I", ref: "I1", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before", done: "2026-12-28"}}
-- {id: wi-cockpit-panel, type: WorkItem, status: todo, title: "A sessions panel in the Brain's cockpit",
+- {id: wi-cockpit-panel, type: WorkItem, status: doing, title: "A sessions panel in the Brain's cockpit",
    props: {lot: "I", ref: "I2", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
 - {id: wi-agent-states, type: WorkItem, status: done, title: "Show the state of coding agents' sessions: working, blocked, done",
    props: {lot: "I", ref: "I3", priority_proposed: P3, done: "2026-12-28"}}

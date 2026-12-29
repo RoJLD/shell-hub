@@ -84,6 +84,23 @@ def state(sessions, name="work"):
     return json.loads(patiently(file.read_text))
 
 
+def test_the_sessions_for_another_program(sessions):
+    first = window(shell="powershell")
+    first.wait_for("PS ")
+    (sessions / "torn.json").write_text("{", encoding="utf-8")
+    done = hub("--json")
+    assert done.returncode == 0 and not done.stderr, done.stderr
+    torn, work = json.loads(done.stdout)
+    assert torn["name"] == "torn" and torn["state"] == "error" and "torn.json" in torn["problem"]
+    held = state(sessions)
+    assert work == {"name": "work", "state": "open", "problem": "", "shell": "powershell", "folder": held["folder"],
+                    "host": "", "started": held["started"]}
+    assert held["key"] not in done.stdout and held["address"] not in done.stdout
+    first.close()
+    wait_until(lambda: json.loads(hub("list", "--json").stdout)[1]["state"] == "waiting")
+    (sessions / "torn.json").unlink()
+
+
 def test_powershell_outlives_its_window():
     first = window()
     first.wait_for("PS ")

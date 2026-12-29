@@ -64,22 +64,55 @@ def _my_shell() -> str:
     return "pwsh" if shutil.which("pwsh") else "powershell"
 
 
-def _status(state: State) -> str:
+OPEN, WAITING, STOPPED, ERROR = "open", "waiting", "stopped", "error"  # the words of --json: never translated
+
+
+def _status(state: State) -> tuple[str, str]:
+    """Its state, and what is wrong when it could not be asked."""
     if sys.platform != "win32":
-        return ""
+        return STOPPED, ""
     from ..sessions.channel import INFO, connect
 
     try:
         connection = connect(state)
         if not connection:
-            return t("stopped")
+            return STOPPED, ""
         with connection:
             connection.send_bytes(INFO)
-            return t("open") if json.loads(connection.recv_bytes())["attached"] else t("waiting")
+            return (OPEN if json.loads(connection.recv_bytes())["attached"] else WAITING), ""
     except EOFError:
-        return t("stopped")
+        return STOPPED, ""
     except StoreError as exc:
-        return str(exc)
+        return ERROR, str(exc)
+
+
+def _said(state: str, problem: str) -> str:
+    return problem or {OPEN: t("open"), WAITING: t("waiting"), STOPPED: t("stopped")}[state]
+
+
+def _as_json() -> list[dict[str, object]]:
+    """The sessions for another program. The key and the address of a session stay out: they let one type in it."""
+    if sys.platform != "win32":
+        return []  # tmux holds them there, not the hub
+    found = []
+    for name in names():
+        shell = folder = host = ""
+        started = 0.0
+        try:
+            state = read_state(name)
+            if not state:
+                continue  # closed meanwhile
+            shell, started = state.shell or subprocess.list2cmdline(state.command), state.started
+            if state.shell == ssh.SHELL:
+                host = ssh.host_of(state.command)
+            else:
+                folder = state.folder
+            status, problem = _status(state)
+        except (StoreError, OSError) as exc:
+            status, problem = ERROR, str(exc)
+        found.append({"name": name, "state": status, "problem": problem, "shell": shell, "folder": folder,
+                      "host": host, "started": started})
+    return found
 
 
 def _print_rows(rows: list[tuple[str, str, str, str, str]]) -> None:
@@ -103,6 +136,9 @@ def _list_on(host: str) -> int:
 def cmd_list(args: argparse.Namespace) -> int:
     if getattr(args, "ssh", None):
         return _list_on(args.ssh)
+    if args.json:
+        print(json.dumps(_as_json(), ensure_ascii=False, indent=2))
+        return 0
     _on_windows()
     rows = []
     mine = _my_session()
@@ -113,7 +149,7 @@ def cmd_list(args: argparse.Namespace) -> int:
             print(f"hub: {exc}", file=sys.stderr)  # the others are still worth showing
             continue
         if state:
-            rows.append((f"{name} *" if name == mine else name, _status(state), _ago(time.time() - state.started),
+            rows.append((f"{name} *" if name == mine else name, _said(*_status(state)), _ago(time.time() - state.started),
                          state.shell or subprocess.list2cmdline(state.command),
                          ssh.host_of(state.command) if state.shell == ssh.SHELL else state.folder))
     if not rows:
@@ -257,10 +293,14 @@ def cmd_close(args: argparse.Namespace) -> int:
 
 def register(sub) -> None:
     p = sub.add_parser("sessions", help="shells that go on when their window is closed (Windows)")
+    p.add_argument("--json", action="store_true", help="for another program")
     p.set_defaults(run=cmd_list)
     actions = p.add_subparsers(dest="action")
     q = actions.add_parser("list", help="the sessions, and what each is doing (the default)")
-    q.add_argument("--ssh", metavar="HOST", help="those of tmux and Zellij on this server, from any system")
+    which = q.add_mutually_exclusive_group()
+    which.add_argument("--ssh", metavar="HOST", help="those of tmux and Zellij on this server, from any system")
+    # Not said here, it stays as `hub sessions --json list` set it.
+    which.add_argument("--json", action="store_true", default=argparse.SUPPRESS, help="for another program")
     q.set_defaults(run=cmd_list)
     q = actions.add_parser("open", help="open a session, or find it again; F12 leaves it without ending it")
     q.add_argument("name", nargs="?", help="default: the name of the current folder")

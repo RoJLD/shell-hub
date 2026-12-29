@@ -37,6 +37,19 @@ PowerShell sont autorisées : elles arrivent sous ce nom.
 `hub agents --json` donne la même liste à un tableau de bord ou à un script : `state` vaut `waiting`, `failed`,
 `working`, `done`, `idle` ou `stopped`, et `session` nomme la session du hub.
 
+## Dans le cockpit du Brain
+
+Le cockpit du [Brain](https://github.com/RoJLD/brain) (`brain tui`) peut montrer les agents et les
+[sessions](sessions.md) dans un onglet « Shells ». Dans le `projects.yaml` de ton Brain, ajoute ce projet, avec le
+chemin d'un dossier qui existe :
+
+```
+shell-hub: {root: ../shell-hub, title: Un hub pour tous les shells, plugin: "brain.shellhub:main"}
+```
+
+Il faut une version du Brain qui a `brain.shellhub`, et `hub` dans le PATH. La liste est relue toutes les cinq minutes
+et avec la touche `r` : pour être prévenu d'une attente, garde `hub agents --watch`.
+
 ## Limites
 
 - Claude Code seulement, dans une version qui connaît `claude agents --json`. C'est lui qui donne ces états : le hub ne
