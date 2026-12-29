@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -140,7 +141,8 @@ def test_watch_tells_once_when_an_agent_begins_to_wait(claude, capsys, monkeypat
         claude(answer)
 
     claude([working, already])
-    monkeypatch.setattr(command.time, "sleep", pause)
+    # Not time.sleep itself: subprocess calls it too, while it waits for a slow `claude`.
+    monkeypatch.setattr(command, "time", SimpleNamespace(sleep=pause, time=time.time))
     monkeypatch.setattr(command, "notify", lambda title, text: told.append((title, text)))
     assert main(["agents", "--watch"]) == 0
     assert told == [("tidy-up waits for you", "an answer - /work/shop")] * 2  # it left the list in between
