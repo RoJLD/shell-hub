@@ -2,7 +2,9 @@
 
 import base64
 import sqlite3
+import threading
 import time
+from contextlib import closing
 
 import pytest
 
@@ -277,6 +279,65 @@ def test_two_sessions_write_at_the_same_time(path):
     outputs.close()
     with sqlite3.connect(path) as db:
         assert db.execute("pragma integrity_check").fetchone() == ("ok",)
+
+
+def wait_until(true, seconds=20):
+    deadline = time.monotonic() + seconds
+    while not true():
+        assert time.monotonic() < deadline, "it never happened"
+        time.sleep(0.02)
+
+
+def hold(path, seconds):
+    """Another program writes in the file, and takes its time."""
+    db = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
+    db.execute("begin immediate")
+
+    def let_go():
+        db.execute("rollback")
+        db.close()
+
+    timer = threading.Timer(seconds, let_go)
+    timer.start()
+    return timer
+
+
+def already_recording(path):
+    """Past its start, which has a patience of its own."""
+    recorder = Recorder("s", "1", ["pwsh"], 80, 24, MARK, path=path)
+    recorder.feed(run("first"))
+    with closing(Outputs(path)) as outputs:
+        wait_until(lambda: [done.ended for done in outputs.find()] not in ([], [None]))
+    return recorder
+
+
+def test_a_file_held_for_long_is_waited_for(path, capsys):
+    recorder = already_recording(path)
+    timer = hold(path, 6)  # longer than SQLite waits by itself
+    recorder.feed(run("ls", "a\n"))
+    timer.join()
+    recorder.close(0)
+    recorder._thread.join(20)
+    with closing(Outputs(path)) as outputs:
+        assert [done.command for done in outputs.find()] == ["ls", "first"]
+    assert capsys.readouterr().err == ""
+
+
+def test_a_refused_write_loses_one_command_not_the_session(path, monkeypatch, capsys):
+    monkeypatch.setattr(record, "PATIENCE", 0.2)
+    recorder = already_recording(path)
+    timer = hold(path, 60)
+    recorder.feed(run("lost", "a\n"))
+    said = []
+    wait_until(lambda: said.append(capsys.readouterr().err) or "in start" in "".join(said))
+    timer.cancel()
+    timer.function()
+    recorder.feed(run("kept", "b\n"))
+    recorder.close(0)
+    recorder._thread.join(20)
+    with closing(Outputs(path)) as outputs:
+        assert [done.command for done in outputs.find()] == ["kept", "first"]
+        assert outputs.lines(outputs.find()[0].id) == ["b"]
 
 
 # --- The filter ---

@@ -90,12 +90,13 @@ def folded(text: str) -> str | None:
 
 
 class Outputs:
-    def __init__(self, path: Path):
-        self.path = path
+    def __init__(self, path: Path, patience: float = 5):
+        """`patience`: seconds to wait for another program that writes in the file."""
+        self.path, self._patience = path, patience
         path.parent.mkdir(parents=True, exist_ok=True)
         if not path.exists():
             os.close(os.open(path, os.O_CREAT | os.O_WRONLY, 0o600))
-        self._db = sqlite3.connect(path, timeout=5, isolation_level=None)
+        self._db = sqlite3.connect(path, timeout=patience, isolation_level=None)
         try:
             self._prepare()
         except sqlite3.Error:
@@ -104,7 +105,7 @@ class Outputs:
 
     def _prepare(self) -> None:
         """SQLite does not wait, whatever its timeout, when two processes set the journal of a new file at once."""
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + max(10, self._patience)
         while True:
             try:
                 self._db.execute("pragma auto_vacuum = incremental")  # before the first table
