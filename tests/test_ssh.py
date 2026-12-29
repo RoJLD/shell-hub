@@ -160,12 +160,14 @@ def sshd(tmp_path, monkeypatch):
 class Tab:
     """A terminal where `hub sessions open` was typed."""
 
-    def __init__(self, *words):
+    def __init__(self, *words, windows=False):
         import pty
 
+        code = ("import sys; from shell_hub.sessions import ssh; from shell_hub.cli import main; "
+                f"ssh.attach_script.__defaults__ = ({windows},); main(['sessions', 'open', *sys.argv[1:]])")
         self.pid, self.fd = pty.fork()
         if not self.pid:
-            os.execv(sys.executable, [sys.executable, "-m", "shell_hub.cli", "sessions", "open", *words])
+            os.execv(sys.executable, [sys.executable, "-c", code, *words])
         self.seen = b""
 
     def type(self, text):
@@ -209,6 +211,23 @@ def test_a_session_on_a_server_outlives_the_connection(sshd, capfd):
     second.type("echo again-$kept\r")
     second.wait_for("again-42")
     second.close()
+
+
+def test_a_window_of_windows_goes_through_another_session(sshd, capfd):
+    """What the terminal answers twice to tmux must not be typed in the shell, nor any session be left behind."""
+    for turn in ("made", "found"):
+        tab = Tab("work", "--ssh", "here", windows=True)
+        tab.wait_for("\x1b[c")  # tmux asks what the terminal is
+        tab.type("\x1b[?61;6;7c\x1b[>0;10;1c" * 2)
+        tab.wait_for("[work]")
+        tab.type(f"echo {turn}-$((40+2))\r")
+        tab.wait_for(f"{turn}-42")
+        after = tab.seen[tab.seen.index(b"[work]"):]
+        assert b"61;6" not in after and b"not found" not in after
+        capfd.readouterr()
+        assert main(["sessions", "list", "--ssh", "here"]) == 0
+        assert [line.split()[0] for line in capfd.readouterr().out.splitlines()] == ["work"]
+        tab.close()
 
 
 def test_a_server_that_does_not_answer(sshd, capfd):
