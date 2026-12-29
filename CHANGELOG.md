@@ -4,6 +4,36 @@ The version lives in `src/shell_hub/__init__.py` and goes up with every change m
 can see, so that `hub --version` tells which one is installed. Entries are gathered from `changes/` by
 `python tools/release.py <version>`.
 
+## 0.8.0 (2026-12-29)
+
+- The picker shows the lot in progress in the [Brain](https://github.com/RoJLD/brain): the item the current git branch
+  names, or what is in progress, then the current wave. It reads the Brain's files and writes nothing.
+- `hub lot` shows it in full. `HUB_BRAIN=off` takes the line out of the picker.
+- `hub tldr tar git-commit` makes recipes of the tldr pages you name, in French or in English; `--dry-run` shows them,
+  `--remove` takes them away, and `hub tldr` alone lists the pages imported. They live in `~/.hub/team/tldr`, apart from
+  your own recipes, and do not count in `hub stats --gate`. The pages come from tldr-pages, under CC BY 4.0: each
+  recipe names its page and that licence.
+- `hub keys vscode` prints the shortcut that gives Ctrl+G back to the shell in the terminal of VS Code, which keeps it
+  for its recent folders; those move to Ctrl+Alt+G.
+- `hub keys windows-terminal` prints a key, Ctrl+Shift+G, that opens the picker in a new PowerShell tab, for when the
+  current one is busy. Both only print: nothing is written in your settings.
+- `hub output` finds a command of your sessions by what it wrote, with its exit code, its folder and its whole output.
+- What sessions write is kept 30 days on this computer, without the lines that seem to hold a secret. `HUB_OUTPUT_DAYS`
+  changes that time, 0 keeps nothing, and `hub output --forget` erases.
+- `hub sessions open` opens a shell that goes on when its window is closed, on Windows: PowerShell 5.1 and 7, Git Bash,
+  WSL, or any program. The same command finds it again from another window; F12 leaves it.
+- `hub sessions` lists them, `detach`, `rename` and `close` act on them.
+- After a restart of Windows, `hub sessions open <name>` starts the session again with the same shell, in the folder and
+  the Python virtual environment it was in. See `docs/sessions.md`, also for who may reach a session.
+- `hub agents` lists the Claude Code agents of this computer, those that wait for you first, with what they ask, their
+  project and the command that leads to them. `--json` gives the same to another program.
+- `hub agents --watch` keeps the list on the screen, and shows a notification when an agent begins to wait.
+- `hub sessions open build --ssh me@server` opens a session on a server, in its tmux or Zellij, or finds it again. It works
+  from Windows, Linux and macOS, and nothing of the hub is installed on the server.
+- `hub sessions list --ssh me@server` lists the tmux and Zellij sessions of a server.
+- On Windows, a session whose connection was cut stays in `hub sessions`; `hub sessions open <name>` connects again.
+- On Windows, joining tmux on a server no longer types `61;6;7;21...` in its shell, as a plain `ssh` can.
+
 ## 0.7.0 (2026-12-28)
 
 - The picker remembers the last value given to each parameter of a recipe and offers it: Enter repeats it.
