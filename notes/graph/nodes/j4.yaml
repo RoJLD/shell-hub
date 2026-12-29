@@ -3,10 +3,10 @@
    props: {lot: "I", ref: "I1", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before", done: "2026-12-28"}}
 - {id: wi-cockpit-panel, type: WorkItem, status: todo, title: "A sessions panel in the Brain's cockpit",
    props: {lot: "I", ref: "I2", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
-- {id: wi-agent-states, type: WorkItem, status: todo, title: "Show the state of coding agents' sessions: working, blocked, done",
-   props: {lot: "I", ref: "I3", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
-- {id: wi-agent-waiting-notice, type: WorkItem, status: todo, title: "Notify when an agent waits for an answer",
-   props: {lot: "I", ref: "I4", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-agent-states, type: WorkItem, status: done, title: "Show the state of coding agents' sessions: working, blocked, done",
+   props: {lot: "I", ref: "I3", priority_proposed: P3, done: "2026-12-28"}}
+- {id: wi-agent-waiting-notice, type: WorkItem, status: done, title: "Notify when an agent waits for an answer",
+   props: {lot: "I", ref: "I4", priority_proposed: P3, done: "2026-12-28"}}
 - {id: wi-ssh-and-tmux, type: WorkItem, status: done, title: "SSH sessions, attached to tmux or Zellij when the server has them",
    props: {lot: "I", ref: "I5", priority_proposed: P3, done: "2026-12-28"}}
 - {id: wi-choose-g4-server, type: WorkItem, status: todo, title: "Choose the server of gate G4",

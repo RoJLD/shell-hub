@@ -33,6 +33,11 @@ EXAMPLES = {
          "the last command typed, where 8080 becomes a parameter"),
         ("hub add serve \"Start the site\" --any 'npm run dev' --project", "kept in the current git repo, for it alone"),
     ),
+    "agents": (
+        ("hub agents", "those that wait for you come first"),
+        ("hub agents --watch", "in a corner of the screen, with a notification when one waits"),
+        ("hub agents --json", "for a dashboard or a script"),
+    ),
     "ask": (("hub ask \"Count the lines of every Python file\"", "one command per shell, recorded after a yes"),),
     "check": (("hub check", "exits with 1 when a recipe has a problem"),),
     "doctor": (("hub doctor --shell cmd", "from cmd, which the hub cannot detect"),),
