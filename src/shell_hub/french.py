@@ -876,4 +876,15 @@ FRENCH = {
     "[{name} was opened in another window]": "[{name} a été ouverte dans une autre fenêtre]",
     "[{name} was lost: its process is gone. To start it again in its folder: hub sessions open {name}]":
         "[{name} est perdue : son processus a disparu. Pour la relancer dans son dossier : hub sessions open {name}]",
+    # brain, lot
+    "lot {lot}": "lot {lot}",
+    "(+{count} in progress)": "(+{count} en cours)",
+    "no lot in progress: no Brain found from this folder, or nothing open in it":
+        "aucun lot en cours : pas de Brain trouvé depuis ce dossier, ou rien d'ouvert dedans",
+    "project": "projet",
+    "wave": "vague",
+    "this branch": "cette branche",
+    "in progress": "en cours",
+    "show the lot in progress in the Brain; reads its files, writes nothing":
+        "montre le lot en cours dans le Brain ; lit ses fichiers, n'écrit rien",
 }

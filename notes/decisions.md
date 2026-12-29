@@ -85,3 +85,17 @@ program, whose own file is in use.
 
 **Revisit if.** The cockpit (J4) needs what only a common process can give, or typing or long outputs feel slow in
 daily use.
+
+## 2026-12-28 — The hub stays a separate tool that the Brain reads
+
+**Context.** Question 1 of the vision, item I1: at J4, does the hub become a brick of the Brain, or stay a tool that
+the Brain's cockpit reads? Three shapes were weighed: a separate tool, a separate tool that the owner's app hub
+installs and updates, and code moved into the Brain's engine.
+
+**Decision.** The hub keeps its repo and its versions. The Brain's cockpit shows the hub's sessions in a panel, through
+the Brain's plugins, from data the hub gives as JSON. The hub reads the Brain's files and never writes them.
+
+**Why.** Nothing is added to the Brain before its 1.0, and the hub can still stop at gate G1. An install by the app hub
+can be added later without moving any code; the reverse, taking code out of the engine, would cost more.
+
+**Revisit if.** The cockpit needs more than it can read from the hub, or the hub opens to other users of the Brain (J5).

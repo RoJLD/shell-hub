@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 
-from .. import clipboard, lastvalues, picker, project, usage
+from .. import brain, clipboard, lastvalues, picker, project, usage
 from ..choices import choices_for
 from ..messages import t
 from ..search import rank
@@ -16,13 +16,14 @@ from ..store import Recipe, usable
 from ._common import SHELLS, Tty, detect_shell, find, in_git_bash_window, load_checked, one_line
 
 
-def _choose_fzf(ranked: list[Recipe], shell: str, query: str) -> tuple[Recipe | None, str]:
+def _choose_fzf(ranked: list[Recipe], shell: str, query: str, context: str = "") -> tuple[Recipe | None, str]:
     """(the recipe chosen in fzf or None, what was typed in fzf when it closed)."""
     lines = [f"{r.id}\t{r.intent}{picker.origin(r)}\t{one_line(r.variant_for(shell)[1])}" for r in ranked]
     try:
         done = subprocess.run(
             ["fzf", "--delimiter", "\t", "--with-nth", "2,3", "--query", query, "--height", "40%",
-             "--reverse", "--prompt", "hub> ", "--print-query"],
+             "--reverse", "--prompt", "hub> ", "--print-query",
+             *(["--header", context] if context else [])],
             input="\n".join(lines), stdout=subprocess.PIPE, text=True, encoding="utf-8",
         )
     except OSError:
@@ -33,9 +34,11 @@ def _choose_fzf(ranked: list[Recipe], shell: str, query: str) -> tuple[Recipe | 
     return find(ranked, picked.split("\t", 1)[0].strip()), typed
 
 
-def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15) -> Recipe | None:
+def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15, context: str = "") -> Recipe | None:
     shown = ranked[:limit]
     tty.say()  # leave the prompt line, where the search is still typed
+    if context:
+        tty.say(f"  {context}")
     for i, r in enumerate(shown, 1):
         tty.say(f"{i:>3} {picker.label(r, shell)}")
         tty.say(f"     {one_line(r.variant_for(shell)[1])}")
@@ -133,17 +136,18 @@ def cmd_pick(args: argparse.Namespace) -> int:
         if not ranked and _ways()[0] != "builtin":
             _nothing(tty, query, shell, lacking)
             return 1
+        context = brain.line(brain.current())
         chosen = None
         copy = bool(args.copy)
         for way in _ways():
             if way == "fzf":
                 # fzf does its own matching: give it every recipe, the best first.
                 rest = [r for r in rank("", recipes, shell, counts) if r not in ranked]
-                chosen, typed = _choose_fzf(ranked + rest, shell, query)
+                chosen, typed = _choose_fzf(ranked + rest, shell, query, context)
                 if chosen is None:
                     _note_empty(typed, shell, recipes, lacking)
             elif way == "builtin":
-                state = picker.Picker(recipes, shell, counts, query)
+                state = picker.Picker(recipes, shell, counts, query, context=context)
                 try:
                     chosen = picker.run(state)
                 except picker.Unavailable:
@@ -155,7 +159,7 @@ def cmd_pick(args: argparse.Namespace) -> int:
                 _nothing(tty, query, shell, lacking)
                 return 1
             else:
-                chosen = _choose_list(ranked, shell, tty)
+                chosen = _choose_list(ranked, shell, tty, context=context)
             break
         if chosen is None:
             return 1

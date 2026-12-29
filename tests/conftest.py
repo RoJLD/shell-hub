@@ -7,6 +7,12 @@ def english(monkeypatch):
     monkeypatch.delenv("HUB_LANG", raising=False)
 
 
+@pytest.fixture(autouse=True)
+def no_brain(monkeypatch):
+    """The tests never read the Brain of this machine; those about it make their own."""
+    monkeypatch.setenv("HUB_BRAIN", "off")
+
+
 @pytest.fixture
 def hub_home(tmp_path, monkeypatch):
     monkeypatch.setenv("HUB_HOME", str(tmp_path))

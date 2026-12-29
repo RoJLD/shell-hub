@@ -36,6 +36,7 @@ class Picker:
     query: str = ""
     selected: int = 0
     details: bool = False
+    context: str = ""  # one line under the search: the lot in progress
     copy: bool = False  # chosen with Ctrl+Y: the command goes to the clipboard, not on the line
     matches: list[Recipe] = field(default_factory=list)
 
@@ -100,6 +101,8 @@ def frame(picker: Picker, width: int = 100, rows: int = ROWS) -> list[str]:
     total = len(picker.matches)
     lines = [_cut(f"hub> {picker.query}▏  "
                   + t("{shown} of {total}", shown=total, total=len(picker.recipes)) + f" · {t(HELP)}", width)]
+    if picker.context:
+        lines.append(_cut(f"  {picker.context}", width))
     first = max(0, picker.selected - rows + 1)  # past the last row, the list follows the selection
     shown = picker.matches[first: first + rows]
     for offset, recipe in enumerate(shown):

@@ -185,9 +185,9 @@ def test_the_search_typed_in_a_picker_is_remembered_when_it_closes(probes, monke
     assert seen == ["licorne"]
 
     monkeypatch.setattr(pick, "_ways", lambda: ["fzf"])
-    monkeypatch.setattr(pick, "_choose_fzf", lambda ranked, shell, query: (None, "dragon vert"))
+    monkeypatch.setattr(pick, "_choose_fzf", lambda ranked, shell, query, *_: (None, "dragon vert"))
     assert main(["pick", "--shell", "bash", "--query="]) == 1
-    monkeypatch.setattr(pick, "_choose_fzf", lambda ranked, shell, query: (None, "zzprobe"))
+    monkeypatch.setattr(pick, "_choose_fzf", lambda ranked, shell, query, *_: (None, "zzprobe"))
     assert main(["pick", "--shell", "bash", "--query="]) == 1
     assert seen == ["licorne", "dragon vert"]
 
