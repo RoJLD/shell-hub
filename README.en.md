@@ -67,6 +67,7 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub add <id> "<intent>" --last` | Makes a recipe of the last command typed |
 | `hub add <id> "<intent>" --any "…" --project` | Keeps the recipe in the current git repo: see [Recipes of a project](#recipes-of-a-project) |
 | `hub project` | Shows what the current repo keeps and what you pick in it; `trust` accepts its recipes, `ignore` leaves them out |
+| `hub lot` | Shows the lot in progress in the Brain, the one the picker displays; reads its files, writes nothing: see [The lot in progress](#the-lot-in-progress) |
 | `hub edit <id>` | Opens a recipe in your editor; a seed recipe becomes yours |
 | `hub mv <id> <new id>` | Renames a recipe; `--file` moves it to another file |
 | `hub rm <id>` | Removes a recipe of yours, hides a seed recipe (`--undo` shows it again) |
@@ -104,6 +105,7 @@ These are environment variables, all optional.
 | `HUB_LANG` | `fr` puts the help and the messages of `hub` in French; English without it. `hub explain` answers in that language too, or without it in the system's. Only the errors about a mistyped option stay partly in English |
 | `HUB_HOME` | The hub's folder, instead of `~/.hub` |
 | `HUB_SHELL` | The shell to write for when `--shell` is not given |
+| `HUB_BRAIN` | `off`: the picker does not show the Brain's lot in progress |
 | `HUB_PICKER` | `fzf`, `builtin` (the built-in picker) or `list` (the numbered list) forces the way to choose |
 | `HUB_OUTPUT_DAYS` | How many days to keep the output of sessions: 30 without it, `0` keeps nothing |
 | `HUB_TEAM_STORES` | Folders of team recipes, read besides yours |
@@ -156,6 +158,21 @@ git add .hub
 Anyone may have written the recipes of a cloned repo. The hub therefore reads them only after `hub project trust`,
 which shows them; `hub project ignore` leaves them out. Your answer holds for that folder on this machine, and covers
 the recipes that arrive later through `git pull`.
+
+## The lot in progress
+
+The picker shows, under the search, the lot in progress in the [Brain](https://github.com/RoJLD/brain):
+
+```
+hub> port▏  4 of 71 · ↑↓ move · Enter choose …
+  house: Fix the lamp · Wave s9
+```
+
+It is the item the current git branch names (`wi-fix-lamp`, `claude/fix-lamp`), else what is in progress, then the
+first wave not closed yet. The hub looks for `notes/graph` in the current repo first, then in your personal Brain, the
+one `~/.brain/personal.json` names. It reads these files and never writes there; nothing of them is copied or sent.
+In a Brain of more than 60 files the items in progress are not listed: only the branch and the wave count.
+`hub lot` shows the same in full, and `HUB_BRAIN=off` takes the line out. Without a Brain, nothing changes.
 
 ## Recipes from tldr
 

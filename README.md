@@ -68,6 +68,7 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub add <id> "<intention>" --last` | Fait une recette de la dernière commande tapée |
 | `hub add <id> "<intention>" --any "…" --project` | Garde la recette dans le dépôt git courant : voir [Les recettes d'un projet](#les-recettes-dun-projet) |
 | `hub project` | Montre ce que le dépôt courant garde et ce que tu y choisis ; `trust` accepte ses recettes, `ignore` les écarte |
+| `hub lot` | Montre le lot en cours dans le Brain, celui que le sélecteur affiche ; lit ses fichiers, n'écrit rien : voir [Le lot en cours](#le-lot-en-cours) |
 | `hub edit <id>` | Ouvre une recette dans ton éditeur ; une recette de départ devient la tienne |
 | `hub mv <id> <nouvel id>` | Renomme une recette ; `--file` la change de fichier |
 | `hub rm <id>` | Supprime une recette à toi, cache une recette de départ (`--undo` la remontre) |
@@ -105,6 +106,7 @@ Ce sont des variables d'environnement, toutes facultatives.
 | `HUB_LANG` | `fr` met l'aide et les messages de `hub` en français ; sans elle, l'anglais. `hub explain` répond aussi dans cette langue, ou sans elle dans celle du système. Seules les erreurs sur une option mal écrite restent en partie en anglais. Pour tous les shells de Windows : `setx HUB_LANG fr`, puis un nouveau terminal |
 | `HUB_HOME` | Le dossier du hub, à la place de `~/.hub` |
 | `HUB_SHELL` | Le shell pour lequel écrire, quand `--shell` n'est pas donné |
+| `HUB_BRAIN` | `off` : le sélecteur ne montre pas le lot en cours du Brain |
 | `HUB_PICKER` | `fzf`, `builtin` (le sélecteur intégré) ou `list` (la liste numérotée) impose la façon de choisir |
 | `HUB_OUTPUT_DAYS` | Combien de jours garder les [sorties des sessions](docs/sorties.md#effacer) : 30 sans elle, `0` pour ne rien garder |
 | `HUB_TEAM_STORES` | Des dossiers de recettes d'équipe, lus en plus des tiens |
@@ -162,6 +164,21 @@ git add .hub
 Les recettes d'un dépôt cloné ont pu être écrites par n'importe qui. Le hub ne les lit donc qu'après
 `hub project trust`, qui les affiche ; `hub project ignore` les écarte. Ton accord vaut pour ce dossier sur cette
 machine, y compris pour les recettes qui arrivent plus tard par `git pull`.
+
+## Le lot en cours
+
+Le sélecteur montre, sous la recherche, le lot en cours dans le [Brain](https://github.com/RoJLD/brain) :
+
+```
+hub> port▏  4 sur 71 · ↑↓ bouger · Entrée choisir …
+  maison: Réparer la lampe · Wave s9
+```
+
+C'est l'item que nomme la branche git courante (`wi-fix-lamp`, `claude/fix-lamp`), sinon ce qui est en cours, puis la
+première vague pas encore close. Le hub cherche d'abord `notes/graph` dans le dépôt courant, puis dans ton Brain
+personnel, que nomme `~/.brain/personal.json`. Il lit ces fichiers et n'y écrit jamais ; rien n'en est copié ni envoyé.
+Dans un Brain de plus de 60 fichiers, les items en cours ne sont pas listés : seules la branche et la vague comptent.
+`hub lot` montre la même chose en détail, et `HUB_BRAIN=off` retire la ligne. Sans Brain, rien ne change.
 
 ## Les recettes de tldr
 

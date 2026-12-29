@@ -910,4 +910,15 @@ FRENCH = {
         "claude agents --json a échoué ; un ancien Claude Code ne l'a pas (claude update) : {reason}",
     "the answer of claude agents --json was not understood: {reason}":
         "la réponse de claude agents --json n'a pas été comprise : {reason}",
+    # brain, lot
+    "lot {lot}": "lot {lot}",
+    "(+{count} in progress)": "(+{count} en cours)",
+    "no lot in progress: no Brain found from this folder, or nothing open in it":
+        "aucun lot en cours : pas de Brain trouvé depuis ce dossier, ou rien d'ouvert dedans",
+    "project": "projet",
+    "wave": "vague",
+    "this branch": "cette branche",
+    "in progress": "en cours",
+    "show the lot in progress in the Brain; reads its files, writes nothing":
+        "montre le lot en cours dans le Brain ; lit ses fichiers, n'écrit rien",
 }

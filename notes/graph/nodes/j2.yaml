@@ -5,8 +5,8 @@
    props: {lot: "G", ref: "G2", priority_proposed: P3, done: "2026-12-28"}}
 - {id: wi-project-recipes, type: WorkItem, status: done, title: "Recipes that belong to a project, kept in the project's repo",
    props: {lot: "G", ref: "G3", priority_proposed: P3, done: "2026-12-28"}}
-- {id: wi-read-brain-lot, type: WorkItem, status: todo, title: "Read the Brain's current lot, read only, and show it in the picker",
-   props: {lot: "G", ref: "G4", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-read-brain-lot, type: WorkItem, status: done, title: "Read the Brain's current lot, read only, and show it in the picker",
+   props: {lot: "G", ref: "G4", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before", done: "2026-12-28"}}
 - {id: wi-import-tldr, type: WorkItem, status: done, title: "Import recipes from tldr pages",
    props: {lot: "G", ref: "G5", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before", done: "2026-12-28"}}
 - {id: wi-explorer-shortcut, type: WorkItem, status: done, title: "A shortcut that opens a file explorer (yazi) and writes the cd on the line",
