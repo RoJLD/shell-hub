@@ -10,6 +10,7 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 import time
 from dataclasses import dataclass
 
@@ -67,12 +68,29 @@ def _on_server(script: str) -> str:
     return "exec sh -c " + shlex.quote(_PATH + script)
 
 
-def attach_script(name: str) -> str:
+def _through_a_waiting_room(name: str) -> str:
+    """The ssh of Windows may write twice what it was writing when the console changes screen (its issue 2275). There
+    tmux asks the terminal what it is, gets two answers, and takes the second one for keys: `61;6;7;21...` typed in the
+    shell. So the window first opens a session made for this, where such keys are lost, then goes to the real one.
+
+    When to go: a terminal answers in order. Once it has answered a question of ours, asked straight to it after those
+    of tmux, nothing is left to come. It has five seconds, for a slow computer or a slow line."""
+    room = ('stty raw -echo min 0 time 50; clear; sleep 1; printf "\\033[5n" >"$2"; heard=; '
+            'while part=$(dd bs=200 count=1 2>/dev/null) && [ -n "$part" ]; do heard=$heard$part; '
+            'case $heard in *"[0n"*) break;; esac; done; '
+            '"$0" new-session -d -s "$1" 2>/dev/null; exec "$0" switch-client -t "=$1"')
+    return (f'exec tmux -u new-session -s "hub-opening-$$" sh -c {shlex.quote(room)} "$(command -v tmux)" {name} "$(tty)" '
+            "\\; set-option status off")
+
+
+def attach_script(name: str, windows: bool = sys.platform == "win32") -> str:
     """Find the session of this name or make it. An existing one wins, then tmux, then Zellij, then a plain shell."""
     tmux, zellij = _HAS.format("tmux"), _HAS.format("zellij")
     name = shlex.quote(name)
     told = shlex.quote(t("neither tmux nor Zellij on this server: what runs here stops if the connection is cut"))
     join_tmux, join_zellij = f"exec tmux -u new-session -A -s {name}", f"exec zellij attach --create {name}"
+    if windows:
+        join_tmux = _through_a_waiting_room(name)
     return (f"if {tmux} && tmux has-session -t ={name} 2>/dev/null; then {join_tmux}; fi; "
             f"if {zellij} && zellij list-sessions --short 2>/dev/null | grep -qxF -e {name}; then {join_zellij}; fi; "
             f"if {tmux}; then {join_tmux}; fi; "
