@@ -7,8 +7,8 @@
    props: {lot: "I", ref: "I3", priority_proposed: P3, done: "2026-12-28"}}
 - {id: wi-agent-waiting-notice, type: WorkItem, status: done, title: "Notify when an agent waits for an answer",
    props: {lot: "I", ref: "I4", priority_proposed: P3, done: "2026-12-28"}}
-- {id: wi-ssh-and-tmux, type: WorkItem, status: todo, title: "SSH sessions, attached to tmux or Zellij when the server has them",
-   props: {lot: "I", ref: "I5", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-ssh-and-tmux, type: WorkItem, status: done, title: "SSH sessions, attached to tmux or Zellij when the server has them",
+   props: {lot: "I", ref: "I5", priority_proposed: P3, done: "2026-12-28"}}
 - {id: wi-choose-g4-server, type: WorkItem, status: todo, title: "Choose the server of gate G4",
    props: {lot: "I", ref: "I6", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
 - {id: wi-mcp-server, type: WorkItem, status: todo, title: "An MCP server so that an agent opens and reads a session in the open",

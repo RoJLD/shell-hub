@@ -133,3 +133,13 @@ def test_the_session_process_does_not_need_yaml():
             "import shell_hub.sessions.places, shell_hub.sessions.shells, shell_hub.sessions.record\n"
             "if sys.platform == 'win32': import shell_hub.sessions.holder")
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="the session process is for Windows")
+@pytest.mark.parametrize("shell, code, asked, stays", [
+    ("ssh", 255, False, True), ("ssh", 0xFFFFFFFF, False, True), ("ssh", 255, True, False), ("ssh", 0, False, False), ("pwsh", 255, False, False),
+])
+def test_a_lost_server_is_not_an_ended_session(shell, code, asked, stays):
+    from shell_hub.sessions.holder import lost_not_ended
+
+    assert lost_not_ended(shell, code, asked, stopping=False) is stays

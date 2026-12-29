@@ -95,6 +95,7 @@ EXAMPLES = {
         ("hub sessions open", "a session named after this folder, in the shell you are in"),
         ("hub sessions open build --shell bash", "Git Bash, under a name you choose"),
         ("hub sessions open notes -- vim notes.md", "a program instead of a shell"),
+        ("hub sessions open build --ssh me@server", "on a server, in its tmux or Zellij"),
         ("hub sessions", "what runs, and what a restart stopped"),
         ("hub sessions close build", "end it for good"),
     ),
