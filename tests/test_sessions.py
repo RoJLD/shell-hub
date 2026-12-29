@@ -1,11 +1,13 @@
 """Sessions, the part that needs no Windows. The rest is in test_sessions_windows.py."""
 
 import base64
+import json
 import sys
 
 import pytest
 
 from shell_hub.cli import main
+from shell_hub.commands import sessions
 from shell_hub.errors import StoreError
 from shell_hub.sessions import places, shells
 from shell_hub.sessions.replay import Answering, Replay
@@ -143,3 +145,26 @@ def test_a_lost_server_is_not_an_ended_session(shell, code, asked, stays):
     from shell_hub.sessions.holder import lost_not_ended
 
     assert lost_not_ended(shell, code, asked, stopping=False) is stays
+
+
+def test_the_list_for_another_program(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("HUB_SESSIONS", str(tmp_path))
+    for words in (["--json"], ["list", "--json"], ["--json", "list"]):
+        assert main(["sessions", *words]) == 0
+        assert json.loads(capsys.readouterr().out) == []
+    with pytest.raises(SystemExit):
+        main(["sessions", "list", "--json", "--ssh", "server"])
+
+
+def test_a_session_for_another_program_does_not_give_its_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("HUB_SESSIONS", str(tmp_path))
+    monkeypatch.setattr(sessions.sys, "platform", "win32")
+    monkeypatch.setattr(sessions, "_status", lambda state: ("waiting", ""))
+    places.write_state("far", a_state(shell="ssh", command=["ssh", "-t", "--", "me@server", "script"], key="5ec2e7"))
+    places.write_state("work", a_state())
+    (tmp_path / "torn.json").write_text("{", encoding="utf-8")
+    far, torn, work = sessions._as_json()
+    assert far == {"name": "far", "state": "waiting", "problem": "", "shell": "ssh", "folder": "", "host": "me@server",
+                   "started": 1.5}
+    assert torn["state"] == "error" and "torn.json" in torn["problem"]
+    assert work["folder"] == "/là" and work["host"] == ""

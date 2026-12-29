@@ -58,6 +58,12 @@ tourne sur un serveur.
 **Sous Linux et macOS**, la fenêtre devient celle de `ssh`. Pour la quitter sans l'arrêter, ferme-la, ou détache-la avec
 les touches de tmux (Ctrl+B puis D) ou de Zellij (Ctrl+O puis D).
 
+## Pour un autre programme
+
+`hub sessions --json` donne la liste à un tableau de bord ou à un script. `state` vaut `open`, `waiting`, `stopped` ou
+`error`, et `problem` dit alors pourquoi ; `host` nomme le serveur d'une session ssh. La clé d'une session n'y est
+jamais. Sous Linux et macOS, la liste est vide. Le [cockpit du Brain](agents.md#dans-le-cockpit-du-brain) la lit.
+
 ## Limites
 
 - Une seule fenêtre à la fois : ouvrir une session ailleurs la retire de la fenêtre qui l'avait.
