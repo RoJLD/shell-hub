@@ -382,6 +382,60 @@ def test_wsl_if_there_is_one(sessions):
     third.close()
 
 
+def test_a_server_that_cannot_be_reached_stays_listed():
+    nowhere = "ssh://127.0.0.1:1"
+    first = Terminal([*HUB, "open", "server", "--ssh", nowhere])
+    first.wait_for(f"The connection to {nowhere} failed or was cut")
+    assert first.console.wait() == 255
+    assert status("server") == "stopped" and nowhere in listed()
+    second = again("server")  # without saying the server again
+    second.wait_for(f"The connection to {nowhere} failed or was cut")
+    assert hub("close", "server").returncode == 0
+    assert status("server") is None
+
+
+@pytest.fixture
+def server():
+    """The sshd of a WSL distribution, set up by .github/workflows/sessions.yml."""
+    host = os.environ.get("HUB_TEST_SSH")
+    if not host:
+        pytest.skip("no server to test with")
+    root = ["wsl", "-u", "root", "--"]
+    running = subprocess.Popen(  # WSL empties /run each time it starts
+        [*root, "sh", "-c", "mkdir -p /run/sshd && exec /usr/sbin/sshd -D -e -p 2222"])
+    wait_until(lambda: not subprocess.run(["ssh", host, "true"], timeout=60).returncode)
+    yield host, lambda *words: subprocess.run([*root, *words], check=True)
+    subprocess.run([*root, "tmux", "kill-server"])
+    running.kill()
+
+
+def test_a_cut_connection_to_a_server_is_taken_up_again(server):
+    host, on_server = server
+    first = Terminal([*HUB, "open", "far", "--ssh", host])
+    first.wait_for("[far]")  # the status line of tmux
+    first.type("kept=$((40+2)); echo ready-$kept\r")
+    first.wait_for("ready-42")
+
+    first.close()  # the window alone: the session of this computer holds the connection
+    wait_until(lambda: status("far") == "waiting")
+    second = Terminal([*HUB, "open", "far", "--ssh", host])  # the same words find it again
+    second.wait_for("ready-42")
+    assert status("far") == "open"
+
+    on_server("pkill", "-f", "^sshd: .*@pts")
+    second.wait_for("failed or was cut")
+    assert status("far") == "stopped"
+    third = again("far")
+    third.wait_for("ready-42")
+    third.type("echo again-$kept\r")
+    third.wait_for("again-42")
+    third.close()
+
+    closed = hub("close", "far")
+    assert f"hub sessions list --ssh {host}" in closed.stdout
+    wait_until(lambda: hub("list", "--ssh", host).stdout.split()[:2] == ["far", "waiting"])
+
+
 # --- After a restart of Windows ---
 
 

@@ -1,4 +1,4 @@
-"""hub sessions: shells that go on when their window is closed, on Windows."""
+"""hub sessions: shells that go on when their window is closed, on Windows, and on a server from any system."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import time
 import uuid
 
 from ..messages import t
-from ..sessions import shells
+from ..sessions import shells, ssh
 from ..sessions.places import State, checked, forget, name_for, names, read_state, state_file, write_state
 from ..store import StoreError
 from ._common import in_git_bash_window
@@ -20,7 +20,7 @@ from ._common import in_git_bash_window
 
 def _on_windows() -> None:
     if sys.platform != "win32":
-        raise StoreError(t("hub sessions is for Windows; on Linux and macOS, tmux does this"))
+        raise StoreError(t("hub sessions is for Windows; on Linux and macOS, tmux does this. For a server: hub sessions open --ssh HOST"))
 
 
 def _ago(seconds: float) -> str:
@@ -82,7 +82,27 @@ def _status(state: State) -> str:
         return str(exc)
 
 
+def _print_rows(rows: list[tuple[str, str, str, str, str]]) -> None:
+    widths = [max(len(row[i]) for row in rows) for i in range(4)]
+    for row in rows:
+        print("  ".join([*(cell.ljust(width) for cell, width in zip(row, widths, strict=False)), row[4]]).rstrip())
+
+
+def _list_on(host: str) -> int:
+    found = ssh.list_on(host)
+    if found is None:
+        print(t("{host} has neither tmux nor Zellij: nothing goes on there without a window", host=host))
+    elif not found:
+        print(t("no session on {host}; to open one: hub sessions open NAME --ssh {host}", host=host))
+    else:
+        _print_rows([(each.name, each.status, each.age if isinstance(each.age, str) else _ago(each.age), each.kind,
+                      each.folder) for each in found])
+    return 0
+
+
 def cmd_list(args: argparse.Namespace) -> int:
+    if getattr(args, "ssh", None):
+        return _list_on(args.ssh)
     _on_windows()
     rows = []
     mine = _my_session()
@@ -94,18 +114,20 @@ def cmd_list(args: argparse.Namespace) -> int:
             continue
         if state:
             rows.append((f"{name} *" if name == mine else name, _status(state), _ago(time.time() - state.started),
-                         state.shell or subprocess.list2cmdline(state.command), state.folder))
+                         state.shell or subprocess.list2cmdline(state.command),
+                         ssh.host_of(state.command) if state.shell == ssh.SHELL else state.folder))
     if not rows:
         print(t("no session; to open one here: hub sessions open"))
         return 0
-    widths = [max(len(row[i]) for row in rows) for i in range(4)]
-    for row in rows:
-        print("  ".join([*(cell.ljust(width) for cell, width in zip(row, widths, strict=False)), row[4]]).rstrip())
+    _print_rows(rows)
     return 0
 
 
 def _wanted(args: argparse.Namespace) -> State:
     """The session to start: the one a restart left, else a new one."""
+    if args.ssh:
+        return State(id=uuid.uuid4().hex, shell=ssh.SHELL, command=ssh.attach_command(args.ssh, args.name),
+                     folder=os.getcwd(), venv="", started=time.time(), address="", key="", holder=0)
     before = read_state(args.name)
     if before and not args.shell and not args.program:
         before.id, before.started = uuid.uuid4().hex, time.time()
@@ -118,7 +140,21 @@ def _wanted(args: argparse.Namespace) -> State:
                  venv=os.environ.get("VIRTUAL_ENV", ""), started=time.time(), address="", key="", holder=0)
 
 
+def _same_server(name: str, host: str) -> bool:
+    state = read_state(name)
+    return state is not None and state.shell == ssh.SHELL and ssh.host_of(state.command) == host
+
+
 def cmd_open(args: argparse.Namespace) -> int:
+    if args.ssh:
+        if args.shell or args.program:
+            raise StoreError(t("--ssh opens the shell of the server: give neither a shell nor a program"))
+        ssh.checked_host(args.ssh)
+        args.name = checked(args.name or ssh.session_name(args.ssh))
+        if sys.platform != "win32":
+            # tmux or Zellij on the server keeps the session: nothing has to be held here.
+            command = ssh.attach_command(args.ssh, args.name)
+            os.execv(command[0], command)
     _on_windows()
     if sys.platform != "win32":
         return 2
@@ -132,13 +168,18 @@ def cmd_open(args: argparse.Namespace) -> int:
         raise StoreError(t("you are in the session {name}: leave it first, with F12", name=mine))
     console = Console()
     connection = reach(args.name)
-    if connection and (args.shell or args.program):
+    if connection and (args.shell or args.program or args.ssh and not _same_server(args.name, args.ssh)):
         connection.close()
         raise StoreError(t("{name} already runs: open it without a shell, or choose another name", name=args.name))
     if not connection:
         wanted = _wanted(args)
         connection = start(args.name, wanted, console.size())
-    return attach(connection, args.name, console)
+    code = attach(connection, args.name, console)
+    if code in ssh.LOST and (state := read_state(args.name)) and state.shell == ssh.SHELL:
+        print(t("The connection to {host} failed or was cut. To connect again: hub sessions open {name}",
+                host=ssh.host_of(state.command), name=args.name))
+        return 255
+    return code
 
 
 def cmd_detach(args: argparse.Namespace) -> int:
@@ -208,6 +249,9 @@ def cmd_close(args: argparse.Namespace) -> int:
                 if time.monotonic() > deadline:
                     raise StoreError(t("this session does not answer (process {pid})", pid=state.holder))
                 time.sleep(0.05)
+        if state.shell == ssh.SHELL:
+            host = ssh.host_of(state.command)
+            print(t("closed here; in tmux or Zellij it goes on: hub sessions list --ssh {host}", host=host))
     return code
 
 
@@ -216,10 +260,12 @@ def register(sub) -> None:
     p.set_defaults(run=cmd_list)
     actions = p.add_subparsers(dest="action")
     q = actions.add_parser("list", help="the sessions, and what each is doing (the default)")
+    q.add_argument("--ssh", metavar="HOST", help="those of tmux and Zellij on this server, from any system")
     q.set_defaults(run=cmd_list)
     q = actions.add_parser("open", help="open a session, or find it again; F12 leaves it without ending it")
     q.add_argument("name", nargs="?", help="default: the name of the current folder")
     q.add_argument("--shell", choices=shells.SHELLS, help="default: the shell you are in")
+    q.add_argument("--ssh", metavar="HOST", help="on this server, in its tmux or Zellij; from any system")
     q.add_argument("program", nargs="*", metavar="COMMAND", help="another program to run, after the name and --")
     q.set_defaults(run=cmd_open)
     q = actions.add_parser("detach", help="close the window of a session, which goes on")

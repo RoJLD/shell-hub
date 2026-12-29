@@ -2,12 +2,14 @@
 
 `hub sessions` garde un shell en vie quand sa fenêtre se ferme : ses variables, son dossier, son écran et la commande
 qui y tourne. On le retrouve depuis une autre fenêtre. C'est pour Windows ; sous Linux et macOS, tmux le fait déjà.
+Les sessions [sur un serveur](#sur-un-serveur-par-ssh) s'ouvrent depuis les trois systèmes.
 
 | Commande | Effet |
 |---|---|
 | `hub sessions open` | Ouvre une session au nom du dossier courant, dans le shell où tu es, ou retrouve celle qui existe |
 | `hub sessions open build --shell bash` | Avec un nom et un shell choisis : `pwsh`, `powershell`, `bash` (Git Bash) ou `wsl` |
 | `hub sessions open notes -- vim notes.md` | Un programme au lieu d'un shell |
+| `hub sessions open build --ssh moi@serveur` | Sur un serveur, dans son tmux ou son Zellij |
 | `hub sessions` | La liste : nom, état, âge, shell, dossier |
 | `hub sessions detach [nom]` | Ferme la fenêtre d'une session, qui continue |
 | `hub sessions rename ancien nouveau` | Change son nom |
@@ -17,7 +19,7 @@ qui y tourne. On le retrouve depuis une autre fenêtre. C'est pour Windows ; sou
 d'habitude.
 
 L'état est `ouverte` (une fenêtre la montre), `en attente` (elle tourne sans fenêtre) ou `arrêtée` (un redémarrage l'a
-coupée).
+coupée, ou la connexion à son serveur est perdue).
 
 ## Après un redémarrage de Windows
 
@@ -29,6 +31,32 @@ Les autres variables ne reviennent pas : elles contiennent souvent des mots de p
 écrit pas sur le disque. Rien n'est à lancer au démarrage de Windows.
 
 Le dossier est suivi dans PowerShell, Git Bash et bash sous WSL. Pour un autre programme, c'est celui du départ.
+
+## Sur un serveur, par ssh
+
+`hub sessions open build --ssh moi@serveur` se connecte avec `ssh` et rejoint la session `build` du serveur, ou la crée.
+Sans nom, la session prend celui du serveur. Ce qui suit `--ssh` est ce que tu donnerais à `ssh` : un nom de
+`~/.ssh/config`, `moi@serveur` ou `ssh://moi@serveur:2222`. Les clés, l'agent et les mots de passe marchent comme avec
+`ssh`, et le hub n'en garde rien.
+
+Rien n'est à installer du hub sur le serveur. La session y est tenue par ce qu'il a déjà :
+
+1. une session de ce nom, dans tmux ou dans Zellij, est rejointe ;
+2. sinon elle est créée dans tmux, ou dans Zellij s'il n'y a pas tmux ;
+3. sans l'un ni l'autre, tu as un shell ordinaire, et une ligne le dit : ce qui y tourne s'arrête si la connexion est
+   coupée.
+
+`hub sessions list --ssh moi@serveur` montre les sessions tmux et Zellij du serveur, y compris celles ouvertes sans le
+hub. Zellij ne dit pas si une fenêtre montre une session : son état est alors `-`.
+
+**Sous Windows**, la session est aussi dans `hub sessions`, avec son serveur à la place du dossier. F12 la quitte et la
+connexion reste ouverte. Si elle est coupée (réseau, veille du PC), la session passe à `arrêtée` au bout de deux
+minutes au plus, et `hub sessions open build` s'y reconnecte. `hub sessions close build` ne ferme que la connexion : sur
+le serveur, la session continue, et c'est `exit` dans son shell qui l'arrête. `hub output` ne garde rien de ce qui
+tourne sur un serveur.
+
+**Sous Linux et macOS**, la fenêtre devient celle de `ssh`. Pour la quitter sans l'arrêter, ferme-la, ou détache-la avec
+les touches de tmux (Ctrl+B puis D) ou de Zellij (Ctrl+O puis D).
 
 ## Limites
 
