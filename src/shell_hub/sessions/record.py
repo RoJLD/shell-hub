@@ -18,16 +18,22 @@ from __future__ import annotations
 
 import base64
 import re
+import sqlite3
 import sys
 import threading
 import time
 import traceback
+from collections.abc import Callable
 from pathlib import Path
+from typing import TypeVar
 
 from . import private
 from .outputs import Outputs, keep_days, outputs_file
 from .screen import Screen
 
+T = TypeVar("T")
+
+PATIENCE = 60.0  # seconds: a busy disk can hold the file for long, and nobody waits for this thread
 WAITING = 32 * 1024 * 1024  # bytes put aside before some are dropped
 EVERY = 10.0  # seconds between two looks at a command that goes on
 PURGE_EVERY = 3600.0
@@ -117,7 +123,7 @@ class Recorder:
 
     def _work(self) -> None:
         try:
-            self._outputs = Outputs(self._path)
+            self._outputs = Outputs(self._path, PATIENCE)
             try:
                 self._follow()
             finally:
@@ -129,12 +135,22 @@ class Recorder:
                 self._thread = None
                 self._waiting.clear()
 
+    def _try(self, write: Callable[..., T], *what: object) -> T | None:
+        """Write, or lose this alone when the file stays held by another: the commands to come are still worth it."""
+        try:
+            return write(*what)
+        except sqlite3.OperationalError as exc:
+            if "locked" not in str(exc):
+                raise
+            traceback.print_exc(file=sys.stderr)
+            return None
+
     def _follow(self) -> None:
         purge = 0.0
         while True:
             now = time.monotonic()
             if now >= purge:
-                self._outputs.purge(self._days)
+                self._try(self._outputs.purge, self._days)
                 purge = now + PURGE_EVERY
             with self._wake:
                 if not self._waiting and not self._closing:
@@ -149,14 +165,14 @@ class Recorder:
                     self._screen.resize(*item)
                 elif isinstance(item, str):
                     self.name = item
-                    self._outputs.rename(self.session_id, item)
+                    self._try(self._outputs.rename, self.session_id, item)
                 else:
                     self._drawn = True
                     self._screen.feed(item)
             if closing and not waiting:
                 if self._running is not None:
                     self._ended(self._code)
-                self._outputs.close_session(self.session_id)
+                self._try(self._outputs.close_session, self.session_id)
                 return
             now = time.monotonic()
             if self._running is not None and self._drawn and now >= self._look:
@@ -201,8 +217,10 @@ class Recorder:
         typed = typed.strip()
         unsafe = private.looks_secret(typed)
         self._secret = unsafe or private.shows_secrets(typed)
-        self._running = self._outputs.start(
-            self.name, self.session_id, private.HIDDEN if unsafe else typed, self._folder, time.time())
+        self._running = self._try(
+            self._outputs.start, self.name, self.session_id, private.HIDDEN if unsafe else typed, self._folder, time.time())
+        if self._running is None:
+            return
         self._look = time.monotonic() + EVERY
         self._screen.begin()
 
@@ -214,19 +232,19 @@ class Recorder:
             written.lines.pop()  # maybe half drawn: half a token is not told from a word
         if self._secret:
             count = len(written.lines) + written.lost
-            self._outputs.write(self._running, [private.HIDDEN] if count else [], count)
+            self._try(self._outputs.write, self._running, [private.HIDDEN] if count else [], count)
             return
         if written.lost:
             head, hidden = private.hide(written.lines[:written.head], self._screen.cols)
             tail, more = private.hide(written.lines[written.head:], self._screen.cols)
-            self._outputs.write(self._running, head + tail, hidden + more, written.lost, len(head))
+            self._try(self._outputs.write, self._running, head + tail, hidden + more, written.lost, len(head))
         else:
             lines, hidden = private.hide(written.lines, self._screen.cols)
-            self._outputs.write(self._running, lines, hidden)
+            self._try(self._outputs.write, self._running, lines, hidden)
 
     def _ended(self, code: int | None) -> None:
         assert self._running is not None
         self._keep(ended=True)
-        self._outputs.finish(self._running, time.time(), code)
+        self._try(self._outputs.finish, self._running, time.time(), code)
         self._running = None
         self._screen.end()
