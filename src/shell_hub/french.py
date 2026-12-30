@@ -146,6 +146,11 @@ FRENCH = {
     "print the script this button runs in the new terminal":
         "imprime le script que ce bouton lance dans le nouveau terminal",
     # Comments of the examples
+    "Ctrl+F does the same on the selected line of the picker": "Ctrl+F fait de même sur la ligne choisie du sélecteur",
+    "back among the others": "de retour parmi les autres",
+    "choose among the last commands you ran": "choisir parmi les dernières commandes lancées",
+    "among the last 50 that hold git": "parmi les 50 dernières qui contiennent git",
+    "what ran without error in this session": "ce qui a tourné sans erreur dans cette session",
     "browse from this folder": "parcourir depuis le dossier courant",
     "start in the folder zoxide knows by these words": "partir du dossier que zoxide connaît par ces mots",
     "Ctrl+O, for ~/.bashrc": "Ctrl+O, pour ~/.bashrc",

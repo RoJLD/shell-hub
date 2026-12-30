@@ -89,6 +89,8 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub explain "<commande>"` | Demande à un modèle ce que fait une commande, ou une recette par son `id`, morceau par morceau |
 | `hub history --shell pwsh` | Trie l'historique sans rien écrire : commandes fréquentes et encore utilisées, dossiers où l'on va, lignes écrites par les outils. `--sort count` ou `recent`, `--recent 2000` pour la fin du fichier, `--since 30` pour les derniers jours quand le shell écrit des dates (pas PowerShell) |
 | `hub history --add docker` | Fait une recette d'une ligne de l'historique qui contient ce mot, après confirmation |
+| `hub fav <id>` | Épingle une recette ou un script en tête du choix, comme Ctrl+F dans le sélecteur ; `--remove` la retire, `hub fav` seul liste tes favoris |
+| `hub script` | Fait un script de commandes déjà lancées : voir [Les scripts](#les-scripts) |
 | `hub history --zoxide` | Imprime les lignes `zoxide add` qui apprennent tes dossiers fréquents à zoxide, à coller toi-même |
 | `hub mcp` | Sous Windows, laisse un agent [travailler dans une session que tu regardes](docs/agents.md#donner-une-session-à-un-agent) |
 | `hub output refused` | Retrouve une commande de tes sessions par ce qu'elle a écrit, avec son code de retour ; voir [Retrouver une commande et sa sortie](docs/sorties.md) |
@@ -102,6 +104,17 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub stats` | Compte les choix par jour et par shell, pour savoir si l'outil sert. `--never` liste les recettes jamais choisies, `--prune 90` oublie ce qui a plus de 90 jours |
 
 `hub <commande> --help` donne les options de chaque commande et des exemples.
+
+## Les scripts
+
+`hub script` montre tes 20 dernières commandes. Tu donnes les numéros dans l'ordre voulu (`3 5-7`), tu gardes ou non les
+paramètres proposés, tu dis ce que fait le script, et il est enregistré avec tes recettes. `hub script git` ne montre
+que les commandes qui contiennent ce mot ; `--session build` prend celles qui ont tourné sans erreur dans une
+[session](docs/sessions.md).
+
+Le script se retrouve par Ctrl+G, avec le mot « script » ou ceux de son intention. Le hub demande les paramètres et pose
+toutes les étapes sur la ligne : tu les lis, puis tu appuies sur Entrée. Une étape qui échoue arrête la suite.
+`hub script --list` liste les scripts, `hub edit <id>` en change les étapes, `hub rm <id>` en supprime un.
 
 ## Réglages
 

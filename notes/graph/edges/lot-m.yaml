@@ -1,0 +1,5 @@
+# Edges of Lot M: favourites and scripts.
+- {from: wi-favourites, to: ms-j1-command-memory, type: part_of}
+- {from: wi-favourites, to: wi-builtin-picker, type: depends_on}
+- {from: wi-scripts, to: ms-j1-command-memory, type: part_of}
+- {from: wi-scripts, to: wi-multiline-commands, type: depends_on}
