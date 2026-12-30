@@ -825,6 +825,15 @@ FRENCH = {
     "then paste this in it; if it already holds widgets, add only the \"hub\" entry beside them.":
         "Rien n'a été écrit. Dans un terminal de Wave, ouvre le fichier avec : wsh editconfig widgets.json\n"
         "puis colles-y ceci ; s'il contient déjà des widgets, ajoute seulement l'entrée « hub » à côté d'eux.",
+    # mcp
+    "let an agent work in sessions you watch (MCP server, Windows)":
+        "laisse un agent travailler dans des sessions que tu regardes (serveur MCP, Windows)",
+    "hub mcp is for the sessions of Windows; on Linux and macOS, an agent can use tmux":
+        "hub mcp sert les sessions de Windows ; sous Linux et macOS, un agent peut utiliser tmux",
+    "an agent starts this, not you; for Claude Code: {command}":
+        "c'est un agent qui lance cette commande, pas toi ; pour Claude Code : {command}",
+    "started by the agent; for Claude Code: claude mcp add --scope user hub -- hub mcp":
+        "lancé par l'agent ; pour Claude Code : claude mcp add --scope user hub -- hub mcp",
     # sessions
     "shells that go on when their window is closed (Windows)":
         "des shells qui continuent quand leur fenêtre est fermée (Windows)",

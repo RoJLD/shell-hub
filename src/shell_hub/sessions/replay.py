@@ -16,11 +16,13 @@ class Replay:
 
     def __init__(self, limit: int = 256 * 1024):
         self.limit = limit
+        self.total = 0  # bytes drawn since the session started
         self._kept = bytearray()
         self._modes: dict[bytes, bytes] = {}
 
     def add(self, data: bytes) -> None:
         self._kept += data
+        self.total += len(data)
         if len(self._kept) > 2 * self.limit:
             # Cut at a line, never in the middle of a sequence or of a character.
             cut = self._kept.find(b"\n", len(self._kept) - self.limit) + 1 or len(self._kept) - self.limit
@@ -29,9 +31,18 @@ class Replay:
                     self._modes[number] = state
             del self._kept[:cut]
 
+    def _set(self) -> bytes:
+        return b"".join(b"\x1b[?%b%b" % mode for mode in self._modes.items())
+
+    def since(self, point: int) -> tuple[int, bytes]:
+        """What was drawn after this many bytes, and where that starts: later than asked when it is no longer kept."""
+        first = self.total - len(self._kept)
+        if point < first:
+            return first, self._set() + bytes(self._kept)
+        return point, bytes(self._kept[point - first:])
+
     def bytes(self) -> bytes:
-        modes = b"".join(b"\x1b[?%b%b" % mode for mode in self._modes.items())
-        return modes + QUERY.sub(b"", bytes(self._kept))
+        return self._set() + QUERY.sub(b"", bytes(self._kept))
 
 
 class Answering:
