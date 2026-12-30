@@ -7,7 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from .. import profiles
+from .. import profiles, scripts
 from ..messages import t
 from ..store import (
     Recipe,
@@ -90,6 +90,10 @@ def cmd_init(args: argparse.Namespace) -> int:
         target.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
         raise StoreError(f"{target}: {exc}") from exc
+    try:
+        scripts.save()
+    except OSError as exc:
+        raise StoreError(f"{scripts.folder()}: {exc}") from exc
     seeds = {r.id: r for r in load(seeds_dir())}
     for path in sorted(target.rglob("*.yaml")):
         try:
@@ -107,7 +111,9 @@ def cmd_init(args: argparse.Namespace) -> int:
         if shell in profiles.FIRST:
             print("  " + t("{shell}, once: {line}", shell=shell, line=profiles.FIRST[shell]))
         there = " " + t("(already there)") if profiles.loaded_from(shell) else ""
-        print(f"  {shell:<5} {profiles.NAMES[shell]:<26} {profiles.LINES[shell]}{there}")
+        if profiles.slow(shell):
+            there = " " + t("(in place of the line with `hub shell-init`, which starts the hub in each new terminal)")
+        print(f"  {shell:<5} {profiles.NAMES[shell]:<26} {profiles.line(shell)}{there}")
     return 0
 
 

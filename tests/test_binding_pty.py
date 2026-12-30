@@ -19,11 +19,11 @@ MARK = "picked-ok-42"
 SECOND = "second-ok-43"
 # shell -> (how to start it, what to type to load the binding; None when it is loaded at start)
 SHELLS = {
-    "bash": (["bash", "--norc", "--noprofile", "-i"], 'eval "$(hub shell-init bash)"'),
-    "zsh": (["zsh", "-f", "-i"], 'eval "$(hub shell-init zsh)"'),
-    "fish": (["fish", "--no-config", "-i"], "hub shell-init fish | source"),
+    "bash": (["bash", "--norc", "--noprofile", "-i"], '. "$HUB_HOME/shell/hub.bash"'),
+    "zsh": (["zsh", "-f", "-i"], '. "$HUB_HOME/shell/hub.zsh"'),
+    "fish": (["fish", "--no-config", "-i"], 'source "$HUB_HOME/shell/hub.fish"'),
     "nu": (["nu", "--config", "{binding}"], None),
-    "pwsh": (["pwsh", "-NoProfile", "-NoLogo"], "Invoke-Expression (& hub shell-init pwsh | Out-String)"),
+    "pwsh": (["pwsh", "-NoProfile", "-NoLogo"], '. "$env:HUB_HOME/shell/hub.ps1"'),
 }
 ASKS_THE_CURSOR = ("pwsh", "nu", "fish")
 RECIPES = {

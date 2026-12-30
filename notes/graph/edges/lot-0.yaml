@@ -5,3 +5,4 @@
 - {from: wi-graph-per-lot, to: ms-j1-command-memory, type: part_of}
 - {from: wi-rules-for-lots, to: ms-j1-command-memory, type: part_of}
 - {from: wi-macos-ci-apart, to: ms-j1-command-memory, type: part_of}
+- {from: wi-load-one-command, to: ms-j1-command-memory, type: part_of}

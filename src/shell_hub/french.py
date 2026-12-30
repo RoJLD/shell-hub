@@ -290,6 +290,10 @@ FRENCH = {
     "{shell}, once: {line}": "{shell}, une seule fois : {line}",
     "needs Clink, then once: {line}": "demande Clink, puis une seule fois : {line}",
     "(already there)": "(déjà en place)",
+    "(in place of the line with `hub shell-init`, which starts the hub in each new terminal)":
+        "(à la place de la ligne avec `hub shell-init`, qui lance le hub à chaque nouveau terminal)",
+    "faster: run `hub init`, then in {profile} replace the line with `hub shell-init` by {line}":
+        "plus rapide : lance `hub init`, puis dans {profile} remplace la ligne avec `hub shell-init` par {line}",
     "opened directly": "ouvert directement",
     "not opened: stdin and stderr are used": "pas ouvert : l'entrée et la sortie d'erreur sont utilisées",
     "yes": "oui",

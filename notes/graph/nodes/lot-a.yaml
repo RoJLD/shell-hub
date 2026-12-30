@@ -26,3 +26,10 @@
    props: {lot: "A", ref: "A12", priority: P1, done: "2026-12-26"}}
 - {id: wi-search-synonyms-typos, type: WorkItem, status: done, title: "Search: French and English synonyms, tolerance to typos",
    props: {lot: "A", ref: "A13", priority: P1, done: "2026-12-28"}}
+- {id: wi-scripts-kept-as-files, type: WorkItem, status: done, title: "A new terminal reads the key binding script from a file, without starting the hub",
+   props: {lot: "A", ref: "A14", priority: P1, done: "2026-12-30"}}
+- {id: wi-compiled-hub, type: WorkItem, status: todo, title: "Rewrite the hub in a compiled language (Go or Rust)",
+   props: {lot: "A", ref: "A15", priority: P3,
+           reopen_when: "Ctrl+G is still too slow in daily use once wi-scripts-kept-as-files and wi-load-one-command are installed",
+           measured: "2026-12-30, Windows PC with a busy processor, hub 0.8.0: Python alone 0.3 s, hub shell-init 1.5 to 1.8 s, hub --version 1.5 to 2.5 s. Linux: hub shell-init 138 ms, a Go or Rust program that only prints the script 1.5 ms",
+           cost: "about 18000 lines of Python to rewrite, tests included"}}

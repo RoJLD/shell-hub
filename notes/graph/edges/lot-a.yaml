@@ -28,3 +28,7 @@
 - {from: wi-picker-preview, to: wi-split-cli-by-command, type: depends_on}
 - {from: wi-search-synonyms-typos, to: ms-j1-command-memory, type: part_of}
 - {from: wi-search-synonyms-typos, to: wi-split-cli-by-command, type: depends_on}
+- {from: wi-scripts-kept-as-files, to: ms-j1-command-memory, type: part_of}
+- {from: wi-compiled-hub, to: ms-j1-command-memory, type: part_of}
+- {from: wi-compiled-hub, to: wi-scripts-kept-as-files, type: depends_on}
+- {from: wi-compiled-hub, to: wi-load-one-command, type: depends_on}

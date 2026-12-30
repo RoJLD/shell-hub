@@ -8,17 +8,48 @@ import errno
 import importlib
 import os
 import pkgutil
+import re
 import sys
 
 from . import __version__, commands, messages
-from .commands._common import detect_shell  # noqa: F401  (kept importable from here)
-from .store import StoreError
+from .errors import StoreError
+
+
+class _Parser(argparse.ArgumentParser):
+    """The parser of one command. An error that lists the commands needs them all."""
+
+    def error(self, message):
+        build_parser().error(message)
+
+
+def _root(kind: type[argparse.ArgumentParser]) -> tuple[argparse.ArgumentParser, argparse._SubParsersAction]:
+    parser = kind(prog="hub", description="One memory of favourite commands for every shell.")
+    parser.add_argument("--version", action="version", version=f"hub {__version__}")
+    return parser, parser.add_subparsers(dest="command", parser_class=argparse.ArgumentParser)
+
+
+def _parser_for(argv: list[str]) -> argparse.ArgumentParser:
+    """The parser this line needs. Loading every command takes most of the hub's time: load the one that is named."""
+    if argv == ["--version"]:
+        return _root(_Parser)[0]
+    if argv and re.fullmatch(r"[a-z]+(-[a-z]+)*", argv[0]):
+        name = f"{commands.__name__}.{argv[0].replace('-', '_')}"
+        try:
+            module = importlib.import_module(name)
+        except ModuleNotFoundError as exc:
+            if exc.name != name:
+                raise
+        else:
+            parser, sub = _root(_Parser)
+            module.register(sub)
+            messages.dress(parser)
+            return parser
+    return build_parser()
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="hub", description="One memory of favourite commands for every shell.")
-    parser.add_argument("--version", action="version", version=f"hub {__version__}")
-    sub = parser.add_subparsers(dest="command")
+    """The parser of every command."""
+    parser, sub = _root(argparse.ArgumentParser)
     for info in sorted(pkgutil.iter_modules(commands.__path__), key=lambda m: m.name):
         if info.name.startswith("_"):
             continue
@@ -33,7 +64,8 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
-    parser = build_parser()
+    argv = sys.argv[1:] if argv is None else argv
+    parser = _parser_for(argv)
     args = parser.parse_args(argv)
     if args.command is None:
         parser.print_help()

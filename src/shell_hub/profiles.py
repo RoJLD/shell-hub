@@ -7,19 +7,24 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import shutil
 import sys
 from pathlib import Path
 
+from . import scripts
+
 # shell -> the line that loads the key binding. One entry per shell that has a script in shell/.
 LINES = {
-    "pwsh": "Invoke-Expression (& hub shell-init pwsh | Out-String)",
-    "bash": 'eval "$(hub shell-init bash)"',
-    "zsh": 'eval "$(hub shell-init zsh)"',
-    "fish": "hub shell-init fish | source",
+    "pwsh": '. "$HOME/.hub/shell/hub.ps1"',
+    "bash": ". ~/.hub/shell/hub.bash",
+    "zsh": ". ~/.hub/shell/hub.zsh",
+    "fish": "source ~/.hub/shell/hub.fish",
     "nu": "source ($nu.default-config-dir | path join hub.nu)",
     "cmd": 'hub shell-init clink > "%LOCALAPPDATA%\\clink\\hub.lua"',
 }
+# The script of the shells whose profile reads it in the hub's home, where `hub init` writes it (see scripts.py).
+KEPT = {"pwsh": "hub.ps1", "bash": "hub.bash", "zsh": "hub.zsh", "fish": "hub.fish"}
 # What to run once before that line works. For cmd, the line itself is run once: Clink loads what is in its folder.
 FIRST = {"nu": "hub shell-init nu | save -f ($nu.default-config-dir | path join hub.nu)"}
 # shell -> the programs that say it is here. cmd has no key binding of its own: Clink gives it one.
@@ -81,9 +86,33 @@ def _text(path: Path) -> str:
     return data.decode("utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8", "replace")
 
 
+def line(shell: str) -> str:
+    """The line to add to the profile. It names the hub's home in full when $HUB_HOME moves it."""
+    if shell not in KEPT or not os.environ.get("HUB_HOME"):
+        return LINES[shell]
+    path = (scripts.folder().absolute() / KEPT[shell]).as_posix()  # PowerShell takes / as well, Git Bash only that
+    if shell == "pwsh":
+        return ". '" + path.replace("'", "''") + "'"
+    return f"{'source' if shell == 'fish' else '.'} {shlex.quote(path)}"
+
+
+def _started(shell: str) -> str:
+    """The line that starts the hub to get the script, as the profiles written for hub 0.9 and older do."""
+    return rf"\bhub(?:\.exe)?\s+shell-init\s+{shell}\b"
+
+
+def _holding(shell: str, wanted: str) -> list[Path]:
+    """The profiles that hold this, commented lines left out."""
+    found = re.compile(rf"^[^#\n]*(?:{wanted})", re.MULTILINE)
+    return [path for path in files(shell) if found.search(_text(path))]
+
+
+def slow(shell: str) -> list[Path]:
+    """The profiles that start the hub each time a terminal opens, though the script is kept in a file."""
+    return _holding(shell, _started(shell)) if shell in KEPT else []
+
+
 def loaded_from(shell: str) -> list[Path]:
     """The profiles that hold the line, commented lines left out."""
-    wanted = {"nu": r"\bsource\b.*\bhub\.nu\b", "cmd": r"\bhub_pick\b"}.get(
-        shell, rf"\bhub(?:\.exe)?\s+shell-init\s+{shell}\b")
-    line = re.compile(rf"^[^#\n]*{wanted}", re.MULTILINE)
-    return [path for path in files(shell) if line.search(_text(path))]
+    wanted = {"nu": r"\bsource\b.*\bhub\.nu\b", "cmd": r"\bhub_pick\b"}.get(shell)
+    return _holding(shell, wanted or rf"{_started(shell)}|[\\/]shell[\\/]{re.escape(KEPT[shell])}")

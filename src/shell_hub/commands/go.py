@@ -13,6 +13,7 @@ from collections.abc import Iterator
 from importlib import resources
 from pathlib import Path
 
+from .. import scripts
 from ..messages import t
 from ..store import StoreError
 from ._common import SHELLS, Tty, detect_shell, in_git_bash_window
@@ -111,6 +112,7 @@ def cmd_go(args: argparse.Namespace) -> int:
 
 
 def _go(args: argparse.Namespace) -> int:
+    scripts.refresh()
     shell = args.shell or detect_shell()
     # The key binding passes the line through the environment, as Ctrl+G does.
     typed = " ".join(args.words) or os.environ.get("HUB_QUERY", "")

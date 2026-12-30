@@ -12,3 +12,5 @@
    props: {lot: "0", ref: "0.5", priority: P0, done: "2026-12-26"}}
 - {id: wi-macos-ci-apart, type: WorkItem, status: done, title: "macOS in its own workflow, so a missing runner does not mark the main CI as failed",
    props: {lot: "0", ref: "0.6", priority: P0, done: "2026-12-26"}}
+- {id: wi-load-one-command, type: WorkItem, status: done, title: "Load only the command that is named, not all of them",
+   props: {lot: "0", ref: "0.7", priority: P1, done: "2026-12-30"}}
