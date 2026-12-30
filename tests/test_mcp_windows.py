@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import sys
+from contextlib import closing
 
 import pytest
 
@@ -20,6 +21,7 @@ from mcp.client.stdio import stdio_client
 from test_sessions_windows import POWERSHELL, hub, sessions, state, status, wait_until, window  # noqa: F401
 
 from shell_hub.sessions.channel import INPUT
+from shell_hub.sessions.outputs import Outputs, outputs_file
 from shell_hub.sessions.start import reach
 
 SERVER = [sys.executable, "-m", "shell_hub.cli", "mcp"]
@@ -52,6 +54,9 @@ def test_an_agent_opens_runs_and_reads(sessions, tmp_path, shell, three):  # noq
             with reach("work") as connection:
                 connection.send_bytes(INPUT + b"echo half")
             assert await ask("run_command", session="work", command="echo whole") == (False, "exit code 0\n\nwhole")
+            with closing(Outputs(outputs_file())) as outputs:
+                wait_until(lambda: len(outputs.find("echo", agents=True)) == 2)
+                assert outputs.find("echo", agents=False) == []
             _, said = await ask("read_session", session="work")
             lines = said.splitlines()
             assert "echo whole" in said and "whole" in lines and "three" in lines

@@ -32,6 +32,30 @@ attente, et pas pour les agents qui attendaient déjà à son lancement. Ctrl+C 
 Rien ne s'affiche ? Dans Windows, regarde si « Ne pas déranger » est actif, et si les notifications de Windows
 PowerShell sont autorisées : elles arrivent sous ce nom.
 
+## Savoir ce qu'un agent a lancé
+
+```powershell
+hub agent-log on                      # une seule fois : garde les commandes de Claude Code
+hub output --agents                   # les dernières, avec leur code de retour
+hub output --agents --session travail # seulement celles d'une session du hub
+hub output --agents --failed          # celles qui ont échoué
+hub output --show 42                  # toute la sortie de la commande 42
+```
+
+`hub agent-log on` ajoute un hook aux réglages de Claude Code (`~/.claude/settings.json`, dont une copie reste à côté).
+À la fin de chaque commande de ses outils Bash et PowerShell, Claude Code la donne au hub, sans l'attendre.
+`hub agent-log off` retire ce hook et rien d'autre. Tous les agents Claude Code de l'ordinateur sont suivis ; ceux qui
+ne tournent pas dans une session du hub ont `-` à la place de son nom.
+
+Ce qu'un agent lance dans une session par [`hub mcp`](#donner-une-session-à-un-agent) y est aussi, sans ce hook.
+
+Ces commandes sont rangées avec celles de tes [sessions](sorties.md) : même durée, même filtre des secrets, même façon
+d'effacer. `hub output` seul ne montre que les tiennes.
+
+Ce qui n'y est pas : une commande refusée ou encore en cours, les fichiers que l'agent modifie sans passer par une
+commande, et le code de retour d'une commande laissée en arrière-plan. C'est un aide-mémoire, pas une preuve : un agent
+peut lancer un script, et seul le script est noté.
+
 ## Donner une session à un agent
 
 Sous Windows, un agent peut travailler dans une [session](sessions.md) que tu regardes, au lieu d'un shell caché. Pour
@@ -87,6 +111,6 @@ et avec la touche `r` : pour être prévenu d'une attente, garde `hub agents --w
 ## Limites
 
 - Claude Code seulement, dans une version qui connaît `claude agents --json`. C'est lui qui donne ces états : le hub ne
-  change pas ses réglages et ne lit pas ses fichiers.
+  lit pas ses fichiers, et ne change ses réglages que par `hub agent-log`.
 - Les agents lancés dans WSL ont leur propre liste : lance `hub agents` dans WSL pour les voir.
 - Une attente de moins de trois secondes peut passer inaperçue.

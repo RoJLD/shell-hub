@@ -282,7 +282,9 @@ class Session:
                 elif kind == READ:
                     connection.send_bytes(self.drawn(int(content)))
                 elif kind == TYPE:
-                    self.console.write(json.loads(content)["text"].encode())
+                    typed = json.loads(content)
+                    self._record("typed", typed["by"], typed["text"])
+                    self.console.write(typed["text"].encode())
                     connection.send_bytes(b"1")
                 elif kind == DETACH:
                     self.detach()
