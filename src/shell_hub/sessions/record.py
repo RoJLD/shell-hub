@@ -24,6 +24,7 @@ import threading
 import time
 import traceback
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TypeVar
 
@@ -60,6 +61,15 @@ def _decoded(text: str) -> str:
         return ""
 
 
+@dataclass
+class _Typed:
+    """What an agent typed, until the command it starts."""
+
+    by: str
+    lines: list[str]
+    sure: bool = True  # it was typed at the prompt; else a program that ran may have read it
+
+
 class Recorder:
     def __init__(self, name: str, session_id: str, command: list[str], cols: int, rows: int, mark: str, *,
                  path: Path | None = None):
@@ -68,12 +78,13 @@ class Recorder:
         self._path = path or outputs_file()
         self._folder = ""
         self._typed: str | None = None
+        self._agent: _Typed | None = None
         self._running: int | None = None  # the row of the command that runs
         self._secret = False  # its output must not be kept
         self._drawn = False  # something came since the last look
         self._look = 0.0
         self._screen = Screen(cols, rows, self._osc)
-        self._waiting: list[bytes | str | tuple[int, int]] = []
+        self._waiting: list[bytes | str | tuple[int, int] | _Typed] = []
         self._size = 0
         self._closing = False
         self._code: int | None = None
@@ -107,6 +118,19 @@ class Recorder:
             return
         with self._wake:
             self._waiting.append(name)
+            self._wake.notify()
+
+    def typed(self, by: str, text: str = "") -> None:
+        """An agent is about to type this text, that ends a line: the command that starts next is its own.
+
+        Say it before the text goes to the console. The text serves when the shell does not tell the command.
+        """
+        by = " ".join("".join(c if c.isprintable() else " " for c in by).split())[:40]
+        if not self._thread or not by:
+            return
+        lines = [line.strip() for line in _plain(text).split("\n") if line.strip()]
+        with self._wake:
+            self._waiting.append(_Typed(by, lines))
             self._wake.notify()
 
     def close(self, code: int | None = None) -> None:
@@ -166,6 +190,9 @@ class Recorder:
                 elif isinstance(item, str):
                     self.name = item
                     self._try(self._outputs.rename, self.session_id, item)
+                elif isinstance(item, _Typed):
+                    item.sure = self._running is None
+                    self._agent = item
                 else:
                     self._drawn = True
                     self._screen.feed(item)
@@ -211,18 +238,36 @@ class Recorder:
         if self._running is not None:  # its end was not seen
             self._ended(None)
         typed, self._typed = self._typed, None
-        # A space first says « do not remember this », as in the history of bash and zsh.
-        if not typed or not typed.strip() or typed[0] == " " or _ITSELF.match(typed):
+        agent, typed = self._whose(typed or "")
+        # A space first says « do not remember this », as in the history of bash and zsh. An agent has no say in it.
+        if not typed.strip() or not agent and (typed[0] == " " or _ITSELF.match(typed)):
             return
         typed = typed.strip()
         unsafe = private.looks_secret(typed)
         self._secret = unsafe or private.shows_secrets(typed)
         self._running = self._try(
-            self._outputs.start, self.name, self.session_id, private.HIDDEN if unsafe else typed, self._folder, time.time())
+            self._outputs.start, self.name, self.session_id, private.HIDDEN if unsafe else typed, self._folder, time.time(),
+            agent)
         if self._running is None:
             return
         self._look = time.monotonic() + EVERY
         self._screen.begin()
+
+    def _whose(self, typed: str) -> tuple[str, str]:
+        """The agent that ran this command, "" for the person, and the command."""
+        given, self._agent = self._agent, None
+        if not given:
+            return "", typed
+        line = typed.strip()
+        if line in given.lines:
+            rest = given.lines[given.lines.index(line) + 1:]
+        elif given.sure:
+            rest = given.lines[1:]
+        else:
+            return "", typed
+        if rest:  # several lines at once: each may be a command
+            self._agent = _Typed(given.by, rest, sure=False)
+        return given.by, typed or (given.lines[0] if given.lines else "")
 
     def _keep(self, ended: bool) -> None:
         assert self._running is not None

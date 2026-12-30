@@ -14,6 +14,9 @@ hub output --last               # toute la sortie de la dernière commande termi
 Une recherche ne tient compte ni des accents ni de la casse. `--session travail` se limite à une session, `--top 50`
 en montre plus.
 
+`--agents` montre ce que les agents ont lancé, à la place de ce que tu as tapé : voir
+[Savoir ce qu'un agent a lancé](agents.md#savoir-ce-quun-agent-a-lancé).
+
 - [Ce qui est gardé](#ce-qui-est-gardé)
 - [Les secrets](#les-secrets)
 - [Effacer](#effacer)

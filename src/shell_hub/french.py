@@ -936,6 +936,30 @@ FRENCH = {
         "claude agents --json a échoué ; un ancien Claude Code ne l'a pas (claude update) : {reason}",
     "the answer of claude agents --json was not understood: {reason}":
         "la réponse de claude agents --json n'a pas été comprise : {reason}",
+    # agent-log, output --agents
+    "{file} was not understood: nothing was changed": "{file} n'a pas été compris : rien n'a été changé",
+    "what Claude Code said of its command was not understood: {reason}":
+        "ce que Claude Code a dit de sa commande n'a pas été compris : {reason}",
+    "on: the commands of Claude Code are kept; to read them: hub output --agents":
+        "actif : les commandes de Claude Code sont gardées ; pour les lire : hub output --agents",
+    "off: to keep the commands Claude Code runs: hub agent-log on":
+        "inactif : pour garder les commandes que lance Claude Code : hub agent-log on",
+    "hook added to {file}": "hook ajouté à {file}",
+    "it was already on": "il était déjà actif",
+    "To read what the agents ran: hub output --agents": "Pour lire ce que les agents ont lancé : hub output --agents",
+    "hook taken out of {file}": "hook retiré de {file}",
+    "it was already off": "il était déjà inactif",
+    "keep the commands Claude Code runs by itself, for hub output --agents (Windows)":
+        "garde les commandes que Claude Code lance lui-même, pour hub output --agents (Windows)",
+    "is it on? (the default)": "est-il actif ? (par défaut)",
+    "add the hook to the settings of Claude Code": "ajoute le hook aux réglages de Claude Code",
+    "take the hook out; what was kept stays": "retire le hook ; ce qui a été gardé reste",
+    "what the hook runs: reads one command of Claude Code on its input":
+        "ce que lance le hook : lit une commande de Claude Code sur son entrée",
+    "nothing kept yet: to keep what Claude Code runs, hub agent-log on":
+        "rien de gardé pour l'instant : pour garder ce que lance Claude Code, hub agent-log on",
+    "but an agent ran some: add --agents": "mais un agent en a lancé : ajoute --agents",
+    "what agents ran, in place of what you ran": "ce que les agents ont lancé, à la place de ce que tu as lancé",
     # brain, lot
     "lot {lot}": "lot {lot}",
     "(+{count} in progress)": "(+{count} en cours)",

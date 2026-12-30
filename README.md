@@ -94,6 +94,7 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub go [mots]` | Choisit un dossier avec yazi et zoxide, puis imprime le `cd` qui y mène ; [sur Ctrl+O](docs/dossiers-et-wave.md#aller-dans-un-dossier-avec-ctrlo), il l'écrit sur la ligne |
 | `hub sessions` | Sous Windows, des [shells qui continuent](docs/sessions.md) quand leur fenêtre est fermée, et qu'on retrouve dans leur dossier après un redémarrage ; depuis tout système, avec `--ssh`, des [sessions sur un serveur](docs/sessions.md#sur-un-serveur-par-ssh) |
 | `hub agents` | Les agents Claude Code de l'ordinateur : lequel travaille, lequel t'attend ; `--watch` prévient. Voir [Suivre les agents](docs/agents.md) |
+| `hub agent-log on` | Garde aussi ce que Claude Code lance lui-même ; `hub output --agents` le montre. Voir [Savoir ce qu'un agent a lancé](docs/agents.md#savoir-ce-quun-agent-a-lancé) |
 | `hub wave` | Imprime un [bouton pour Wave Terminal](docs/dossiers-et-wave.md#un-bouton-dans-wave-terminal) qui ouvre le choix dans un nouveau terminal |
 | `hub keys vscode` | Imprime le raccourci qui rend [Ctrl+G au shell dans VS Code](docs/depannage.md#ctrlg) ; `hub keys windows-terminal`, une touche qui ouvre le choix [dans un nouvel onglet](docs/dossiers-et-wave.md#une-touche-dans-windows-terminal) |
 | `hub update` | Installe la dernière version ; `--check` dit seulement s'il y en a une |

@@ -33,7 +33,8 @@ def _command(done: Done) -> str:
 
 
 def _line(done: Done, now: float) -> str:
-    return f"{done.id:>5}  {_state(done):<9} {_when(done.started, now):<16} {done.session:<10} {_command(done)}"
+    who = f"{done.agent:<11} " if done.agent else ""
+    return f"{done.id:>5}  {_state(done):<9} {_when(done.started, now):<16} {done.session or '-':<10} {who}{_command(done)}"
 
 
 def _show(outputs: Outputs, done: Done) -> int:
@@ -64,14 +65,15 @@ def cmd_output(args: argparse.Namespace) -> int:
     days = keep_days()
     path = outputs_file()
     if not path.exists():
-        print(t("nothing kept yet: only what runs in a session of hub sessions is"), file=sys.stderr)
+        print(t("nothing kept yet: to keep what Claude Code runs, hub agent-log on") if args.agents
+              else t("nothing kept yet: only what runs in a session of hub sessions is"), file=sys.stderr)
         return 1
     with closing(Outputs(path)) as outputs:
         if args.forget:
             return _forget(outputs, args.forget)
         outputs.purge(days)
         if args.last or args.show is not None:
-            done = outputs.get(None if args.last else args.show)
+            done = outputs.get(None if args.last else args.show, args.agents)
             if not done:
                 raise StoreError(t("no command {number} is kept", number=args.show) if args.show is not None
                                  else t("no command is kept"))
@@ -79,7 +81,8 @@ def cmd_output(args: argparse.Namespace) -> int:
         now = time.time()
         words = " ".join(args.words)
         since = None if args.since is None else now - args.since * DAY
-        found = outputs.find(words, session=args.session, since=since, failed=args.failed, limit=args.top)
+        found = outputs.find(words, session=args.session, since=since, failed=args.failed,
+                             agents=args.agents, limit=args.top)
         for done in reversed(found):  # the latest at the bottom, next to the prompt
             print(_line(done, now))
             if not words:
@@ -91,6 +94,9 @@ def cmd_output(args: argparse.Namespace) -> int:
                 print(t("              and {count} more lines", count=more))
         if not found:
             print(t("nothing matches « {query} »", query=words) if words else t("no command to show"), file=sys.stderr)
+            if not args.agents and outputs.find(words, session=args.session, since=since, failed=args.failed,
+                                                agents=True, limit=1):
+                print(t("but an agent ran some: add --agents"), file=sys.stderr)
             return 1
         print(t("The whole output of one: hub output --show NUMBER"), file=sys.stderr)
     return 0
@@ -118,6 +124,7 @@ def register(sub) -> None:
     p.add_argument("--show", type=_count, metavar="NUMBER", help="print the whole output of this command")
     p.add_argument("--last", action="store_true", help="print the whole output of the last command that ended")
     p.add_argument("--failed", action="store_true", help="only the commands that failed")
+    p.add_argument("--agents", action="store_true", help="what agents ran, in place of what you ran")
     p.add_argument("--session", metavar="NAME", help="only this session")
     p.add_argument("--since", type=float, metavar="DAYS", help="only the last DAYS")
     p.add_argument("--top", type=_count, default=20, help="how many commands to show")

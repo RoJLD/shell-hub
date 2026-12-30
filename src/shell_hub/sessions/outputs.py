@@ -33,8 +33,13 @@ create table if not exists commands (
     head integer not null default 0, size integer not null default 0,
     output text not null default '', folded text);
 create index if not exists by_start on commands (started);
+create table if not exists ran_by (id integer primary key, agent text not null);
+create trigger if not exists forget_agent after delete on commands begin delete from ran_by where id = old.id; end;
 """
-_COLUMNS = "id, session, session_id, command, folder, started, ended, code, closed, lines, hidden, lost, head"
+# The agents have a table of their own: a column added to a file that exists would come after its outputs.
+_COLUMNS = ("id, session, session_id, command, folder, started, ended, code, closed, lines, hidden, lost, head, "
+            "coalesce(agent, '')")
+_FROM = "commands left join ran_by using (id)"
 
 
 @dataclass
@@ -54,6 +59,7 @@ class Done:
     hidden: int
     lost: int
     head: int
+    agent: str = ""  # who ran it, "" for the person
 
 
 def outputs_file() -> Path:
@@ -133,12 +139,16 @@ class Outputs:
 
     # --- Written by the sessions ---
 
-    def start(self, session: str, session_id: str, command: str, folder: str, started: float) -> int:
-        row = self._db.execute(
-            "insert into commands (session, session_id, command, folder, started) values (?, ?, ?, ?, ?)",
-            (session, session_id, command, folder, started))
-        assert row.lastrowid is not None
-        return row.lastrowid
+    def start(self, session: str, session_id: str, command: str, folder: str, started: float,
+              agent: str = "") -> int:
+        with self._at_once():
+            number = self._db.execute(
+                "insert into commands (session, session_id, command, folder, started) values (?, ?, ?, ?, ?)",
+                (session, session_id, command, folder, started)).lastrowid
+            assert number is not None
+            if agent:
+                self._db.execute("insert into ran_by (id, agent) values (?, ?)", (number, agent))
+        return number
 
     def write(self, number: int, lines: list[str], hidden: int = 0, lost: int = 0, head: int = 0) -> None:
         text = "\n".join(lines)
@@ -190,8 +200,11 @@ class Outputs:
     # --- Read ---
 
     def find(self, words: str = "", *, session: str | None = None, since: float | None = None, failed: bool = False,
-             limit: int = 20) -> list[Done]:
-        """The latest commands whose text or output holds every word, latest first."""
+             agents: bool | None = None, limit: int = 20) -> list[Done]:
+        """The latest commands whose text or output holds every word, latest first.
+
+        `agents`: only theirs, or only those of the person; None for all.
+        """
         where: list[str] = ["1"]
         values: list[object] = []
         for word in norm(words).split():
@@ -206,15 +219,18 @@ class Outputs:
             values.append(since)
         if failed:
             where.append("code <> 0")
+        if agents is not None:
+            where.append(f"agent is {'not ' if agents else ''}null")
         self._db.create_function("hub_norm", 1, norm, deterministic=True)
         rows = self._db.execute(
-            f"select {_COLUMNS} from commands where {' and '.join(where)} order by id desc limit ?", (*values, limit))
+            f"select {_COLUMNS} from {_FROM} where {' and '.join(where)} order by id desc limit ?", (*values, limit))
         return [Done(*row) for row in rows.fetchall()]
 
-    def get(self, number: int | None = None) -> Done | None:
-        """One command, or the last one that ended."""
-        which = "ended is not null order by id desc limit 1" if number is None else "id = ?"
-        row = self._db.execute(f"select {_COLUMNS} from commands where {which}",
+    def get(self, number: int | None = None, agents: bool = False) -> Done | None:
+        """One command, or the last one that ended: of the person, or of the agents."""
+        last = f"ended is not null and agent is {'not ' if agents else ''}null order by id desc limit 1"
+        which = last if number is None else "id = ?"
+        row = self._db.execute(f"select {_COLUMNS} from {_FROM} where {which}",
                                () if number is None else (number,)).fetchone()
         return Done(*row) if row else None
 
