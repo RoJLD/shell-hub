@@ -88,6 +88,13 @@ EXAMPLES = {
     "mcp": (
         ("hub mcp", "started by the agent; for Claude Code: claude mcp add --scope user hub -- hub mcp"),
     ),
+    "propose": (
+        ("hub propose 'git push origin fix-lamp' --why 'tests are green'", "it waits in Ctrl+G; nothing is run"),
+    ),
+    "waiting": (
+        ("hub waiting", "what waits, from the agents and the Brain"),
+        ("hub waiting refuse 3fa2c1", "no to a proposed command"),
+    ),
     "output": (
         ("hub output", "the latest commands of your sessions, with their exit code"),
         ("hub output refused 5432", "where was that error, in a command or in what it wrote"),

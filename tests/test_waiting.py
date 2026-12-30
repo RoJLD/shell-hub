@@ -231,6 +231,12 @@ def test_a_search_gives_the_recipes_first(hub_home, monkeypatch):
     assert [r.id for r in p.matches] == ["brain:house:ddr-1"] and p.current()
 
 
+def test_entries_that_match_as_well_keep_their_order(hub_home, monkeypatch):
+    with_queue(monkeypatch, raw("z"), raw("a", how="do it, then brain queue done a"), raw("b"))
+    p = picker.Picker([], "bash", query="waits", groups=groups.read("bash", [])[0])
+    assert [r.id[-1] for r in p.matches] == ["z", "b", "a"]
+
+
 def test_a_short_window_still_shows_the_selection():
     entries = [Entry(id=f"e{n}", intent=f"entry {n}", variants={"any": "x"}) for n in range(4)]
     p = picker.Picker(recipes(), "bash", groups=[Group("ABOVE", entries)])

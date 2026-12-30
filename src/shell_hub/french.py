@@ -1097,6 +1097,12 @@ FRENCH = {
         " ; tape « {word} » pour tout voir",
     "the part « {name} » of Ctrl+G could not be read: {exc}":
         "la partie « {name} » de Ctrl+G n'a pas pu être lue : {exc}",
+    "it waits in Ctrl+G; nothing is run":
+        "elle attend dans Ctrl+G ; rien n'est lancé",
+    "what waits, from the agents and the Brain":
+        "ce qui attend, des agents et du Brain",
+    "no to a proposed command":
+        "non à une commande proposée",
     "RECIPES":
         "RECETTES",
     "Ctrl+X refuses it":
