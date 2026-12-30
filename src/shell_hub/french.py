@@ -1008,4 +1008,107 @@ FRENCH = {
     "in progress": "en cours",
     "show the lot in progress in the Brain; reads its files, writes nothing":
         "montre le lot en cours dans le Brain ; lit ses fichiers, n'écrit rien",
+    # The commands that wait: groups.py, proposals.py, brain_queue.py, waiting.py, hub waiting, hub propose
+    "shows this command, then asks before running it: {command}":
+        "montre cette commande, puis demande avant de la lancer : {command}",
+    "the option, its number, or how its name starts":
+        "l'option, son numéro, ou le début de son nom",
+    "this version of the Brain writes its queue in another way: hub update":
+        "cette version du Brain écrit sa file autrement : hub update",
+    "the brain command is not on the PATH":
+        "la commande brain n'est pas dans le PATH",
+    "a decision":
+        "une décision",
+    "an action":
+        "une action",
+    "do it first; this only says that it is done. {what}":
+        "à faire d'abord ; la commande dit seulement que c'est fait. {what}",
+    "the queue of the Brain was not understood: {reason}":
+        "la file du Brain n'a pas été comprise : {reason}",
+    "proposed ({id}): it waits in Ctrl+G and was not run; what becomes of it: hub waiting --all":
+        "proposée ({id}) : elle attend dans Ctrl+G et n'a pas été lancée ; pour savoir ce qu'elle devient : hub waiting --all",
+    "put on your line":
+        "posée sur ta ligne",
+    "refused":
+        "refusée",
+    "{count} entries in the Brain's queue":
+        "{count} entrées dans la file du Brain",
+    "refused: {command}":
+        "refusée : {command}",
+    "waiting again: {command}":
+        "de nouveau en attente : {command}",
+    "Proposed by agents:":
+        "Proposées par des agents :",
+    "Queue of the Brain, read {ago} ago:":
+        "File du Brain, lue il y a {ago} :",
+    "  … {count} more: hub waiting --all":
+        "  … {count} de plus : hub waiting --all",
+    "  {count} more hold no command to run: brain queue --all":
+        "  {count} de plus n'ont pas de commande à lancer : brain queue --all",
+    "The Brain's queue was not read: {problem}":
+        "La file du Brain n'a pas été lue : {problem}",
+    "Ctrl+G puts one on your line.":
+        "Ctrl+G en pose une sur ta ligne.",
+    "{ago} ago":
+        "il y a {ago}",
+    "The Brain's queue has not been read yet: hub waiting refresh":
+        "La file du Brain n'a pas encore été lue : hub waiting refresh",
+    "Nothing waits for you.":
+        "Rien ne t'attend.",
+    "the folder of this command is gone: {folder}":
+        "le dossier de cette commande n'existe plus : {folder}",
+    "; type « {word} » for all":
+        " ; tape « {word} » pour tout voir",
+    "the part « {name} » of Ctrl+G could not be read: {exc}":
+        "la partie « {name} » de Ctrl+G n'a pas pu être lue : {exc}",
+    "RECIPES":
+        "RECETTES",
+    "Ctrl+X refuses it":
+        "Ctrl+X la refuse",
+    "there is no command":
+        "il n'y a pas de commande",
+    "the command is longer than {most} characters: put it in a script":
+        "la commande dépasse {most} caractères : mets-la dans un script",
+    "one line only: put several in a script, or propose them one by one":
+        "une seule ligne : mets-en plusieurs dans un script, ou propose-les une par une",
+    "say why: the person decides from it":
+        "dis pourquoi : c'est ce qui permet de décider",
+    "the reason looks like it holds a secret":
+        "la raison semble contenir un secret",
+    "no folder {folder}":
+        "pas de dossier {folder}",
+    "{count} commands wait already: the person has to look at them first":
+        "{count} commandes attendent déjà : la personne doit d'abord les regarder",
+    "no proposed command {id}":
+        "pas de commande proposée {id}",
+    "waits":
+        "attend",
+    "WAITING FOR YOU":
+        "T'ATTENDENT",
+    "written for {shell}: read it before running it here":
+        "écrite pour {shell} : relis-la avant de la lancer ici",
+    "queue read {ago} ago":
+        "file lue il y a {ago}",
+    "the commands that wait for you: proposed by agents, or in the Brain's queue":
+        "les commandes qui t'attendent : proposées par des agents, ou dans la file du Brain",
+    "also the proposals already taken or refused, and the whole queue":
+        "aussi les propositions déjà prises ou refusées, et toute la file",
+    "read the Brain's queue now":
+        "lit la file du Brain maintenant",
+    "take a proposed command away; the agent can read that you refused it":
+        "retire une commande proposée ; l'agent peut lire que tu l'as refusée",
+    "put back a proposed command you took or refused":
+        "remet une commande proposée que tu as prise ou refusée",
+    "leave a command in Ctrl+G for the person to run, with its reason (for agents)":
+        "laisse dans Ctrl+G une commande à lancer par la personne, avec sa raison (pour les agents)",
+    "one line, in the language of the person's shell":
+        "une ligne, dans la langue du shell de la personne",
+    "the reason, in a few words: the person decides from it":
+        "la raison, en quelques mots : c'est ce qui permet de décider",
+    "the shell it is written for (default: the person's)":
+        "le shell pour lequel elle est écrite (par défaut : celui de la personne)",
+    "where it must run (default: here)":
+        "où elle doit tourner (par défaut : ici)",
+    "who proposes it (default: the agent, when it says its name)":
+        "qui la propose (par défaut : l'agent, quand il dit son nom)",
 }
