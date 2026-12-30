@@ -4,6 +4,14 @@ The version lives in `src/shell_hub/__init__.py` and goes up with every change m
 can see, so that `hub --version` tells which one is installed. Entries are gathered from `changes/` by
 `python tools/release.py <version>`.
 
+## 0.10.0 (2026-12-30)
+
+- A new terminal no longer starts the hub: `hub init` writes the scripts of Ctrl+G and Ctrl+O in `~/.hub/shell`, and the
+  profile reads them there. Run `hub init`, then replace the line of your profile by the one it shows; `hub doctor` says
+  when a profile still has the slower line, which goes on working. After an upgrade, the first Ctrl+G or Ctrl+O brings
+  the scripts up to date.
+- Every command starts faster: the hub loads the command you name, no longer all of them.
+
 ## 0.9.0 (2026-12-29)
 
 - A session goes on recording its commands for `hub output` when a busy disk, or another session, holds the file of the
