@@ -5,7 +5,11 @@ They are kept in `~/.hub/marks.yaml`, so that `hub sync` takes them to the other
 
 from __future__ import annotations
 
+from .groups import Group
+from .messages import t
 from .store import Recipe, read_favourites, read_marks, write_marks
+
+SHOWN = 8  # in the picker before anything is typed; the others are among the recipes
 
 
 def _write(kept: list[str]) -> None:
@@ -33,3 +37,9 @@ def ordered(recipes: list[Recipe]) -> list[Recipe]:
     """The favourites among these recipes, the first pinned first."""
     place = {key: i for i, key in enumerate(read_favourites())}
     return sorted((r for r in recipes if r.mark_key in place), key=lambda r: place[r.mark_key])
+
+
+def groups(shell: str, recipes: list[Recipe]) -> list[Group]:
+    """What the picker shows above the recipes."""
+    found = ordered(recipes)
+    return [Group(t("FAVOURITES"), found, shown=SHOWN)] if found else []

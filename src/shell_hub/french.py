@@ -205,7 +205,8 @@ FRENCH = {
     "translator": "traducteur",
     "picks recorded": "choix enregistrés",
     # Constants: the help line of the picker, the head of the file hub edit opens
-    "↑↓ move · Enter choose · Ctrl+Y copy · Tab details · Esc cancel": "↑↓ déplacer · Entrée choisir · Ctrl+Y copier · Tab détails · Échap annuler",
+    "↑↓ move · Enter choose · Ctrl+F favourite · Ctrl+Y copy · Tab details · Esc cancel":
+        "↑↓ déplacer · Entrée choisir · Ctrl+F favori · Ctrl+Y copier · Tab détails · Échap annuler",
     "hub: copied to the clipboard: {command}": "hub : copié dans le presse-papiers : {command}",
     "hub: no program to reach the clipboard here; the command goes on the line instead":
         "hub : aucun programme pour atteindre le presse-papiers ici ; la commande va sur la ligne",
@@ -718,6 +719,8 @@ FRENCH = {
     "syntax not checked: no reader for {shell} here": "syntaxe non contrôlée : rien ici ne sait lire {shell}",
     "careful: this command {effects}": "attention : cette commande {effects}",
     # fav, script
+    "FAVOURITES": "FAVORIS",
+    "({count} steps)": "({count} étapes)",
     "pin recipes and scripts at the top of the picker; alone, list your favourites":
         "épingle des recettes et des scripts en tête du choix ; seule, liste tes favoris",
     "no longer a favourite": "retire des favoris",

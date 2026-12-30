@@ -57,7 +57,8 @@ Ctrl+G opens the picker. What is already typed on the line is the search. `hub` 
 replaces the line with the command: you are the one who presses Enter.
 
 The list is `fzf` when it is installed, and a built-in picker otherwise: it narrows while you type, the arrows move,
-Enter chooses, Esc cancels and Tab shows the details. `✓` marks a recipe checked in this shell, `!` a command that
+Enter chooses, Esc cancels and Tab shows the details. Ctrl+F pins the selected recipe, or takes it off: favourites,
+marked `★`, stay at the top in the order you pinned them; with `fzf`, use `hub fav <id>`. `✓` marks a recipe checked in this shell, `!` a command that
 deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its place.
 
 ## Commands

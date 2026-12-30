@@ -57,7 +57,8 @@ Ctrl+G ouvre le choix. Ce qui est déjà tapé sur la ligne sert de recherche. `
 paramètres, puis remplace la ligne par la commande : c'est toi qui appuies sur Entrée.
 
 La liste est celle de `fzf` s'il est installé, sinon un sélecteur intégré : elle se réduit pendant que tu tapes, les
-flèches déplacent, Entrée choisit, Échap annule et Tab montre les détails. `✓` marque une recette vérifiée dans ce
+flèches déplacent, Entrée choisit, Échap annule et Tab montre les détails. Ctrl+F épingle la recette choisie, ou la
+retire : les favoris, marqués `★`, restent en tête, dans l'ordre où tu les as épinglés ; avec `fzf`, c'est `hub fav <id>`. `✓` marque une recette vérifiée dans ce
 shell, `!` une commande qui supprime ou écrase. Dans Git Bash sans `fzf`, une liste numérotée la remplace. Si rien ne
 se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 

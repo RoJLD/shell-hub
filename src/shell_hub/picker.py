@@ -16,13 +16,14 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from .groups import Entry, Group
+from . import favourites
+from .groups import Entry, Group, replaced
 from .messages import t
 from .search import rank
 from .store import PROJECT, Recipe
 
 ROWS = 10
-HELP = "↑↓ move · Enter choose · Ctrl+Y copy · Tab details · Esc cancel"
+HELP = "↑↓ move · Enter choose · Ctrl+F favourite · Ctrl+Y copy · Tab details · Esc cancel"
 
 
 class Unavailable(Exception):
@@ -98,6 +99,14 @@ class Picker:
                 group.entries = [e for e in group.entries if e is not current]
             self.regroup(self.groups)
 
+    def _pin(self) -> None:
+        """Pin the selected recipe, or no longer."""
+        current = self.current()
+        if current is None or isinstance(current, Entry):
+            return
+        (favourites.unpin if current.favourite else favourites.pin)(current)
+        self.regroup(replaced(self.groups, "favourites", favourites.groups(self.shell, self.recipes)))
+
     def current(self) -> Recipe | None:
         return self.matches[self.selected] if self.matches else None
 
@@ -120,6 +129,8 @@ class Picker:
         elif name == "ctrl-u":
             self.query = ""
             self._search(first=True)
+        elif name == "ctrl-f":
+            self._pin()
         elif name == "ctrl-x":
             self._refuse()
         elif len(name) == 1 and name.isprintable():
@@ -144,7 +155,10 @@ def label(recipe: Recipe, shell: str) -> str:
     if isinstance(recipe, Entry):
         return f"{marks(recipe, shell)} {recipe.intent}{origin(recipe)}"
     tags = "  " + " ".join(f"#{tag}" for tag in recipe.tags) if recipe.tags else ""
-    return f"{marks(recipe, shell)} {recipe.intent}  [{recipe.id}]{origin(recipe)}{tags}"
+    star = "★ " if recipe.favourite else ""
+    count = len(recipe.steps_for(shell))
+    steps = "  " + t("({count} steps)", count=count) if count else ""
+    return f"{marks(recipe, shell)} {star}{recipe.intent}{steps}  [{recipe.id}]{origin(recipe)}{tags}"
 
 
 def _cut(text: str, width: int) -> str:
@@ -176,8 +190,7 @@ def frame(picker: Picker, width: int = 100, rows: int | None = None) -> list[str
     if current is None:
         lines += [_cut(t("  nothing matches: erase a word, or Esc"), width), "", ""]
     else:
-        found = current.variant_for(picker.shell)
-        lines.append(_cut(f"  {found[1] if found else ''}", width))
+        lines.append(_cut(f"  {current.preview(picker.shell)}", width))
         if isinstance(current, Entry):
             lines.append(_cut("  " + " · ".join(filter(None, (
                 current.who, current.reason, t("deletes or overwrites") if current.danger else "",
@@ -196,7 +209,8 @@ def frame(picker: Picker, width: int = 100, rows: int | None = None) -> list[str
 # --- keys -------------------------------------------------------------------------------------------------------
 
 _CONTROL = {"\r": "enter", "\n": "enter", "\x1b": "escape", "\x03": "ctrl-c", "\x07": "ctrl-g", "\t": "tab",
-            "\x7f": "backspace", "\x08": "backspace", "\x15": "ctrl-u", "\x19": "ctrl-y", "\x18": "ctrl-x", "\x10": "up", "\x0e": "down"}
+            "\x7f": "backspace", "\x08": "backspace", "\x15": "ctrl-u", "\x19": "ctrl-y", "\x18": "ctrl-x",
+            "\x06": "ctrl-f", "\x10": "up", "\x0e": "down"}
 _CSI = {"A": "up", "B": "down"}
 _WINDOWS = {"H": "up", "P": "down"}
 
