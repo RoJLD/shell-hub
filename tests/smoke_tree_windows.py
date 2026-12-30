@@ -143,7 +143,7 @@ def go(shell, place, pictures):
         press(side, 0x28)  # down, to the folder
         press(side, 0x0D, "\r")
         wanted = f"> cd '{top / 'far away'}'"
-        console.until("Enter there puts the cd on the line, by itself", lambda text, rows: rows[-1].endswith(wanted))
+        console.until("Enter there puts the cd on the line, by itself", lambda text, rows: text.rstrip().endswith(wanted))
         time.sleep(1)
         if "far away ◂" in screen(side):
             raise SystemExit("  FAILED  the cd ran by itself")
@@ -160,7 +160,7 @@ def go(shell, place, pictures):
             raise SystemExit("\n".join(console.rows()) + "\n  FAILED  the line was touched")
         console.send("\x14")
         console.until("Ctrl+T adds the path to it",
-                      lambda text, rows: rows[-1].endswith(f"> echo got='{top / 'file.txt'}'"))
+                      lambda text, rows: text.rstrip().endswith(f"> echo got='{top / 'file.txt'}'"))
         console.send("\x14")
         wait("Ctrl+T closes the pane", lambda: not pane.alive(side) and not link.folder.exists())
 
