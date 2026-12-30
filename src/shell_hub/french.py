@@ -846,6 +846,34 @@ FRENCH = {
     "close the window of a session, which goes on": "ferme la fenêtre d'une session, qui continue",
     "default: the session you are in": "par défaut : la session où tu es",
     "give a session another name": "donne un autre nom à une session",
+    "the item of the Brain it is for; default: the one the git branch names":
+        "l'item du Brain auquel elle sert ; par défaut : celui que nomme la branche git",
+    "the item of the Brain a session is for, and what waits for you on it":
+        "l'item du Brain auquel sert une session, et ce qui t'attend dessus",
+    "choose the item: its id, or brain:PROJECT:ID": "choisit l'item : son identifiant, ou brain:PROJET:ID",
+    "forget the choice: the git branch says it again": "oublie ce choix : la branche git le dit de nouveau",
+    "({count} waiting for you)": "({count} en attente de toi)",
+    "{name} was opened by an older hub: close it and open it again to give it an item":
+        "{name} a été ouverte par un hub plus ancien : ferme-la et rouvre-la pour lui donner un item",
+    "chosen for this session": "choisi pour cette session",
+    "named by the git branch": "nommé par la branche git",
+    "not found in the Brain": "introuvable dans le Brain",
+    "nothing waits for you on it": "rien ne t'attend dessus",
+    "waiting for you:": "ce qui t'attend :",
+    "to decide": "à décider",
+    "to do": "à faire",
+    "to allow": "à autoriser",
+    "recommended: {option}": "recommandé : {option}",
+    "you are in no session: give its name": "tu n'es dans aucune session : donne son nom",
+    "no item: neither chosen nor named by the git branch; to choose one: hub sessions lot {name} --set ITEM":
+        "aucun item : ni choisi, ni nommé par la branche git ; pour en choisir un : hub sessions lot {name} --set ITEM",
+    "--lot needs a session that the hub holds: on Windows only":
+        "--lot demande une session tenue par le hub : sous Windows seulement",
+    "{said!r} is not an item of the Brain: give its id, such as wi-paint-door":
+        "{said!r} n'est pas un item du Brain : donne son identifiant, comme wi-paint-door",
+    "the Brain is not read while HUB_BRAIN is off": "le Brain n'est pas lu tant que HUB_BRAIN vaut off",
+    "no item {item} in the Brain's projects on this computer":
+        "aucun item {item} dans les projets du Brain sur cet ordinateur",
     "end sessions, with the programs that run in them": "arrête des sessions, avec les programmes qui y tournent",
     "a session named after this folder, in the shell you are in":
         "une session au nom de ce dossier, dans le shell où tu es",

@@ -2,11 +2,10 @@
 
 # Work board (generated from the graph)
 
-108 work items: doing 2, todo 15, blocked 1, done 89, dropped 1. Startable now: 14. Cannot proceed: 2.
+108 work items: doing 2, todo 12, blocked 1, done 92, dropped 1. Startable now: 11. Cannot proceed: 2.
 
 ## Startable now
 
-- [ ] wi-agent-session-log — A log of what an agent ran in a session (ms-j4-cockpit-and-agents)
 - [ ] wi-attach-to-wave — Attach a kernel session to a Wave Terminal block (ms-j3-session-kernel)
 - [ ] wi-choose-g4-server — Choose the server of gate G4 (ms-j4-cockpit-and-agents)
 - [ ] wi-cockpit-shows-all-sessions — The cockpit shows every session of the Windows machine and of one server (gate G4) (ms-j4-cockpit-and-agents)
@@ -14,9 +13,7 @@
 - [ ] wi-compiled-hub — Rewrite the hub in a compiled language (Go or Rust) (ms-j1-command-memory)
 - [ ] wi-install-for-others — Documentation and install for other users of the Brain, version 1.0 (ms-j5-opening)
 - [ ] wi-layouts-by-project — Layouts kept as files: a project reopens its sessions and commands (ms-j5-opening)
-- [ ] wi-mcp-server — An MCP server so that an agent opens and reads a session in the open (ms-j4-cockpit-and-agents)
 - [ ] wi-measure-one-month — Measure 30 days of use with hub stats and decide G1 (ms-j1-command-memory)
-- [ ] wi-session-to-lot — Link a session to a lot of the Brain and show its pending decisions (ms-j4-cockpit-and-agents)
 - [ ] wi-several-machines — One view over several machines (ms-j5-opening)
 - [ ] wi-share-recipes — Share recipes between users of the Brain (ms-j5-opening)
 - [ ] wi-two-weeks-no-lost-session — Two weeks of daily use without a lost session (gate G3) (ms-j3-session-kernel)
@@ -135,17 +132,17 @@ Items: 11 (done 8, dropped 1, todo 2). Critical path: wi-attach-to-wave.
 ## ms-j4-cockpit-and-agents — J4 Cockpit and agents (July to December 2027) [pending]
 
 Trigger: G4: the cockpit shows every session of the Windows machine and of one server, with its lot
-Items: 10 (done 5, todo 5). Critical path: wi-agent-session-log.
+Items: 10 (done 8, todo 2). Critical path: wi-choose-g4-server.
 
-- [ ] wi-agent-session-log — A log of what an agent ran in a session  ← startable
 - [ ] wi-choose-g4-server — Choose the server of gate G4  ← startable
 - [ ] wi-cockpit-shows-all-sessions — The cockpit shows every session of the Windows machine and of one server (gate G4)  ← startable
-- [ ] wi-mcp-server — An MCP server so that an agent opens and reads a session in the open  ← startable
-- [ ] wi-session-to-lot — Link a session to a lot of the Brain and show its pending decisions  ← startable
+- [x] wi-agent-session-log — A log of what an agent ran in a session
 - [x] wi-agent-states — Show the state of coding agents' sessions: working, blocked, done
 - [x] wi-agent-waiting-notice — Notify when an agent waits for an answer
 - [x] wi-brick-or-separate-tool — Decide: a brick of the Brain or a separate tool
 - [x] wi-cockpit-panel — A sessions panel in the Brain's cockpit
+- [x] wi-mcp-server — An MCP server so that an agent opens and reads a session in the open
+- [x] wi-session-to-lot — Link a session to a lot of the Brain and show its pending decisions
 - [x] wi-ssh-and-tmux — SSH sessions, attached to tmux or Zellij when the server has them
 
 ## ms-j5-opening — J5 Opening (2028) [pending]

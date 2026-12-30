@@ -9,7 +9,7 @@
 | ms-j1-command-memory — J1 Command memory (to 2027-01-31) | pending | 69/72 | G1: over 30 days, hub stats shows at least one pick a day on average and 20 recipes added; otherwise the project stops |
 | ms-j2-wave-and-brain — J2 Wave and Brain (February and March 2027) | pending | 7/10 | G2: a one-week ConPTY prototype keeps a PowerShell session alive, window closed then reopened |
 | ms-j3-session-kernel — J3 Session kernel (April to June 2027) | pending | 8/11 | G3: two weeks of daily use without a lost session |
-| ms-j4-cockpit-and-agents — J4 Cockpit and agents (July to December 2027) | pending | 5/10 | G4: the cockpit shows every session of the Windows machine and of one server, with its lot |
+| ms-j4-cockpit-and-agents — J4 Cockpit and agents (July to December 2027) | pending | 8/10 | G4: the cockpit shows every session of the Windows machine and of one server, with its lot |
 | ms-j5-opening — J5 Opening (2028) | pending | 0/5 | version 1.0 is installed by a user of the Brain other than the owner |
 
 ## ms-j1-command-memory — J1 Command memory (to 2027-01-31) [pending]
@@ -132,19 +132,19 @@ Moved by its items (part_of):
 ## ms-j4-cockpit-and-agents — J4 Cockpit and agents (July to December 2027) [pending]
 
 Trigger: G4: the cockpit shows every session of the Windows machine and of one server, with its lot
-Items: 10 (done 5, todo 5). Critical path: wi-agent-session-log.
+Items: 10 (done 8, todo 2). Critical path: wi-choose-g4-server.
 
 Moved by its items (part_of):
 
-- [ ] wi-agent-session-log — A log of what an agent ran in a session
 - [ ] wi-choose-g4-server — Choose the server of gate G4
 - [ ] wi-cockpit-shows-all-sessions — The cockpit shows every session of the Windows machine and of one server (gate G4)
-- [ ] wi-mcp-server — An MCP server so that an agent opens and reads a session in the open
-- [ ] wi-session-to-lot — Link a session to a lot of the Brain and show its pending decisions
+- [x] wi-agent-session-log — A log of what an agent ran in a session
 - [x] wi-agent-states — Show the state of coding agents' sessions: working, blocked, done
 - [x] wi-agent-waiting-notice — Notify when an agent waits for an answer
 - [x] wi-brick-or-separate-tool — Decide: a brick of the Brain or a separate tool
 - [x] wi-cockpit-panel — A sessions panel in the Brain's cockpit
+- [x] wi-mcp-server — An MCP server so that an agent opens and reads a session in the open
+- [x] wi-session-to-lot — Link a session to a lot of the Brain and show its pending decisions
 - [x] wi-ssh-and-tmux — SSH sessions, attached to tmux or Zellij when the server has them
 
 ## ms-j5-opening — J5 Opening (2028) [pending]

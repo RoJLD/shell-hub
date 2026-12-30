@@ -94,7 +94,7 @@ def test_the_sessions_for_another_program(sessions):
     assert torn["name"] == "torn" and torn["state"] == "error" and "torn.json" in torn["problem"]
     held = state(sessions)
     assert work == {"name": "work", "state": "open", "problem": "", "shell": "powershell", "folder": held["folder"],
-                    "host": "", "started": held["started"], "agent": ""}
+                    "host": "", "started": held["started"], "agent": "", "lot": None}
     assert held["key"] not in done.stdout and held["address"] not in done.stdout
     first.close()
     wait_until(lambda: json.loads(hub("list", "--json").stdout)[1]["state"] == "waiting")
@@ -551,6 +551,24 @@ def test_rename_detach_and_close(sessions):
     assert listed().startswith("no session")
     first.close()
     other.close()
+
+
+def test_a_running_session_is_given_an_item(sessions, tmp_path, monkeypatch):
+    nodes = tmp_path / "mine" / "notes" / "graph" / "nodes"
+    nodes.mkdir(parents=True)
+    (nodes / "work.yaml").write_text("- {id: wi-paint-door, type: WorkItem, status: doing, title: Paint}\n"
+                                     "- {id: wi-sweep, type: WorkItem, status: todo, title: Sweep}\n", encoding="utf-8")
+    monkeypatch.delenv("HUB_BRAIN", raising=False)
+    monkeypatch.setenv("BRAIN_PERSONAL", str(tmp_path / "mine"))
+    first = Terminal([*HUB, "open", "work", "--shell", POWERSHELL, "--lot", "wi-paint-door"])
+    first.wait_for("PS ")
+    assert state(sessions)["lot"] == "brain:mine:wi-paint-door"
+    done = hub("lot", "work", "--set", "wi-sweep")
+    assert done.returncode == 0 and "Sweep" in done.stdout, done.stderr
+    first.type("cd C:\\Windows\r")  # the session writes its file again, and keeps the item
+    wait_until(lambda: state(sessions)["folder"] == "C:\\Windows")
+    assert state(sessions)["lot"] == "brain:mine:wi-sweep"
+    first.close()
 
 
 def test_a_stopped_session_is_renamed_and_forgotten(sessions):

@@ -13,8 +13,8 @@
    props: {lot: "I", ref: "I6", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
 - {id: wi-mcp-server, type: WorkItem, status: done, title: "An MCP server so that an agent opens and reads a session in the open",
    props: {lot: "I", ref: "I7", priority_proposed: P3, done: "2026-12-30"}}
-- {id: wi-session-to-lot, type: WorkItem, status: todo, title: "Link a session to a lot of the Brain and show its pending decisions",
-   props: {lot: "I", ref: "I8", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-session-to-lot, type: WorkItem, status: done, title: "Link a session to a lot of the Brain and show its pending decisions",
+   props: {lot: "I", ref: "I8", priority_proposed: P3, done: "2026-12-30"}}
 - {id: wi-agent-session-log, type: WorkItem, status: done, title: "A log of what an agent ran in a session",
    props: {lot: "I", ref: "I9", priority_proposed: P3, done: "2026-12-30"}}
 - {id: wi-cockpit-shows-all-sessions, type: WorkItem, status: todo, title: "The cockpit shows every session of the Windows machine and of one server (gate G4)",
