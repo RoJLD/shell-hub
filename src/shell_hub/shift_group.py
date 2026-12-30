@@ -6,17 +6,18 @@ from . import shift
 from .errors import StoreError
 from .groups import Entry, Group
 from .messages import t
+from .store import Recipe
 
 
-def _entry(intent: str, reason: str, who: str = "") -> Entry:
+def _entry(intent: str, reason: str, who: str = "", command: str = "hub shift next") -> Entry:
     from .commands.shift import advance, given
 
     # Its command is known only once the person said that the proof of the last one is there.
-    return Entry(id="shift-next", intent=intent, variants={"any": "hub shift next"}, reason=reason, who=who, ask=advance,
-                 on_pick=given)
+    return Entry(id="shift-next", intent=intent, variants={"any": command}, reason=reason, who=who, literal=True,
+                 ask=advance, on_pick=given)
 
 
-def groups(shell: str) -> list[Group]:
+def groups(shell: str, recipes: list[Recipe]) -> list[Group]:
     if not shift.is_open():
         return []
     try:
@@ -32,4 +33,5 @@ def groups(shell: str) -> list[Group]:
         return [Group(title, [_entry(t("Stopped at {step}", step=step.title), t("hub shift retry takes it again"), step.who)])]
     proof = t("expected: {proof}", proof=run.expected) if run.expected else ""
     intent = t("Is the proof of {step} there?", step=step.title + part) if run.given else step.title + part
-    return [Group(title, [_entry(intent, proof, step.who)], selected=True)]
+    shown = run.what.text if run.what and not run.given else "hub shift next"
+    return [Group(title, [_entry(intent, proof, step.who, shown)], selected=True)]
