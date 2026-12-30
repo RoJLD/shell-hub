@@ -54,7 +54,7 @@ def test_the_pane_opens_follows_places_and_closes(shell, hub_home, tmp_path):
     tmux("new-session", "-d", "-s", "t", "-x", "140", "-y", "30", *SHELLS[shell])
     try:
         main = tmux.panes()[0]
-        tmux.until(lambda: ("PS " if shell == "pwsh" else "ready> " if shell == "bash" else "%") in tmux.text(main), 60)
+        tmux.until(lambda: ("PS " if shell == "pwsh" else "ready> ") in tmux.text(main), 60)
         script = "$env:HUB_HOME/shell/tree.ps1" if shell == "pwsh" else f"$HUB_HOME/shell/tree.{shell}"
         tmux("send-keys", "-t", main, f'. "{script}"; echo loa"ded"', "Enter")
         tmux.until(lambda: "\nloaded" in tmux.text(main))
