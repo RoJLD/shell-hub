@@ -95,6 +95,7 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub go [words]` | Chooses a folder with yazi and zoxide, then prints the `cd` that goes there; `hub go --init pwsh` (or `bash`, `zsh`) prints the script that puts it on Ctrl+O |
 | `hub sessions` | On Windows, shells that go on when their window is closed, found again in their folder after a restart, each with the item of the Brain it is for; from any system, with `--ssh`, sessions in the tmux or Zellij of a server ([in French](docs/sessions.md)) |
 | `hub agents` | The Claude Code agents of this computer: which one works, which one waits for you; `--watch` notifies ([in French](docs/agents.md)) |
+| `hub waiting` | The commands that wait for you, also at the top of Ctrl+G: proposed by your agents (`hub propose`) or in the Brain's queue ([in French](docs/agents.md#les-commandes-qui-tattendent)) |
 | `hub agent-log on` | Also keeps what Claude Code runs by itself; `hub output --agents` shows it ([in French](docs/agents.md#savoir-ce-quun-agent-a-lancé)) |
 | `hub wave` | Prints a button for Wave Terminal that opens the picker in a new terminal |
 | `hub keys vscode` | Prints the shortcut that gives Ctrl+G back to the shell in the terminal of VS Code; `hub keys windows-terminal` prints a key that opens the picker in a new tab |

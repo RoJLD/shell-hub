@@ -54,7 +54,8 @@ class Picker:
             self._part(t("RECIPES") if any(isinstance(e, Entry) for g in self.groups for e in g.entries) else "", recipes)
             for group in self.groups:  # those that are recipes are found above
                 entries: list[Recipe] = [e for e in group.entries if isinstance(e, Entry)]
-                self._part(group.title, rank(self.query, entries, self.shell))
+                order = {e.id: -number for number, e in enumerate(entries)}  # ties keep the order of the group
+                self._part(group.title, rank(self.query, entries, self.shell, order))
         else:
             for group in self.groups:
                 self._part(group.heading(), group.entries[:group.shown])
