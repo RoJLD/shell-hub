@@ -8,7 +8,9 @@ Everything is written in a temporary folder. A window opens on the screen for a 
 from __future__ import annotations
 
 import ctypes
+import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -73,9 +75,26 @@ def screen(pid):
 def edges_of_window(pid):
     def work(handle):
         edges = wintypes.RECT()
-        user32.GetWindowRect(wintypes.HANDLE(kernel32.GetConsoleWindow()), ctypes.byref(edges))
+        window = wintypes.HANDLE(kernel32.GetConsoleWindow())
+        if not user32.GetWindowRect(window, ctypes.byref(edges)):
+            print(f"      window {window}: {ctypes.WinError(ctypes.get_last_error())}")
         return edges.left, edges.top, edges.right, edges.bottom
     return in_console_of(pid, "CONOUT$", work)
+
+
+def windows():
+    found = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def one(window, _):
+        name = ctypes.create_unicode_buffer(256)
+        user32.GetClassNameW(wintypes.HWND(window), name, 256)
+        if "onsole" in name.value or "CASCADIA" in name.value:
+            found.append((window, name.value, user32.IsWindowVisible(wintypes.HWND(window))))
+        return True
+
+    user32.EnumWindows(one, 0)
+    return found
 
 
 def wait(what, holds, seconds=30.0, show=lambda: ""):
@@ -130,10 +149,13 @@ def main():
         wait("it shows the folder and what git sees as changed",
              lambda: "file.txt M" in screen(side) and "far away" in screen(side), show=lambda: screen(side))
         left, top_edge, right, bottom = edges_of_window(side)
+        print(f"      terminal: {json.loads(link.read('pane.json'))['place']}, wt: {shutil.which('wt')}")
+        for number, name, seen in windows():
+            print(f"      {number:>8} {name} {'seen' if seen else 'hidden'}")
+        picture(pictures and pictures / f"{shell}.png")
         print(f"      window: {left},{top_edge} to {right},{bottom}")
         if right - left != pane.WIDTH:
             raise SystemExit("  FAILED  the window has the width of a pane")
-        picture(pictures and pictures / f"{shell}.png")
 
         press(side, 0x28)  # down, to the folder
         press(side, 0x0D, "\r")
