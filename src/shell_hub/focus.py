@@ -77,9 +77,8 @@ def current(now: float | None = None) -> Task | None:
     else:
         return None
     snapshot, _ = _read("snapshot.json")
-    wanted, refs = lease.get("task_id"), snapshot.get("refs")
-    tasks = snapshot.get("tasks") if isinstance(snapshot.get("tasks"), list) else []
-    task = next((x for x in tasks if isinstance(x, dict) and x.get("task_id") == wanted), {})
+    wanted, refs, tasks = lease.get("task_id"), snapshot.get("refs"), snapshot.get("tasks")
+    task: dict = next((x for x in (tasks if isinstance(tasks, list) else []) if isinstance(x, dict) and x.get("task_id") == wanted), {})
     ref = _clean(task.get("external_ref") or (refs.get(wanted) if isinstance(refs, dict) else ""))
     title = _clean(task.get("title")) or ref.rpartition(":")[2]
     if not title:  # a deck of cards, a show: the connector keeps no name for it in these files

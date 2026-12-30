@@ -113,10 +113,11 @@ def _text(raw: bytes, path: Path) -> str:
         raise StoreError(t("{file}: not UTF-8 text", file=path)) from None
 
 
-def _beside(folder: Path, entry: object) -> tuple[Path, bytes]:
+def _beside(folder: Path, said: object) -> tuple[Path, bytes]:
     """The file a `{file, sha256}` names, its hash checked. Only a relative path is opened: a network path alone would
     send the machine's credentials to the host it names."""
-    name = str(entry.get("file") or "") if isinstance(entry, dict) else ""
+    entry = said if isinstance(said, dict) else {}
+    name = str(entry.get("file") or "")
     if not name or re.match(r"[/\\]|[A-Za-z]:", name) or not name.isprintable():
         raise StoreError(t("a file of the shift has no relative path: {name}", name=ascii(name)))
     path = folder / name
@@ -137,7 +138,8 @@ def _block_id(heading: str, word: str) -> str:
     rest = rest.strip()
     if first.casefold() != word.casefold() or not rest:
         return ""
-    return _slug(f"{first} {rest[:_LABEL_END.search(rest).start()]}")
+    end = _LABEL_END.search(rest)
+    return _slug(f"{first} {rest[:end.start() if end else None]}")
 
 
 @dataclass
