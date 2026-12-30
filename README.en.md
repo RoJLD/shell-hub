@@ -92,6 +92,7 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub mcp` | On Windows, lets an agent work in a session you watch: `claude mcp add --scope user hub -- hub mcp` ([in French](docs/agents.md#donner-une-session-à-un-agent)) |
 | `hub output refused` | Finds a command of your sessions by what it wrote, with its exit code; see [the page in French](docs/sorties.md) |
 | `hub go [words]` | Chooses a folder with yazi and zoxide, then prints the `cd` that goes there; `hub go --init pwsh` (or `bash`, `zsh`) prints the script that puts it on Ctrl+O |
+| `hub tree` | Shows the folders as a tree, with what git sees as changed; `hub tree --init pwsh` (or `bash`, `zsh`) prints the script that puts it on Ctrl+T, in a pane beside the terminal that places the chosen `cd` or path on the line |
 | `hub sessions` | On Windows, shells that go on when their window is closed, found again in their folder after a restart, each with the item of the Brain it is for; from any system, with `--ssh`, sessions in the tmux or Zellij of a server ([in French](docs/sessions.md)) |
 | `hub agents` | The Claude Code agents of this computer: which one works, which one waits for you; `--watch` notifies ([in French](docs/agents.md)) |
 | `hub agent-log on` | Also keeps what Claude Code runs by itself; `hub output --agents` shows it ([in French](docs/agents.md#savoir-ce-quun-agent-a-lancé)) |

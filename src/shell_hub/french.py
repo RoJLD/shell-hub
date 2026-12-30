@@ -335,6 +335,29 @@ FRENCH = {
     "{count} more need a program not found here ({tools}): --all shows them":
         "{count} autres demandent un programme absent d'ici ({tools}) : --all les montre",
     "(no spelling for {shell})": "(pas d'écriture pour {shell})",
+    # tree and its pane
+    "the folders as a tree, with what git sees as changed; on Ctrl+T, in a pane beside":
+        "les dossiers en arborescence, avec ce que git voit modifié ; sur Ctrl+T, dans un volet à côté",
+    "where to start (default: this folder)": "où commencer (par défaut : ce dossier)",
+    "draw it in this terminal, as without the key": "la dessine dans ce terminal, comme sans la touche",
+    "print the script that puts this on Ctrl+T": "imprime le script qui met cela sur Ctrl+T",
+    "{folder} is not a folder": "{folder} n'est pas un dossier",
+    "no way to open a pane from this terminal: run `hub tree --here` in another one beside it, or use tmux":
+        "aucun moyen d'ouvrir un volet depuis ce terminal : lance `hub tree --here` dans un autre à côté, "
+        "ou sers-toi de tmux",
+    "the pane did not open: {exc}": "le volet ne s'est pas ouvert : {exc}",
+    "the tree cannot be drawn in this terminal: {exc}":
+        "l'arborescence ne peut pas s'afficher dans ce terminal : {exc}",
+    "this name holds characters a terminal would obey": "ce nom contient des caractères qu'un terminal exécuterait",
+    "copied: {text}": "copié : {text}",
+    "no clipboard here: {text}": "pas de presse-papiers ici : {text}",
+    "Ctrl+T in the terminal puts it\non the line": "Ctrl+T dans le terminal\nl'écrit sur la ligne",
+    "↑↓ ←→ move · Enter to the line": "↑↓ ←→ bouger · Entrée choisir",
+    "m changed only · q close": "m modifiés seuls · q fermer",
+    "{count} changed": "{count} modifiés",
+    "nothing changed": "rien de modifié",
+    "not a git repo": "pas un dépôt git",
+    "changed only": "modifiés seuls",
     # go
     "yazi cannot open in the window of Git Bash: use Git Bash in Windows Terminal":
         "yazi ne peut pas s'ouvrir dans la fenêtre de Git Bash : utilise Git Bash dans Windows Terminal",

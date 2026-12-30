@@ -10,3 +10,4 @@
 - {from: wi-conpty-prototype, to: ms-j2-wave-and-brain, type: part_of}
 - {from: wi-kernel-language, to: ms-j2-wave-and-brain, type: part_of}
 - {from: wi-kernel-language, to: wi-conpty-prototype, type: depends_on}
+- {from: wi-tree-pane, to: ms-j2-wave-and-brain, type: part_of}

@@ -1,6 +1,7 @@
 # Dossiers et Wave Terminal
 
 - [Aller dans un dossier avec Ctrl+O](#aller-dans-un-dossier-avec-ctrlo)
+- [L'arborescence à côté du terminal, avec Ctrl+T](#larborescence-à-côté-du-terminal-avec-ctrlt)
 - [Un bouton dans Wave Terminal](#un-bouton-dans-wave-terminal)
 - [Une touche dans Windows Terminal](#une-touche-dans-windows-terminal)
 
@@ -47,6 +48,56 @@ historique. Pour qu'il retienne ensuite les nouveaux, il lui faut sa propre lign
 **Je veux une autre touche.** Ajoute une ligne après celle du hub, ici pour Ctrl+B :
 `Set-PSReadLineKeyHandler -Chord 'Ctrl+b' -ScriptBlock { Invoke-HubGo }` dans PowerShell, `bind -x '"\C-b": __hub_go'`
 dans bash, `bindkey '^B' __hub_go` dans zsh. Évite Alt : Wave Terminal garde la plupart de ces touches pour lui.
+
+## L'arborescence à côté du terminal, avec Ctrl+T
+
+Ctrl+T ouvre un volet qui montre les dossiers en arborescence et ce que git y voit modifié. Encore Ctrl+T le ferme.
+Il ne demande aucun autre programme ; sans git, les marques manquent.
+
+```
+▾ site •
+  ▸ docs
+  ▾ src ◂ •
+      app.py M
+      notes.txt ?
+    zeta.txt
+2 modifiés
+```
+
+Une ligne dans le profil, après celle de Ctrl+G (`hub init` écrit ces fichiers) :
+
+| Shell | Ligne à ajouter | Fichier |
+| --- | --- | --- |
+| PowerShell 5.1 et 7 | `. "$HOME/.hub/shell/tree.ps1"` | `$PROFILE` |
+| bash (Git Bash, WSL, Linux) | `. ~/.hub/shell/tree.bash` | `~/.bashrc` |
+| zsh | `. ~/.hub/shell/tree.zsh` | `~/.zshrc` |
+
+| Dans le volet | Effet |
+| --- | --- |
+| ↑ ↓, Page, Début, Fin | Déplacent |
+| → | Ouvre un dossier, puis y entre |
+| ← | Ferme un dossier, puis remonte ; tout en haut, montre le dossier au-dessus |
+| Entrée | Écrit sur la ligne du terminal : le `cd` d'un dossier, ou le chemin d'un fichier. Rien n'est lancé |
+| `m` | Ne montre que ce qui est modifié, et de nouveau tout |
+| `q`, Échap, Ctrl+T | Ferme le volet |
+
+- **Les marques.** `M` modifié, `A` ajouté, `D` supprimé, `?` nouveau pour git, `!` en conflit. `•` : un changement se
+  trouve plus bas. `◂` : le dossier où est ton shell. Elles se mettent à jour toutes les deux secondes environ, moins
+  souvent dans un gros dépôt. Un dépôt rangé dans un dossier ordinaire montre les siennes une fois ouvert.
+- **Le volet suit ton shell.** Après un `cd`, il montre le nouveau dossier ; dans un dépôt git, l'arbre part de sa
+  racine.
+- **Entrée, puis la ligne.** Dans PowerShell sous Windows, le texte arrive seul quand la ligne est vide. Si tu as
+  commencé à taper, le hub n'y touche pas : Ctrl+T dans le terminal y ajoute alors le chemin. Dans bash et zsh, c'est
+  toujours Ctrl+T qui l'écrit.
+- **Où il s'ouvre.** Dans Windows Terminal, Wave Terminal et tmux, c'est un volet du terminal. Dans une autre fenêtre de
+  Windows, c'est une petite fenêtre posée à côté de la tienne. Ailleurs, `hub tree --here` dans un second terminal
+  montre l'arborescence sans lien avec le premier : Entrée copie alors dans le presse-papiers.
+- **Il se ferme avec le shell** qui l'a ouvert.
+
+**Je veux une autre touche.** Ajoute une ligne après celle du hub, ici pour Ctrl+B :
+`Set-PSReadLineKeyHandler -Chord 'Ctrl+b' -ScriptBlock { Invoke-HubTree }` dans PowerShell,
+`bind -x '"\C-b": __hub_tree'` dans bash, `bindkey '^B' __hub_tree` dans zsh. Si tu te sers des touches de fzf, il
+prend lui aussi Ctrl+T : la dernière ligne du profil l'emporte.
 
 ## Un bouton dans Wave Terminal
 

@@ -93,6 +93,7 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub mcp` | Sous Windows, laisse un agent [travailler dans une session que tu regardes](docs/agents.md#donner-une-session-à-un-agent) |
 | `hub output refused` | Retrouve une commande de tes sessions par ce qu'elle a écrit, avec son code de retour ; voir [Retrouver une commande et sa sortie](docs/sorties.md) |
 | `hub go [mots]` | Choisit un dossier avec yazi et zoxide, puis imprime le `cd` qui y mène ; [sur Ctrl+O](docs/dossiers-et-wave.md#aller-dans-un-dossier-avec-ctrlo), il l'écrit sur la ligne |
+| `hub tree` | Montre les dossiers en arborescence, avec ce que git voit modifié ; [sur Ctrl+T](docs/dossiers-et-wave.md#larborescence-à-côté-du-terminal-avec-ctrlt), dans un volet à côté du terminal qui écrit le `cd` ou le chemin choisi sur la ligne |
 | `hub sessions` | Sous Windows, des [shells qui continuent](docs/sessions.md) quand leur fenêtre est fermée, et qu'on retrouve dans leur dossier après un redémarrage, avec l'[item du Brain](docs/sessions.md#litem-du-brain-dune-session) auquel chacun sert ; depuis tout système, avec `--ssh`, des [sessions sur un serveur](docs/sessions.md#sur-un-serveur-par-ssh) |
 | `hub agents` | Les agents Claude Code de l'ordinateur : lequel travaille, lequel t'attend ; `--watch` prévient. Voir [Suivre les agents](docs/agents.md) |
 | `hub agent-log on` | Garde aussi ce que Claude Code lance lui-même ; `hub output --agents` le montre. Voir [Savoir ce qu'un agent a lancé](docs/agents.md#savoir-ce-quun-agent-a-lancé) |

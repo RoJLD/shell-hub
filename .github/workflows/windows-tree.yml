@@ -1,0 +1,40 @@
+name: windows-tree
+
+# Ctrl+T on a real Windows: the pane beside the terminal, and what it puts on the line of PowerShell.
+on:
+  push:
+    paths:
+      - "src/shell_hub/commands/tree.py"
+      - "src/shell_hub/pane.py"
+      - "src/shell_hub/tree.py"
+      - "src/shell_hub/shell/tree.ps1"
+      - "tests/smoke_tree_windows.py"
+      - ".github/workflows/windows-tree.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python -m pip install . pywinpty pyte
+      - run: python tests/smoke_tree_windows.py ${{ matrix.shell }} pictures
+        timeout-minutes: 8
+        env:
+          PYTHONIOENCODING: utf-8
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.shell }}
+          path: pictures
+          if-no-files-found: ignore
