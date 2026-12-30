@@ -94,7 +94,7 @@ def test_the_sessions_for_another_program(sessions):
     assert torn["name"] == "torn" and torn["state"] == "error" and "torn.json" in torn["problem"]
     held = state(sessions)
     assert work == {"name": "work", "state": "open", "problem": "", "shell": "powershell", "folder": held["folder"],
-                    "host": "", "started": held["started"], "lot": None}
+                    "host": "", "started": held["started"], "agent": "", "lot": None}
     assert held["key"] not in done.stdout and held["address"] not in done.stdout
     first.close()
     wait_until(lambda: json.loads(hub("list", "--json").stdout)[1]["state"] == "waiting")

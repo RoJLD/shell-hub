@@ -89,6 +89,7 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub history --shell pwsh` | Sorts the history and writes nothing: commands typed often and still in use, folders you go to, lines written by tools. `--sort count` or `recent`, `--recent 2000` for the end of the file, `--since 30` for the last days when the shell writes dates (not PowerShell) |
 | `hub history --add docker` | Makes a recipe of a line of the history that holds this word, after you confirm |
 | `hub history --zoxide` | Prints the `zoxide add` lines that teach your frequent folders to zoxide, for you to paste |
+| `hub mcp` | On Windows, lets an agent work in a session you watch: `claude mcp add --scope user hub -- hub mcp` ([in French](docs/agents.md#donner-une-session-à-un-agent)) |
 | `hub output refused` | Finds a command of your sessions by what it wrote, with its exit code; see [the page in French](docs/sorties.md) |
 | `hub go [words]` | Chooses a folder with yazi and zoxide, then prints the `cd` that goes there; `hub go --init pwsh` (or `bash`, `zsh`) prints the script that puts it on Ctrl+O |
 | `hub sessions` | On Windows, shells that go on when their window is closed, found again in their folder after a restart, each with the item of the Brain it is for; from any system, with `--ssh`, sessions in the tmux or Zellij of a server ([in French](docs/sessions.md)) |

@@ -32,6 +32,7 @@ class State:
     address: str
     key: str
     holder: int
+    agent: str = ""  # the program that opened it through `hub mcp`: it may type there, and in no other
     lot: str = ""  # the item of the Brain it is for, `brain:<project>:<item>`, when the person chose one
 
 
@@ -85,8 +86,9 @@ def write_state(name: str, state: State) -> None:
 def read_state(name: str) -> State | None:
     try:
         held = json.loads(patiently(lambda: state_file(name).read_text(encoding="utf-8")))
-        # A field with a default may be missing: an older hub wrote the file, and its session goes on.
-        return State(**{f.name: held[f.name] for f in fields(State) if f.name in held or f.default is MISSING})
+        # A field with a default came later: a session opened by an older hub does not have it.
+        return State(**{field.name: held[field.name] for field in fields(State)
+                        if field.name in held or field.default is MISSING})
     except FileNotFoundError:
         return None
     except (ValueError, KeyError, TypeError) as exc:

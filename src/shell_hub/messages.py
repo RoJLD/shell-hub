@@ -76,6 +76,9 @@ EXAMPLES = {
         ("hub rm port-listen", "yours is removed, a seed is hidden"),
         ("hub rm --undo port-listen", "show again a hidden recipe"),
     ),
+    "mcp": (
+        ("hub mcp", "started by the agent; for Claude Code: claude mcp add --scope user hub -- hub mcp"),
+    ),
     "output": (
         ("hub output", "the latest commands of your sessions, with their exit code"),
         ("hub output refused 5432", "where was that error, in a command or in what it wrote"),
