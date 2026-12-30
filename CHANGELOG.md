@@ -4,6 +4,20 @@ The version lives in `src/shell_hub/__init__.py` and goes up with every change m
 can see, so that `hub --version` tells which one is installed. Entries are gathered from `changes/` by
 `python tools/release.py <version>`.
 
+## 0.11.0 (2026-12-30)
+
+- `hub mcp` lets an agent work in a session you watch, on Windows: it opens a window, runs commands there and reads what
+  they wrote. For Claude Code: `claude mcp add --scope user hub -- hub mcp`. It types only in the sessions an agent
+  opened, and only while a window shows them.
+- `hub sessions --json` says which agent opened a session, in `agent`.
+- A session of `hub sessions` can say which item of the Brain it is for: the one its git branch names, or the one chosen
+  with `hub sessions open --lot ITEM` or `hub sessions lot NAME --set ITEM`. The list shows the item and how much waits
+  for you on it; `hub sessions lot` shows each pending decision, its recommended option and the command that answers it.
+- `hub sessions --json` gives this in `lot`, with the reference that App Focus uses, `brain:<project>:<item>`.
+- `hub agent-log on` keeps the commands Claude Code runs by itself, with their exit code and output; `hub agent-log off`
+  stops it.
+- `hub output --agents` shows what agents ran. `hub output` alone shows only what you ran.
+
 ## 0.10.0 (2026-12-30)
 
 - A new terminal no longer starts the hub: `hub init` writes the scripts of Ctrl+G and Ctrl+O in `~/.hub/shell`, and the
