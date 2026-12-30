@@ -42,6 +42,12 @@ terminé. Si aucune ne s'est ouverte, colle la ligne que `hub update` a affiché
 Sans cette réponse, le profil n'est pas lu ou le raccourci a été remplacé : voir [Profils](#profils). Avec cette
 réponse, c'est le terminal qui garde la touche.
 
+**Le terminal est lent à s'ouvrir.** `hub doctor` le dit quand le profil lance encore le hub à chaque ouverture, avec
+`hub shell-init`. Lance `hub init`, puis remplace cette ligne par celle qu'il montre, qui lit un fichier.
+
+**Le terminal dit que `hub.ps1`, `hub.bash`, `hub.zsh` ou `hub.fish` est introuvable.** Lance `hub init`, qui écrit ces
+fichiers dans `~/.hub/shell`.
+
 **VS Code ouvre une liste de dossiers.** Son terminal utilise Ctrl+G pour les
 [dossiers récents](https://code.visualstudio.com/docs/terminal/shell-integration). Ctrl+Alt+G envoie Ctrl+G au
 shell. Pour échanger les deux, `hub keys vscode` imprime le raccourci à coller : Ctrl+Maj+P, puis

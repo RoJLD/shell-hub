@@ -17,13 +17,13 @@ winget install sxyazi.yazi
 winget install ajeetdsouza.zoxide
 ```
 
-Puis une ligne dans le profil, après celle de Ctrl+G :
+Puis une ligne dans le profil, après celle de Ctrl+G (`hub init` écrit ces fichiers) :
 
 | Shell | Ligne à ajouter | Fichier |
 | --- | --- | --- |
-| PowerShell 5.1 et 7 | `Invoke-Expression (& hub go --init pwsh \| Out-String)` | `$PROFILE` |
-| bash (Git Bash, WSL, Linux) | `eval "$(hub go --init bash)"` | `~/.bashrc` |
-| zsh | `eval "$(hub go --init zsh)"` | `~/.zshrc` |
+| PowerShell 5.1 et 7 | `. "$HOME/.hub/shell/go.ps1"` | `$PROFILE` |
+| bash (Git Bash, WSL, Linux) | `. ~/.hub/shell/go.bash` | `~/.bashrc` |
+| zsh | `. ~/.hub/shell/go.zsh` | `~/.zshrc` |
 
 | Sur la ligne | Ctrl+O |
 | --- | --- |

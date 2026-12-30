@@ -45,7 +45,10 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         held = profiles.loaded_from(shell)
         rows.append(("Ctrl+G", t("loaded by {files}", files=", ".join(map(str, held))) if held else
                      t("needs Clink, then once: {line}", line=profiles.LINES[shell]) if shell == "cmd" else
-                     t("not found in {profile}: add {line}", profile=profiles.NAMES[shell], line=profiles.LINES[shell])))
+                     t("not found in {profile}: add {line}", profile=profiles.NAMES[shell], line=profiles.line(shell))))
+        for path in profiles.slow(shell):
+            rows.append(("", t("faster: run `hub init`, then in {profile} replace the line with `hub shell-init` by {line}",
+                               profile=path, line=profiles.line(shell))))
     tty = Tty()
     rows.append(("terminal", t("opened directly") if tty._opened else t("not opened: stdin and stderr are used")))
     tty.close()

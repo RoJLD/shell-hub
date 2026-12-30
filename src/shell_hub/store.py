@@ -59,6 +59,7 @@ import yaml
 
 from . import project
 from .errors import StoreError as StoreError
+from .home import hub_home as hub_home
 from .messages import t
 from .secrets import looks_secret
 
@@ -323,11 +324,6 @@ class Recipe:
         if self.notes:
             out["notes"] = self.notes
         return out
-
-
-def hub_home() -> Path:
-    """Where the hub keeps its files: $HUB_HOME, else ~/.hub."""
-    return Path(os.environ.get("HUB_HOME") or Path.home() / ".hub")
 
 
 def store_dir() -> Path:

@@ -1,5 +1,6 @@
 """Where the Ctrl+G line goes, and what init and doctor say about it."""
 
+import shlex
 from importlib import resources
 from pathlib import Path
 
@@ -53,9 +54,10 @@ def test_init_starts_with_the_shell_in_use(hub_home, home, monkeypatch, capsys):
     capsys.readouterr()
     monkeypatch.setattr(profiles, "here", lambda shell: shell != "nu")
     monkeypatch.setenv("HUB_SHELL", "zsh")
-    (home / ".zshrc").write_text(profiles.LINES["zsh"], encoding="utf-8")
+    (home / ".zshrc").write_text(profiles.line("zsh"), encoding="utf-8")
     assert main(["init"]) == 0
-    lines = [line for line in capsys.readouterr().out.splitlines() if "shell-init" in line]
+    said = capsys.readouterr().out.splitlines()
+    lines = [line for line in said if any(f" {name} " in line for name in profiles.NAMES.values())]
     assert len(lines) == len(profiles.LINES) - 1  # not the one that is not installed
     assert "~/.zshrc" in lines[0] and lines[0].endswith("(already there)")
     assert not any("already there" in line for line in lines[1:])
@@ -63,9 +65,45 @@ def test_init_starts_with_the_shell_in_use(hub_home, home, monkeypatch, capsys):
 
 def test_doctor_says_whether_ctrl_g_is_loaded(hub_home, home, capsys):
     assert main(["doctor", "--shell", "bash"]) == 0
-    assert "not found in ~/.bashrc: add eval" in capsys.readouterr().out
-    (home / ".bashrc").write_text(profiles.LINES["bash"], encoding="utf-8")
+    assert "not found in ~/.bashrc: add . " in capsys.readouterr().out
+    (home / ".bashrc").write_text(profiles.line("bash"), encoding="utf-8")
     assert main(["doctor", "--shell", "bash"]) == 0
-    assert f"loaded by {home / '.bashrc'}" in capsys.readouterr().out
+    said = capsys.readouterr().out
+    assert f"loaded by {home / '.bashrc'}" in said and "faster" not in said
     assert main(["doctor", "--shell", "cmd"]) == 0
     assert "needs Clink, then once: hub shell-init clink" in capsys.readouterr().out
+
+
+OLD_LINES = {
+    "pwsh": "Invoke-Expression (& hub shell-init pwsh | Out-String)",
+    "bash": 'eval "$(hub shell-init bash)"',
+    "zsh": 'eval "$(hub shell-init zsh)"',
+    "fish": "hub shell-init fish | source",
+}
+
+
+@pytest.mark.parametrize("shell", sorted(OLD_LINES))
+def test_the_line_that_starts_the_hub_still_counts_and_the_faster_one_is_offered(shell, hub_home, home, monkeypatch, capsys):
+    profile = profiles.files(shell)[0]
+    profile.parent.mkdir(parents=True, exist_ok=True)
+    profile.write_text(OLD_LINES[shell] + "\n", encoding="utf-8")
+    assert profiles.loaded_from(shell) == profiles.slow(shell) == [profile]
+    assert main(["doctor", "--shell", shell]) == 0
+    said = capsys.readouterr().out
+    assert "faster: run `hub init`" in said and profiles.line(shell) in said
+    monkeypatch.setenv("HUB_SHELL", shell)
+    assert main(["init"]) == 0
+    assert f"{profiles.line(shell)} (in place of the line" in capsys.readouterr().out
+    profile.write_text(profiles.line(shell) + "\n", encoding="utf-8")
+    assert profiles.loaded_from(shell) == [profile] and profiles.slow(shell) == []
+
+
+def test_the_line_follows_the_home_of_the_hub(tmp_path, monkeypatch):
+    monkeypatch.delenv("HUB_HOME", raising=False)
+    assert profiles.line("pwsh") == '. "$HOME/.hub/shell/hub.ps1"'
+    folder = tmp_path / "l'autre dossier"
+    monkeypatch.setenv("HUB_HOME", str(folder))
+    path = folder.as_posix() + "/shell/hub."
+    assert profiles.line("pwsh") == ". '" + path.replace("'", "''") + "ps1'"
+    assert shlex.split(profiles.line("bash")) == [".", path + "bash"]
+    assert profiles.line("nu") == profiles.LINES["nu"]

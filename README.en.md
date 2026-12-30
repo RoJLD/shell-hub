@@ -42,12 +42,16 @@ private git repo: `hub sync init --remote <address>`.
 
 | Shell | Line to add | File |
 | --- | --- | --- |
-| PowerShell 5.1 and 7 | `Invoke-Expression (& hub shell-init pwsh \| Out-String)` | `$PROFILE` |
-| bash (Git Bash, WSL, Linux) | `eval "$(hub shell-init bash)"` | `~/.bashrc` |
-| zsh | `eval "$(hub shell-init zsh)"` | `~/.zshrc` |
-| fish | `hub shell-init fish \| source` | `~/.config/fish/config.fish` |
+| PowerShell 5.1 and 7 | `. "$HOME/.hub/shell/hub.ps1"` | `$PROFILE` |
+| bash (Git Bash, WSL, Linux) | `. ~/.hub/shell/hub.bash` | `~/.bashrc` |
+| zsh | `. ~/.hub/shell/hub.zsh` | `~/.zshrc` |
+| fish | `source ~/.hub/shell/hub.fish` | `~/.config/fish/config.fish` |
 | Nushell | `source ($nu.default-config-dir \| path join hub.nu)`, after running once `hub shell-init nu \| save -f ($nu.default-config-dir \| path join hub.nu)` | `config.nu` |
 | cmd with [Clink](https://chrisant996.github.io/clink/) | `hub shell-init clink > "%LOCALAPPDATA%\clink\hub.lua"` | Run it once |
+
+`hub init` writes these scripts in `~/.hub/shell` and shows the exact line, also when `$HUB_HOME` moves that folder. The
+terminal reads them without starting the hub, and the first Ctrl+G after an upgrade brings them up to date. The former
+lines, with `hub shell-init`, still work, but start the hub each time a terminal opens.
 
 Ctrl+G opens the picker. What is already typed on the line is the search. `hub` asks for the parameters, then
 replaces the line with the command: you are the one who presses Enter.

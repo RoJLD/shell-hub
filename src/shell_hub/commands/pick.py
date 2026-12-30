@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 
-from .. import brain, clipboard, lastvalues, picker, project, usage
+from .. import brain, clipboard, lastvalues, picker, project, scripts, usage
 from ..choices import choices_for
 from ..messages import t
 from ..search import rank
@@ -197,6 +197,7 @@ def cmd_pick(args: argparse.Namespace) -> int:
         sys.stdout.flush()
         return 0
     finally:
+        scripts.refresh()
         if unread:
             tty.say(unread)
         tty.close()
