@@ -90,6 +90,7 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub history --shell pwsh` | Trie l'historique sans rien écrire : commandes fréquentes et encore utilisées, dossiers où l'on va, lignes écrites par les outils. `--sort count` ou `recent`, `--recent 2000` pour la fin du fichier, `--since 30` pour les derniers jours quand le shell écrit des dates (pas PowerShell) |
 | `hub history --add docker` | Fait une recette d'une ligne de l'historique qui contient ce mot, après confirmation |
 | `hub history --zoxide` | Imprime les lignes `zoxide add` qui apprennent tes dossiers fréquents à zoxide, à coller toi-même |
+| `hub mcp` | Sous Windows, laisse un agent [travailler dans une session que tu regardes](docs/agents.md#donner-une-session-à-un-agent) |
 | `hub output refused` | Retrouve une commande de tes sessions par ce qu'elle a écrit, avec son code de retour ; voir [Retrouver une commande et sa sortie](docs/sorties.md) |
 | `hub go [mots]` | Choisit un dossier avec yazi et zoxide, puis imprime le `cd` qui y mène ; [sur Ctrl+O](docs/dossiers-et-wave.md#aller-dans-un-dossier-avec-ctrlo), il l'écrit sur la ligne |
 | `hub sessions` | Sous Windows, des [shells qui continuent](docs/sessions.md) quand leur fenêtre est fermée, et qu'on retrouve dans leur dossier après un redémarrage ; depuis tout système, avec `--ssh`, des [sessions sur un serveur](docs/sessions.md#sur-un-serveur-par-ssh) |

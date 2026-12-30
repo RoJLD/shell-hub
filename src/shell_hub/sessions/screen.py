@@ -87,6 +87,12 @@ def _joined(rows: list[Row]) -> list[str]:
     return lines
 
 
+def _trimmed(lines: list[str]) -> list[str]:
+    while lines and not lines[-1]:
+        lines.pop()
+    return lines
+
+
 class Screen:
     """Feed it what the console draws; `on_osc` gets the text of each OSC sequence when the drawing reaches it."""
 
@@ -138,6 +144,24 @@ class Screen:
         while lines and not lines[-1]:
             lines.pop()
         return Written(lines, len(head), self._kept.lost)
+
+    @property
+    def begins_late(self) -> bool:
+        """Is the cursor still on the row where `begin` found it, behind something already written?"""
+        return self._late is not None
+
+    @property
+    def taken(self) -> bool:
+        """Does a program such as vim or less have the whole screen?"""
+        return self._main is not None
+
+    def below(self) -> list[str]:
+        """What is drawn after what `written` gives, under the cursor: the rest of a menu, say."""
+        return _trimmed(_joined(self.rows[self.y + 1 if self.x else self.y:]))
+
+    def shown(self) -> list[str]:
+        """The whole screen."""
+        return _trimmed(_joined(self.rows))
 
     def line_before(self) -> str:
         """The line above the cursor, whole even if the window cut it."""

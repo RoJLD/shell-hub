@@ -185,6 +185,10 @@ def test_several_lines_at_once(recorded):
     assert recorded(("a", "one\rtwo\r"), run("one"), run("two"), run("one")) == [("one", "a"), ("two", "a"), ("one", "")]
 
 
+def test_a_line_that_is_not_ended_starts_nothing(recorded):
+    assert recorded(("a", "\x05\x15"), run("mine")) == [("mine", "")]
+
+
 def test_an_agent_cannot_leave_the_log(recorded):
     untold = f"\x1b]7734;{MARK};n;0;before\x07\x1b]133;C;aid={MARK}\x07{end()}".encode()
     found = recorded(("a", " rm x\r"), run(" rm x"), ("a", " rm y\r"), untold, ("a", "hub output; rm z\r"),

@@ -47,12 +47,48 @@ hub output --show 42                  # toute la sortie de la commande 42
 `hub agent-log off` retire ce hook et rien d'autre. Tous les agents Claude Code de l'ordinateur sont suivis ; ceux qui
 ne tournent pas dans une session du hub ont `-` à la place de son nom.
 
+Ce qu'un agent lance dans une session par [`hub mcp`](#donner-une-session-à-un-agent) y est aussi, sans ce hook.
+
 Ces commandes sont rangées avec celles de tes [sessions](sorties.md) : même durée, même filtre des secrets, même façon
 d'effacer. `hub output` seul ne montre que les tiennes.
 
 Ce qui n'y est pas : une commande refusée ou encore en cours, les fichiers que l'agent modifie sans passer par une
 commande, et le code de retour d'une commande laissée en arrière-plan. C'est un aide-mémoire, pas une preuve : un agent
 peut lancer un script, et seul le script est noté.
+
+## Donner une session à un agent
+
+Sous Windows, un agent peut travailler dans une [session](sessions.md) que tu regardes, au lieu d'un shell caché. Pour
+Claude Code, une fois pour tous tes projets :
+
+```
+claude mcp add --scope user hub -- hub mcp
+```
+
+Demande-lui ensuite, par exemple, « lance le serveur dans une session du hub ». Une fenêtre s'ouvre, tu vois ce qu'il
+tape, et tu peux y taper aussi : un mot de passe, une réponse, Ctrl+C. La session continue quand la fenêtre se ferme ou
+quand l'agent s'arrête.
+
+| Outil | Ce que l'agent peut faire |
+|---|---|
+| `list_sessions` | Voir la liste des sessions |
+| `open_session` | Ouvrir une session dans une fenêtre, ou remontrer une des siennes |
+| `run_command` | Y lancer une commande ; il reçoit son code de retour et ce qu'elle a écrit |
+| `read_session` | Lire ce que montre une session, sans la retirer de sa fenêtre |
+| `send_keys` | Répondre à une question, choisir dans un menu, arrêter avec Ctrl+C |
+| `close_session` | Fermer une session |
+
+- **Il ne tape que dans les sessions ouvertes par un agent**, jamais dans les tiennes, et ne ferme pas les tiennes. Il peut
+  les lire.
+- **Il ne tape que si une fenêtre montre la session.** Fermée, il doit d'abord la rouvrir.
+- **Les secrets sont laissés de côté** dans ce qu'il lit, avec le filtre de [`hub output`](sorties.md). C'est un filet,
+  pas un mur : un secret qui ressemble à un mot ordinaire passe, et part alors chez le fournisseur du modèle.
+- **Claude Code te demande avant d'utiliser chaque outil**, selon tes réglages. Tu peux autoriser d'avance ceux qui
+  lisent et garder la question pour `mcp__hub__run_command` et `mcp__hub__send_keys`.
+
+Une session d'agent s'appelle par défaut comme le dossier, suivi de `-agent`. Le hub suit les commandes dans PowerShell,
+Git Bash et bash sous WSL. Une session ouverte par une version du hub antérieure à `hub mcp` ne peut pas être lue :
+ferme-la et rouvre-la.
 
 ## Pour un autre programme
 

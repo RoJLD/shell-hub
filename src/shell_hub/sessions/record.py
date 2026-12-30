@@ -121,12 +121,12 @@ class Recorder:
             self._wake.notify()
 
     def typed(self, by: str, text: str = "") -> None:
-        """An agent is about to type this text, that ends a line: the command that starts next is its own.
+        """An agent is about to type this text: when it ends a line, the command that starts next is its own.
 
         Say it before the text goes to the console. The text serves when the shell does not tell the command.
         """
         by = " ".join("".join(c if c.isprintable() else " " for c in by).split())[:40]
-        if not self._thread or not by:
+        if not self._thread or not by or text and not re.search(r"[\r\n]", text):
             return
         lines = [line.strip() for line in _plain(text).split("\n") if line.strip()]
         with self._wake:

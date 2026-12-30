@@ -31,9 +31,11 @@ from .channel import (
     LEFT,
     NAMED,
     OUTPUT,
+    READ,
     RENAME,
     SIZE,
     TAKEN,
+    TYPE,
     Door,
     PipeConnection,
     welcome,
@@ -112,6 +114,7 @@ class Session:
         state.key = self.key.hex()
 
         mark = secrets.token_hex(16)
+        self.mark = mark
         self.reports = shells.Reports(mark)
         given = shells.environment(state.shell, mark, state.folder, state.venv)
         os.environ.update(given)
@@ -190,6 +193,14 @@ class Session:
             before.dismiss(TAKEN)
         return window
 
+    def drawn(self, since: int) -> bytes:
+        """What the console drew since this point: a line of JSON that says how to read it, then the bytes."""
+        with self.lock:
+            start, data = self.replay.since(since)
+            said = {"start": start, "end": self.replay.total, "cols": self.size[0], "rows": self.size[1],
+                    "mark": self.mark, "attached": self.window is not None}
+        return json.dumps(said).encode() + b"\n" + data
+
     def leave(self, window: Window) -> None:
         window.gone = True
         with self.lock:
@@ -260,6 +271,13 @@ class Session:
                     self.resize(*json.loads(content))
                 elif kind == INFO:
                     connection.send_bytes(json.dumps({"attached": self.window is not None}).encode())
+                elif kind == READ:
+                    connection.send_bytes(self.drawn(int(content)))
+                elif kind == TYPE:
+                    typed = json.loads(content)
+                    self._record("typed", typed["by"], typed["text"])
+                    self.console.write(typed["text"].encode())
+                    connection.send_bytes(b"1")
                 elif kind == DETACH:
                     self.detach()
                     connection.send_bytes(b"1")
