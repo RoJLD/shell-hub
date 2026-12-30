@@ -1,6 +1,6 @@
 # shell-hub
 
-[English](README.en.md) · [Écrire une recette](docs/ecrire-une-recette.md) · [Dossiers et Wave Terminal](docs/dossiers-et-wave.md) · [Sessions durables](docs/sessions.md) · [Agents](docs/agents.md) · [Dépannage](docs/depannage.md)
+[English](README.en.md) · [Écrire une recette](docs/ecrire-une-recette.md) · [Dossiers et Wave Terminal](docs/dossiers-et-wave.md) · [Sessions durables](docs/sessions.md) · [Agents](docs/agents.md) · [Focus et quarts](docs/focus-et-quarts.md) · [Dépannage](docs/depannage.md)
 
 Une mémoire de commandes favorites commune à tous les shells. Une recette est une intention
 (« voir qui écoute sur un port ») avec son écriture pour chaque shell. Les recettes vivent en YAML
@@ -73,6 +73,7 @@ se passe, vois le [dépannage](docs/depannage.md#ctrlg).
 | `hub add <id> "<intention>" --any "…" --project` | Garde la recette dans le dépôt git courant : voir [Les recettes d'un projet](#les-recettes-dun-projet) |
 | `hub project` | Montre ce que le dépôt courant garde et ce que tu y choisis ; `trust` accepte ses recettes, `ignore` les écarte |
 | `hub lot` | Montre le lot en cours dans le Brain, celui que le sélecteur affiche ; lit ses fichiers, n'écrit rien : voir [Le lot en cours](#le-lot-en-cours) |
+| `hub shift` | Déroule un quart depuis sa fiche : une commande à la fois dans Ctrl+G, avec la preuve attendue, arrêt au premier échec. Voir [Focus et quarts](docs/focus-et-quarts.md) |
 | `hub edit <id>` | Ouvre une recette dans ton éditeur ; une recette de départ devient la tienne |
 | `hub mv <id> <nouvel id>` | Renomme une recette ; `--file` la change de fichier |
 | `hub rm <id>` | Supprime une recette à toi, cache une recette de départ (`--undo` la remontre) |
@@ -113,6 +114,7 @@ Ce sont des variables d'environnement, toutes facultatives.
 | `HUB_HOME` | Le dossier du hub, à la place de `~/.hub` |
 | `HUB_SHELL` | Le shell pour lequel écrire, quand `--shell` n'est pas donné |
 | `HUB_BRAIN` | `off` : le sélecteur ne montre pas le lot en cours du Brain |
+| `HUB_FOCUS` | `off` : le sélecteur ne montre pas la tâche en cours dans App Focus |
 | `HUB_PICKER` | `fzf`, `builtin` (le sélecteur intégré) ou `list` (la liste numérotée) impose la façon de choisir |
 | `HUB_OUTPUT_DAYS` | Combien de jours garder les [sorties des sessions](docs/sorties.md#effacer) : 30 sans elle, `0` pour ne rien garder |
 | `HUB_TEAM_STORES` | Des dossiers de recettes d'équipe, lus en plus des tiens |
