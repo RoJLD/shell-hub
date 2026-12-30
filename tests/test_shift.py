@@ -186,10 +186,11 @@ def test_only_one_at_a_time(started):
 def test_the_wait_the_sheet_asks_for(hub_home, answers, tmp_path, capsys, monkeypatch):
     steps = data()["steps"]
     shift.start(shift.load(front(tmp_path, steps=[{**steps[0], "wait_min": 10}, *steps[1:]])))
+    now = shift.time.time()
+    monkeypatch.setattr(shift.time, "time", lambda: now)  # a clock that stands still, as Windows' does for 15 ms
     give(capsys)
     answers += ["y"]
     assert "wait 10 min" in give(capsys, code=1).err
-    now = shift.time.time()
     monkeypatch.setattr(shift.time, "time", lambda: now + 601)
     assert "cp a b" in give(capsys).out
 

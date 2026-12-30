@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 import time
 
@@ -100,7 +101,7 @@ def advance(tty: Tty, shell: str) -> str | None:
                 tty.say(t("     the next step must start within {hours} h", hours=f"{before.then_within_h:g}"))
         left = run.not_before - time.time()
         if left > 0:
-            tty.say(t("hub: the sheet asks to wait {count} min more before {step}", count=int(left // 60) + 1,
+            tty.say(t("hub: the sheet asks to wait {count} min more before {step}", count=math.ceil(left / 60),
                       step=run.current.title))
             return None
         if hours := shift.forbidden_now(run.shift, time.time()):
