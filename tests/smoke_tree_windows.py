@@ -75,26 +75,9 @@ def screen(pid):
 def edges_of_window(pid):
     def work(handle):
         edges = wintypes.RECT()
-        window = wintypes.HANDLE(kernel32.GetConsoleWindow())
-        if not user32.GetWindowRect(window, ctypes.byref(edges)):
-            print(f"      window {window}: {ctypes.WinError(ctypes.get_last_error())}")
+        user32.GetWindowRect(wintypes.HANDLE(kernel32.GetConsoleWindow()), ctypes.byref(edges))
         return edges.left, edges.top, edges.right, edges.bottom
     return in_console_of(pid, "CONOUT$", work)
-
-
-def windows():
-    found = []
-
-    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
-    def one(window, _):
-        name = ctypes.create_unicode_buffer(256)
-        user32.GetClassNameW(wintypes.HWND(window), name, 256)
-        if "onsole" in name.value or "CASCADIA" in name.value:
-            found.append((window, name.value, user32.IsWindowVisible(wintypes.HWND(window))))
-        return True
-
-    user32.EnumWindows(one, 0)
-    return found
 
 
 def wait(what, holds, seconds=30.0, show=lambda: ""):
@@ -115,9 +98,7 @@ def picture(to):
             f"[Drawing.Graphics]::FromImage($p).CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $p.Save('{to}')")])
 
 
-def main():
-    shell = sys.argv[1] if len(sys.argv) > 1 else "powershell"
-    pictures = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
+def go(shell, place, pictures):
     root = Path(tempfile.mkdtemp(prefix="hub-tree-smoke-")).resolve()
     top = root / "my site"
     (top / "far away").mkdir(parents=True)
@@ -131,10 +112,10 @@ def main():
     for name in ("HUB_NO_TTY", "HUB_LANG", "HUB_SHELL", "HUB_QUERY", "MSYSTEM"):
         env.pop(name, None)
     subprocess.run(["hub", "init"], env=env, check=True, stdout=subprocess.DEVNULL)
-    if pictures:
-        pictures.mkdir(parents=True, exist_ok=True)
-
-    print(shell)
+    if place == "window":  # as on a computer without Windows Terminal
+        env["PATH"] = os.pathsep.join(folder for folder in env["PATH"].split(os.pathsep)
+                                      if not os.path.lexists(os.path.join(folder, "wt.exe")))
+    print(f"{shell}, {place}", flush=True)
     console = Console([shell, "-NoProfile", "-NoLogo", "-ExecutionPolicy", "Bypass", "-NoExit", "-Command", NO_HISTORY],
                       env, top)
     side = 0
@@ -148,14 +129,16 @@ def main():
         side = int(wait("Ctrl+T opens a pane", lambda: link.read("pid"), show=lambda: "\n".join(console.rows())))
         wait("it shows the folder and what git sees as changed",
              lambda: "file.txt M" in screen(side) and "far away" in screen(side), show=lambda: screen(side))
-        left, top_edge, right, bottom = edges_of_window(side)
-        print(f"      terminal: {json.loads(link.read('pane.json'))['place']}, wt: {shutil.which('wt')}")
-        for number, name, seen in windows():
-            print(f"      {number:>8} {name} {'seen' if seen else 'hidden'}")
-        picture(pictures and pictures / f"{shell}.png")
-        print(f"      window: {left},{top_edge} to {right},{bottom}")
-        if right - left != pane.WIDTH:
-            raise SystemExit("  FAILED  the window has the width of a pane")
+        found = json.loads(link.read("pane.json"))["place"]["in"]
+        if found != place:
+            raise SystemExit(f"  FAILED  the pane opened in {found}, not in {place}")
+        if place == "window":
+            left, top_edge, right, bottom = edges_of_window(side)
+            print(f"      from {left},{top_edge} to {right},{bottom}")
+            if right - left != pane.WIDTH:
+                raise SystemExit("  FAILED  the window has the width of a pane")
+        time.sleep(1)
+        picture(pictures and pictures / f"{shell}-{place}.png")
 
         press(side, 0x28)  # down, to the folder
         press(side, 0x0D, "\r")
@@ -186,7 +169,23 @@ def main():
     finally:
         console.close()
     wait("the pane closes with its shell", lambda: not pane.alive(side), 15)
-    print(f"everything works; you can delete {root}")
+    print(f"      you can delete {root}")
+
+
+def main():
+    shell = sys.argv[1] if len(sys.argv) > 1 else "powershell"
+    pictures = Path(sys.argv[2]).resolve() if sys.argv[2:] and sys.argv[2] else None
+    if pictures:
+        pictures.mkdir(parents=True, exist_ok=True)
+    if len(sys.argv) > 3:
+        go(shell, sys.argv[3], pictures)
+        return
+    # Each in its own process, which gives up its console to look at that of the pane. The runners of GitHub have
+    # Windows Terminal, and it is the terminal in front there.
+    for place in (["wt"] if shutil.which("wt") else []) + ["window"]:
+        if subprocess.run([sys.executable, __file__, shell, str(pictures or ""), place]).returncode:
+            raise SystemExit(1)
+    print("everything works")
 
 
 if __name__ == "__main__":
