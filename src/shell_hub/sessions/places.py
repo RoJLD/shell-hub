@@ -33,6 +33,7 @@ class State:
     key: str
     holder: int
     agent: str = ""  # the program that opened it through `hub mcp`: it may type there, and in no other
+    lot: str = ""  # the item of the Brain it is for, `brain:<project>:<item>`, when the person chose one
 
 
 def sessions_dir() -> Path:

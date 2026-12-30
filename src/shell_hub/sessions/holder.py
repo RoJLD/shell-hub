@@ -29,6 +29,7 @@ from .channel import (
     INPUT,
     KILL,
     LEFT,
+    LOT,
     NAMED,
     OUTPUT,
     READ,
@@ -248,6 +249,13 @@ class Session:
             window.put(NAMED + name.encode())
         return True
 
+    def link(self, lot: str) -> None:
+        """Write which item of the Brain the session is for."""
+        with self.writing:
+            if not self.closing:
+                self.state.lot = lot
+                write_state(self.name, self.state)
+
     def close(self) -> None:
         """Close the console as closing a window does, then insist."""
         self.closing = True
@@ -281,6 +289,9 @@ class Session:
                     connection.send_bytes(b"1")
                 elif kind == RENAME:
                     connection.send_bytes(b"1" if self.rename(content.decode()) else b"")
+                elif kind == LOT:
+                    self.link(content.decode())
+                    connection.send_bytes(b"1")
                 elif kind == KILL:
                     self.close()
         except (OSError, EOFError, AuthenticationError):

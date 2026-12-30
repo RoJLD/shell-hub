@@ -23,6 +23,7 @@ from .system import INVALID_HANDLE, kernel32, private_pipe
 
 # From a window, or from a command
 ATTACH, INPUT, SIZE, INFO, KILL, DETACH, RENAME = b"a", b"i", b"s", b"?", b"k", b"d", b"n"
+LOT = b"b"  # then the item of the Brain the session is for, or nothing
 # From `hub mcp`: what was drawn since a point, and what an agent types. Neither takes the session from its window.
 READ, TYPE = b"r", b"y"
 # From the session. The last three are the last word it says to a window.

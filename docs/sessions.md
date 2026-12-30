@@ -10,8 +10,9 @@ Les sessions [sur un serveur](#sur-un-serveur-par-ssh) s'ouvrent depuis les troi
 | `hub sessions open build --shell bash` | Avec un nom et un shell choisis : `pwsh`, `powershell`, `bash` (Git Bash) ou `wsl` |
 | `hub sessions open notes -- vim notes.md` | Un programme au lieu d'un shell |
 | `hub sessions open build --ssh moi@serveur` | Sur un serveur, dans son tmux ou son Zellij |
-| `hub sessions` | La liste : nom, état, âge, shell, dossier |
+| `hub sessions` | La liste : nom, état, âge, shell, dossier, item du Brain |
 | `hub sessions detach [nom]` | Ferme la fenêtre d'une session, qui continue |
+| `hub sessions lot [nom]` | L'[item du Brain](#litem-du-brain-dune-session) auquel sert une session, et ce qui t'attend dessus |
 | `hub sessions rename ancien nouveau` | Change son nom |
 | `hub sessions close nom` | L'arrête, avec les programmes qui y tournent |
 
@@ -62,12 +63,40 @@ tmux d'attente, `hub-opening-...`, qui disparaît aussitôt.
 **Sous Linux et macOS**, la fenêtre devient celle de `ssh`. Pour la quitter sans l'arrêter, ferme-la, ou détache-la avec
 les touches de tmux (Ctrl+B puis D) ou de Zellij (Ctrl+O puis D).
 
+## L'item du Brain d'une session
+
+Une session peut dire à quel item du [Brain](https://github.com/RoJLD/brain) elle sert. La liste montre alors l'item et
+le nombre de choses qui t'attendent dessus, et `hub sessions lot` en donne le détail :
+
+```
+Repeindre la porte  [brain:maison:wi-paint-door]
+  doing, choisi pour cette session
+ce qui t'attend :
+  à décider: La couleur de la porte
+    recommandé : bleu
+    brain decision answer ddr-2026-12-30-couleur <option>
+```
+
+- **Sans rien faire**, c'est l'item encore ouvert que nomme la branche git du dossier, comme pour `hub lot`.
+- **Pour le choisir** : `hub sessions open build --lot wi-paint-door`, ou `hub sessions lot build --set wi-paint-door`
+  si elle existe déjà. Ce choix passe avant la branche et survit à un redémarrage ; `--clear` l'oublie. Une session ssh
+  n'a que ce moyen.
+
+L'item est cherché dans le dépôt du dossier, puis dans les projets du `projects.yaml` de ton Brain personnel. Ce qui
+t'attend vient des décisions, gestes et autorisations en attente (`records/ddr`) qui nomment l'item, de sa question
+ouverte et de son blocage extérieur. Le hub lit ces fichiers et n'y écrit rien. `brain queue` lit d'autres sources, dont
+les refus de permission et les questions posées dans une conversation : elles ne sont pas ici.
+
+La référence `brain:<projet>:<item>` est celle d'App Focus et de `brain focus record` : une session de shell et une
+session de focus sur le même item portent le même nom. `HUB_BRAIN=off` arrête cette lecture.
+
 ## Pour un autre programme
 
 `hub sessions --json` donne la liste à un tableau de bord ou à un script. `state` vaut `open`, `waiting`, `stopped` ou
 `error`, et `problem` dit alors pourquoi ; `host` nomme le serveur d'une session ssh, `agent` le programme qui l'a
-ouverte par [`hub mcp`](agents.md#donner-une-session-à-un-agent). La clé d'une session n'y est
-jamais. Sous Linux et macOS, la liste est vide. Le [cockpit du Brain](agents.md#dans-le-cockpit-du-brain) la lit.
+ouverte par [`hub mcp`](agents.md#donner-une-session-à-un-agent). `lot` vaut `null`, ou donne l'item du Brain : `ref`,
+`project`, `id`, `title`, `status`, `chosen_by` (`chosen` ou `branch`) et `pending`, ce qui t'attend. La clé d'une
+session n'y est jamais. Sous Linux et macOS, la liste est vide. Le [cockpit du Brain](agents.md#dans-le-cockpit-du-brain) la lit.
 
 ## Limites
 
