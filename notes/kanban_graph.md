@@ -2,96 +2,32 @@
 
 # Work board (generated from the graph)
 
-105 work items: doing 2, todo 58, blocked 1, done 44. Startable now: 56. Cannot proceed: 3.
+108 work items: doing 2, todo 15, blocked 1, done 89, dropped 1. Startable now: 14. Cannot proceed: 2.
 
 ## Startable now
 
 - [ ] wi-agent-session-log — A log of what an agent ran in a session (ms-j4-cockpit-and-agents)
-- [ ] wi-agent-states — Show the state of coding agents' sessions: working, blocked, done (ms-j4-cockpit-and-agents)
-- [ ] wi-agent-waiting-notice — Notify when an agent waits for an answer (ms-j4-cockpit-and-agents)
 - [ ] wi-attach-to-wave — Attach a kernel session to a Wave Terminal block (ms-j3-session-kernel)
-- [ ] wi-brick-or-separate-tool — Decide: a brick of the Brain or a separate tool (ms-j4-cockpit-and-agents)
-- [ ] wi-capture-osc-133 — Capture each command and its exit code through OSC 133 marks (ms-j3-session-kernel)
 - [ ] wi-choose-g4-server — Choose the server of gate G4 (ms-j4-cockpit-and-agents)
-- [ ] wi-clink-binding — Key binding for cmd with Clink (ms-j1-command-memory)
-- [ ] wi-cockpit-panel — A sessions panel in the Brain's cockpit (ms-j4-cockpit-and-agents)
 - [ ] wi-cockpit-shows-all-sessions — The cockpit shows every session of the Windows machine and of one server (gate G4) (ms-j4-cockpit-and-agents)
 - [ ] wi-command-blocks — Command blocks: a command and its output as one unit (ms-j5-opening)
-- [ ] wi-conpty-prototype — One-week prototype: a PowerShell session that outlives its window (ConPTY) (ms-j2-wave-and-brain)
-- [ ] wi-durable-local-sessions — Durable sessions for PowerShell, Git Bash and WSL (ms-j3-session-kernel)
-- [ ] wi-explorer-shortcut — A shortcut that opens a file explorer (yazi) and writes the cd on the line (ms-j2-wave-and-brain)
-- [ ] wi-fish-binding — Key binding for fish (ms-j1-command-memory)
-- [ ] wi-frequent-folders — Frequent folders: hand them to a jump tool (zoxide) instead of making recipes (ms-j1-command-memory)
-- [ ] wi-guide-write-a-recipe — Guide: how to write a recipe, with the full format (ms-j1-command-memory)
-- [ ] wi-help-examples — Examples in the help of each command (ms-j1-command-memory)
-- [ ] wi-history-dates — Read dates where the shell writes them (zsh, bash with timestamps) (ms-j1-command-memory)
-- [ ] wi-history-more-shells — Read the history of cmd with Clink, of fish and of Nushell (ms-j1-command-memory)
-- [ ] wi-hub-sessions-command — hub sessions: list, attach, detach, name, close (ms-j3-session-kernel)
-- [ ] wi-import-tldr — Import recipes from tldr pages (ms-j2-wave-and-brain)
+- [ ] wi-compiled-hub — Rewrite the hub in a compiled language (Go or Rust) (ms-j1-command-memory)
 - [ ] wi-install-for-others — Documentation and install for other users of the Brain, version 1.0 (ms-j5-opening)
-- [ ] wi-kernel-service — The local service that owns sessions, with an API on a local socket (ms-j3-session-kernel)
 - [ ] wi-layouts-by-project — Layouts kept as files: a project reopens its sessions and commands (ms-j5-opening)
-- [ ] wi-log-empty-searches — Record searches with no result, to know which recipes are missing (ms-j1-command-memory)
 - [ ] wi-mcp-server — An MCP server so that an agent opens and reads a session in the open (ms-j4-cockpit-and-agents)
-- [ ] wi-messages-two-languages — Tool messages in French or English from a setting (ms-j1-command-memory)
-- [ ] wi-multiline-commands — Place commands of several lines correctly in each shell (ms-j1-command-memory)
-- [ ] wi-nushell-binding — Key binding for Nushell (ms-j1-command-memory)
-- [ ] wi-pick-to-clipboard — Option to copy to the clipboard instead of placing on the line (ms-j1-command-memory)
-- [ ] wi-project-recipes — Recipes that belong to a project, kept in the project's repo (ms-j2-wave-and-brain)
-- [ ] wi-read-brain-lot — Read the Brain's current lot, read only, and show it in the picker (ms-j2-wave-and-brain)
-- [ ] wi-readme-english — An English README beside the French one (ms-j1-command-memory)
-- [ ] wi-recipes-by-project — Rank recipes by project from the current git repo (ms-j2-wave-and-brain)
-- [ ] wi-recipes-from-history — hub history --add: turn a line of history into a recipe, parameters guessed, a person confirms (ms-j1-command-memory)
-- [ ] wi-remember-param-values — Remember the last value of each parameter and offer it (ms-j1-command-memory)
-- [ ] wi-resume-after-reboot — Resume after a reboot: reopen folder and environment (ms-j3-session-kernel)
-- [ ] wi-scrollback-storage — Store scrollback, with the secrets filter and a retention time (ms-j3-session-kernel)
-- [ ] wi-search-session-output — Search in the output of sessions (ms-j3-session-kernel)
-- [ ] wi-search-synonyms-typos — Search: French and English synonyms, tolerance to typos (ms-j1-command-memory)
-- [ ] wi-service-autostart — Start the service with the Windows session (ms-j3-session-kernel)
+- [ ] wi-measure-one-month — Measure 30 days of use with hub stats and decide G1 (ms-j1-command-memory)
 - [ ] wi-session-to-lot — Link a session to a lot of the Brain and show its pending decisions (ms-j4-cockpit-and-agents)
 - [ ] wi-several-machines — One view over several machines (ms-j5-opening)
 - [ ] wi-share-recipes — Share recipes between users of the Brain (ms-j5-opening)
-- [ ] wi-socket-security — Security model of the socket: who may connect, and how (ms-j3-session-kernel)
-- [ ] wi-ssh-and-tmux — SSH sessions, attached to tmux or Zellij when the server has them (ms-j4-cockpit-and-agents)
-- [ ] wi-stats-by-recipe — Recipes never picked, and most picked by shell (ms-j1-command-memory)
-- [ ] wi-stats-gate-report — hub stats --gate: the report of gate G1 (picks a day, recipes added, days of use) (ms-j1-command-memory)
-- [ ] wi-terminal-keys — A key in Windows Terminal and in the VS Code terminal (ms-j2-wave-and-brain)
-- [ ] wi-troubleshooting-page — Troubleshooting page: Ctrl+G, encoding, profiles, WSL (ms-j1-command-memory)
 - [ ] wi-two-weeks-no-lost-session — Two weeks of daily use without a lost session (gate G3) (ms-j3-session-kernel)
-- [ ] wi-usage-log-rotation — Rotate and prune the usage log (ms-j1-command-memory)
-- [ ] wi-verify-ctrl-g-on-windows — See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL (ms-j1-command-memory)
-- [ ] wi-wave-palette — Open the picker from Wave Terminal through its wsh command (ms-j2-wave-and-brain)
-- [ ] wi-zoxide-link — Link with zoxide for frequent folders (ms-j2-wave-and-brain)
 
 ## ms-j1-command-memory — J1 Command memory (to 2027-01-31) [pending]
 
 Trigger: G1: over 30 days, hub stats shows at least one pick a day on average and 20 recipes added; otherwise the project stops
-Items: 69 (blocked 1, doing 2, done 44, todo 22). Critical path: wi-stats-gate-report → wi-measure-one-month.
+Items: 72 (blocked 1, done 69, todo 2). Critical path: wi-compiled-hub.
 
-- [ ] wi-translate-with-a-real-model — Run ollama and the Claude API for real, and record what the model gets wrong  ← doing
-- [ ] wi-verify-seeds-ci-cannot-run — See by hand the 15 seeds CI does not run: they kill, need a network, a daemon or a terminal  ← doing
-- [ ] wi-clink-binding — Key binding for cmd with Clink  ← startable
-- [ ] wi-fish-binding — Key binding for fish  ← startable
-- [ ] wi-frequent-folders — Frequent folders: hand them to a jump tool (zoxide) instead of making recipes  ← startable
-- [ ] wi-guide-write-a-recipe — Guide: how to write a recipe, with the full format  ← startable
-- [ ] wi-help-examples — Examples in the help of each command  ← startable
-- [ ] wi-history-dates — Read dates where the shell writes them (zsh, bash with timestamps)  ← startable
-- [ ] wi-history-more-shells — Read the history of cmd with Clink, of fish and of Nushell  ← startable
-- [ ] wi-log-empty-searches — Record searches with no result, to know which recipes are missing  ← startable
-- [ ] wi-measure-one-month — Measure 30 days of use with hub stats and decide G1  ← blocked by wi-stats-gate-report [todo]
-- [ ] wi-messages-two-languages — Tool messages in French or English from a setting  ← startable
-- [ ] wi-multiline-commands — Place commands of several lines correctly in each shell  ← startable
-- [ ] wi-nushell-binding — Key binding for Nushell  ← startable
-- [ ] wi-pick-to-clipboard — Option to copy to the clipboard instead of placing on the line  ← startable
-- [ ] wi-readme-english — An English README beside the French one  ← startable
-- [ ] wi-recipes-from-history — hub history --add: turn a line of history into a recipe, parameters guessed, a person confirms  ← startable
-- [ ] wi-remember-param-values — Remember the last value of each parameter and offer it  ← startable
-- [ ] wi-search-synonyms-typos — Search: French and English synonyms, tolerance to typos  ← startable
-- [ ] wi-stats-by-recipe — Recipes never picked, and most picked by shell  ← startable
-- [ ] wi-stats-gate-report — hub stats --gate: the report of gate G1 (picks a day, recipes added, days of use)  ← startable
-- [ ] wi-troubleshooting-page — Troubleshooting page: Ctrl+G, encoding, profiles, WSL  ← startable
-- [ ] wi-usage-log-rotation — Rotate and prune the usage log  ← startable
-- [ ] wi-verify-ctrl-g-on-windows — See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL  ← startable
+- [ ] wi-compiled-hub — Rewrite the hub in a compiled language (Go or Rust)  ← startable
+- [ ] wi-measure-one-month — Measure 30 days of use with hub stats and decide G1  ← startable
 - [ ] wi-winget-scoop — winget and scoop packages  ← external blocker
 - [x] wi-add-last-command — hub add --last: make a recipe of the last command typed
 - [x] wi-aliases-and-see-also — Recipe aliases and related recipes
@@ -99,28 +35,46 @@ Items: 69 (blocked 1, doing 2, done 44, todo 22). Critical path: wi-stats-gate-r
 - [x] wi-builtin-picker — Built-in picker without fzf: arrows, filter while typing, Escape to cancel
 - [x] wi-change-notes-per-lot — One change note per lot in changes/, gathered into CHANGELOG.md at merge
 - [x] wi-ci-three-systems — CI: the tests on Linux, Windows and macOS
+- [x] wi-clink-binding — Key binding for cmd with Clink
 - [x] wi-edit-rm-mv — hub edit, hub rm, hub mv
 - [x] wi-explain-a-command — hub explain: explain a command, option by option
 - [x] wi-export-import — hub export and hub import of a set of recipes as one file
+- [x] wi-fish-binding — Key binding for fish
 - [x] wi-format-version — Format version number and automatic migration
+- [x] wi-frequent-folders — Frequent folders: hand them to a jump tool (zoxide) instead of making recipes
 - [x] wi-graph-per-lot — One node file and one edge file per lot, holding the whole inventory
 - [x] wi-guess-danger — Guess the danger of a proposal (delete, overwrite) and mark it
+- [x] wi-guide-write-a-recipe — Guide: how to write a recipe, with the full format
+- [x] wi-help-examples — Examples in the help of each command
+- [x] wi-history-dates — Read dates where the shell writes them (zsh, bash with timestamps)
+- [x] wi-history-more-shells — Read the history of cmd with Clink, of fish and of Nushell
 - [x] wi-hub-cli-and-recipe-format — The hub command and the recipe format: find, show, pick, add, verify, check
 - [x] wi-hub-doctor — hub doctor: what a machine and a shell give the hub, for the Git Bash and WSL trials
 - [x] wi-hub-update — hub update: upgrade without remembering the pip command
 - [x] wi-lint-and-types — Lint and type check in CI (ruff, mypy)
+- [x] wi-load-one-command — Load only the command that is named, not all of them
+- [x] wi-log-empty-searches — Record searches with no result, to know which recipes are missing
 - [x] wi-macos-ci-apart — macOS in its own workflow, so a missing runner does not mark the main CI as failed
+- [x] wi-messages-two-languages — Tool messages in French or English from a setting
+- [x] wi-multiline-commands — Place commands of several lines correctly in each shell
+- [x] wi-nushell-binding — Key binding for Nushell
 - [x] wi-param-choices-format — Recipe format for parameters with choices and for dynamic choices
 - [x] wi-pick-param-choices — Parameters with choices in the picker: a fixed list, or one a command produces
+- [x] wi-pick-to-clipboard — Option to copy to the clipboard instead of placing on the line
 - [x] wi-picker-marks — Show verified, danger and tags in the picker list
 - [x] wi-picker-preview — A key to read the full card of a recipe from the list
 - [x] wi-private-recipe-store — hub sync: keep the personal store in a private git repo (init, commit, pull, push)
 - [x] wi-pty-binding-tests — Test Ctrl+G in a real terminal in CI: PowerShell 7, bash, zsh
 - [x] wi-published-packages — Packages published with each version (GitHub release), install with pipx
 - [x] wi-python-3-14 — Python 3.14 in the matrix
+- [x] wi-readme-english — An English README beside the French one
+- [x] wi-recipes-from-history — hub history --add: turn a line of history into a recipe, parameters guessed, a person confirms
+- [x] wi-remember-param-values — Remember the last value of each parameter and offer it
 - [x] wi-remember-refused-proposals — Keep refused proposals so they are not proposed again
 - [x] wi-required-tool — A "needs" field: hide a recipe whose tool is not installed
 - [x] wi-rules-for-lots — Write the rules for parallel lots in CONTRIBUTING.md
+- [x] wi-scripts-kept-as-files — A new terminal reads the key binding script from a file, without starting the hub
+- [x] wi-search-synonyms-typos — Search: French and English synonyms, tolerance to typos
 - [x] wi-secret-check-before-push — Check the store for secrets before every push
 - [x] wi-seed-recipes — 37 seed recipes spelled for bash, PowerShell and cmd
 - [x] wi-seeds-read-from-package — Read the seeds from the package instead of copying them, so an upgrade brings them
@@ -129,63 +83,70 @@ Items: 69 (blocked 1, doing 2, done 44, todo 22). Critical path: wi-stats-gate-r
 - [x] wi-smoke-zsh-fish — Run the seeds in zsh and fish in CI
 - [x] wi-split-cli-by-command — Split cli.py into one module per command, each registering itself
 - [x] wi-split-tests-by-area — Split the tests into one file per area
+- [x] wi-stats-by-recipe — Recipes never picked, and most picked by shell
+- [x] wi-stats-gate-report — hub stats --gate: the report of gate G1 (picks a day, recipes added, days of use)
 - [x] wi-syntax-check-proposal — Check the syntax of a proposal with the target shell when installed, without running it
 - [x] wi-test-coverage — Measure test coverage
 - [x] wi-translate-all-missing — hub translate --all: propose every missing spelling of a shell in one go
 - [x] wi-translate-by-model — hub translate: a model proposes a spelling for another shell, a person confirms
+- [x] wi-translate-with-a-real-model — Run ollama and the Claude API for real, and record what the model gets wrong
+- [x] wi-troubleshooting-page — Troubleshooting page: Ctrl+G, encoding, profiles, WSL
+- [x] wi-usage-log-rotation — Rotate and prune the usage log
 - [x] wi-variants-by-system — Spellings by system for one shell (bash on macOS and on Linux)
+- [x] wi-verify-ctrl-g-on-windows — See Ctrl+G place a command on the line in PowerShell, Git Bash and WSL
 - [x] wi-verify-seed-spellings — Run the seeds for real in CI (bash, Git Bash, PowerShell 5.1 and 7, cmd) and mark verified the 22 that pass
+- [x] wi-verify-seeds-ci-cannot-run — See by hand the 15 seeds CI does not run: they kill, need a network, a daemon or a terminal
 - [x] wi-wider-secret-patterns — Wider secret detection: common tokens, private keys, URLs with a password
 - [x] wi-zsh-fish-nu-spellings — zsh, fish and Nushell spellings where they differ from bash
 
 ## ms-j2-wave-and-brain — J2 Wave and Brain (February and March 2027) [pending]
 
 Trigger: G2: a one-week ConPTY prototype keeps a PowerShell session alive, window closed then reopened
-Items: 10 (todo 10). Critical path: wi-conpty-prototype → wi-kernel-language.
+Items: 10 (doing 2, done 7, todo 1). Critical path: wi-conpty-prototype → wi-kernel-language.
 
-- [ ] wi-conpty-prototype — One-week prototype: a PowerShell session that outlives its window (ConPTY)  ← startable
-- [ ] wi-explorer-shortcut — A shortcut that opens a file explorer (yazi) and writes the cd on the line  ← startable
-- [ ] wi-import-tldr — Import recipes from tldr pages  ← startable
-- [ ] wi-kernel-language — Decide the kernel's language from the prototype  ← blocked by wi-conpty-prototype [todo]
-- [ ] wi-project-recipes — Recipes that belong to a project, kept in the project's repo  ← startable
-- [ ] wi-read-brain-lot — Read the Brain's current lot, read only, and show it in the picker  ← startable
-- [ ] wi-recipes-by-project — Rank recipes by project from the current git repo  ← startable
-- [ ] wi-terminal-keys — A key in Windows Terminal and in the VS Code terminal  ← startable
-- [ ] wi-wave-palette — Open the picker from Wave Terminal through its wsh command  ← startable
-- [ ] wi-zoxide-link — Link with zoxide for frequent folders  ← startable
+- [ ] wi-conpty-prototype — One-week prototype: a PowerShell session that outlives its window (ConPTY)  ← doing
+- [ ] wi-wave-palette — Open the picker from Wave Terminal through its wsh command  ← doing
+- [ ] wi-kernel-language — Decide the kernel's language from the prototype  ← blocked by wi-conpty-prototype [doing]
+- [x] wi-explorer-shortcut — A shortcut that opens a file explorer (yazi) and writes the cd on the line
+- [x] wi-import-tldr — Import recipes from tldr pages
+- [x] wi-project-recipes — Recipes that belong to a project, kept in the project's repo
+- [x] wi-read-brain-lot — Read the Brain's current lot, read only, and show it in the picker
+- [x] wi-recipes-by-project — Rank recipes by project from the current git repo
+- [x] wi-terminal-keys — A key in Windows Terminal and in the VS Code terminal
+- [x] wi-zoxide-link — Link with zoxide for frequent folders
 
 ## ms-j3-session-kernel — J3 Session kernel (April to June 2027) [pending]
 
 Trigger: G3: two weeks of daily use without a lost session
-Items: 11 (todo 11). Critical path: wi-attach-to-wave.
+Items: 11 (done 8, dropped 1, todo 2). Critical path: wi-attach-to-wave.
 
 - [ ] wi-attach-to-wave — Attach a kernel session to a Wave Terminal block  ← startable
-- [ ] wi-capture-osc-133 — Capture each command and its exit code through OSC 133 marks  ← startable
-- [ ] wi-durable-local-sessions — Durable sessions for PowerShell, Git Bash and WSL  ← startable
-- [ ] wi-hub-sessions-command — hub sessions: list, attach, detach, name, close  ← startable
-- [ ] wi-kernel-service — The local service that owns sessions, with an API on a local socket  ← startable
-- [ ] wi-resume-after-reboot — Resume after a reboot: reopen folder and environment  ← startable
-- [ ] wi-scrollback-storage — Store scrollback, with the secrets filter and a retention time  ← startable
-- [ ] wi-search-session-output — Search in the output of sessions  ← startable
-- [ ] wi-service-autostart — Start the service with the Windows session  ← startable
-- [ ] wi-socket-security — Security model of the socket: who may connect, and how  ← startable
 - [ ] wi-two-weeks-no-lost-session — Two weeks of daily use without a lost session (gate G3)  ← startable
+- [x] wi-capture-osc-133 — Capture each command and its exit code through OSC 133 marks
+- [x] wi-durable-local-sessions — Durable sessions for PowerShell, Git Bash and WSL
+- [x] wi-hub-sessions-command — hub sessions: list, attach, detach, name, close
+- [x] wi-kernel-service — The local service that owns sessions, with an API on a local socket
+- [x] wi-resume-after-reboot — Resume after a reboot: reopen folder and environment
+- [x] wi-scrollback-storage — Store scrollback, with the secrets filter and a retention time
+- [x] wi-search-session-output — Search in the output of sessions
+- [x] wi-socket-security — Security model of the socket: who may connect, and how
+- [ ] ~~wi-service-autostart — Start the service with the Windows session~~
 
 ## ms-j4-cockpit-and-agents — J4 Cockpit and agents (July to December 2027) [pending]
 
 Trigger: G4: the cockpit shows every session of the Windows machine and of one server, with its lot
-Items: 10 (todo 10). Critical path: wi-agent-session-log.
+Items: 10 (done 5, todo 5). Critical path: wi-agent-session-log.
 
 - [ ] wi-agent-session-log — A log of what an agent ran in a session  ← startable
-- [ ] wi-agent-states — Show the state of coding agents' sessions: working, blocked, done  ← startable
-- [ ] wi-agent-waiting-notice — Notify when an agent waits for an answer  ← startable
-- [ ] wi-brick-or-separate-tool — Decide: a brick of the Brain or a separate tool  ← startable
 - [ ] wi-choose-g4-server — Choose the server of gate G4  ← startable
-- [ ] wi-cockpit-panel — A sessions panel in the Brain's cockpit  ← startable
 - [ ] wi-cockpit-shows-all-sessions — The cockpit shows every session of the Windows machine and of one server (gate G4)  ← startable
 - [ ] wi-mcp-server — An MCP server so that an agent opens and reads a session in the open  ← startable
 - [ ] wi-session-to-lot — Link a session to a lot of the Brain and show its pending decisions  ← startable
-- [ ] wi-ssh-and-tmux — SSH sessions, attached to tmux or Zellij when the server has them  ← startable
+- [x] wi-agent-states — Show the state of coding agents' sessions: working, blocked, done
+- [x] wi-agent-waiting-notice — Notify when an agent waits for an answer
+- [x] wi-brick-or-separate-tool — Decide: a brick of the Brain or a separate tool
+- [x] wi-cockpit-panel — A sessions panel in the Brain's cockpit
+- [x] wi-ssh-and-tmux — SSH sessions, attached to tmux or Zellij when the server has them
 
 ## ms-j5-opening — J5 Opening (2028) [pending]
 
