@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 
-from .. import project
+from .. import favourites, project
 from ..messages import t
 from ..store import (
     Recipe,
@@ -21,7 +21,9 @@ from ..store import (
 
 
 def rename(old_id: str, recipe: Recipe) -> None:
-    """Make the recipes kept beside this one that pointed to its old id point to the new one."""
+    """Make the favourites, and the recipes kept beside this one that pointed to its old id, point to the new one."""
+    old_key = recipe.mark_key.removesuffix(recipe.id) + old_id
+    favourites.renamed(old_key, recipe)
     folder = project.folder() if recipe.of_project else store_dir()
     for r in load(folder):
         if old_id in r.see_also:

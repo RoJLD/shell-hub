@@ -20,7 +20,7 @@ from pathlib import Path
 
 from . import danger
 from .messages import t
-from .store import FORMAT, PARAM, Recipe, StoreError, files, hub_home, load_file, problems, write_yaml
+from .store import PARAM, PLAIN_FORMAT, Recipe, StoreError, files, hub_home, load_file, problems, write_yaml
 
 RAW = "https://raw.githubusercontent.com/tldr-pages/tldr/main"
 SEEN_AT = "https://github.com/tldr-pages/tldr/blob/main"
@@ -293,7 +293,7 @@ def pages() -> dict[str, list[Recipe]]:
 
 
 def save(page: str, recipes: list[Recipe]) -> None:
-    write_yaml(folder() / f"{page}.yaml", {"format": FORMAT, "recipes": [r.to_dict() for r in recipes]})
+    write_yaml(folder() / f"{page}.yaml", {"format": PLAIN_FORMAT, "recipes": [r.to_dict() for r in recipes]})
 
 
 def remove(page: str) -> bool:

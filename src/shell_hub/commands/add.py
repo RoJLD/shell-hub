@@ -28,13 +28,17 @@ from .sync import recipe_leaks
 _HUB = re.compile(r"^(?:\S*[\\/])?hub(?:\.exe)?(?:\s|$)")
 
 
+def calls_hub(command: str) -> bool:
+    return bool(_HUB.match(command))
+
+
 def last_command(path: Path, shell: str) -> str | None:
     """The last command of a history file that is not a call to the hub itself."""
     try:
         entries = read_entries(path, shell)
     except OSError as exc:
         raise StoreError(f"{path}: {exc}") from exc
-    return next((e.text for e in reversed(entries) if not _HUB.match(e.text)), None)
+    return next((e.text for e in reversed(entries) if not calls_hub(e.text)), None)
 
 
 def _with_params(command: str, params: dict[str, dict]) -> str:

@@ -90,6 +90,12 @@ def _add(tty: Tty, commands: list[history.Seen], shell: str, limit: int, recipes
     if kept is None:
         return 1
     text, params = guess.template(command, kept)
+    return record(tty, text, params, shell, recipes)
+
+
+def record(tty: Tty, text: str, params: dict[str, dict], shell: str, recipes: list[Recipe],
+           steps: list[str] | None = None, tags: list[str] | None = None) -> int:
+    """Ask what this command is for, show the recipe, and record it. `steps` when the command is a script."""
     intent = tty.ask(t("What it does, in a few words: "))
     if not intent:
         tty.say(t("hub: nothing recorded: a recipe needs its intent"))
@@ -98,14 +104,14 @@ def _add(tty: Tty, commands: list[history.Seen], shell: str, limit: int, recipes
     recipe_id = tty.ask(t("id [{proposed}]: ", proposed=proposed))
     if recipe_id is None:
         return 1
-    danger = bool(effects.guess(command, shell))
+    danger = bool(effects.guess(text, shell))
     answer = tty.ask(t("Does it delete or overwrite? [Y/n] ") if danger else t("Does it delete or overwrite? [y/N] "))
     if answer is None:
         return 1
     if answer:
         danger = answer.lower() in _YES
     recipe = Recipe(id=recipe_id or proposed, intent=intent, variants={shell: text}, params=params, danger=danger,
-                    source=store_file("local"))
+                    source=store_file("local"), steps={shell: steps} if steps else {}, tags=tags or [])
     if looks_secret(intent):
         raise StoreError(t("the intent looks like it holds a secret"))
     if not ID.match(recipe.id):
@@ -116,7 +122,8 @@ def _add(tty: Tty, commands: list[history.Seen], shell: str, limit: int, recipes
     if found:
         raise StoreError("; ".join(found))
     tty.say(f"\n{recipe.id}: {recipe.intent}" + ("  " + t("(deletes or overwrites)") if danger else ""))
-    tty.say(f"  [{shell}] {one_line(text)}")
+    for line in [f"{i}. {one_line(step)}" for i, step in enumerate(steps, 1)] if steps else [one_line(text)]:
+        tty.say(f"  [{shell}] {line}")
     answer = tty.ask(t("hub> record this recipe, not verified? [y/N] "))
     if (answer or "").lower() not in _YES:
         tty.say(t("nothing recorded"))

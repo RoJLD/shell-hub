@@ -227,6 +227,11 @@ _TOOL = (
 )
 
 
+def by_a_tool(line: str) -> bool:
+    """A line nobody typed."""
+    return any(p.search(line) for p in _TOOL)
+
+
 @dataclass
 class Seen:
     text: str
@@ -287,7 +292,7 @@ def sort_history(path: Path, recent: int | None = None, half_life: int | None = 
             text = place.group(1).strip().strip("'\"")
             text = text.rstrip("\\/") if len(text) > 3 else text
             kind, key = "places", _place_key(text)
-        elif any(p.search(line) for p in _TOOL):
+        elif by_a_tool(line):
             kind, key, text = "tools", line, line
         elif len(line) < 8 or " " not in line:
             continue

@@ -6,7 +6,7 @@ from helpers import by_id
 
 from shell_hub.cli import main
 from shell_hub.store import (
-    FORMAT,
+    PLAIN_FORMAT,
     Recipe,
     StoreError,
     load,
@@ -310,7 +310,7 @@ def test_a_file_with_the_mark_windows_editors_put_is_read(hub_home):
 def test_an_old_file_is_read_and_written_in_the_current_format(hub_home):
     path = write(hub_home, "local", ONE.format("mine", "x"))
     assert main(["verify", "mine", "--shell", "bash"]) == 0
-    assert path.read_text(encoding="utf-8").startswith(f"format: {FORMAT}\nrecipes:\n")
+    assert path.read_text(encoding="utf-8").startswith(f"format: {PLAIN_FORMAT}\nrecipes:\n")
     assert by_id(load(), "mine").verified == ["bash"]
 
 
