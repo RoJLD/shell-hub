@@ -53,7 +53,8 @@ def test_an_agent_opens_runs_and_reads(sessions, tmp_path, shell, three):  # noq
                 connection.send_bytes(INPUT + b"echo half")
             assert await ask("run_command", session="work", command="echo whole") == (False, "exit code 0\n\nwhole")
             _, said = await ask("read_session", session="work")
-            assert "echo whole" in said and "\nwhole\n" in said and "\nthree\n" in said
+            lines = said.splitlines()
+            assert "echo whole" in said and "whole" in lines and "three" in lines
             _, said = await ask("list_sessions")
             assert [each["name"] for each in json.loads(said)] == ["work"]
             assert await ask("close_session", session="work") == (False, "work is closed")

@@ -154,6 +154,8 @@ def open_session(name: str | None, shell: str | None, folder: str | None, by: st
         while True:
             view = session.look()
             if session.attached and (view.ready or view.running) or time.monotonic() > deadline:
+                _pause(cancelled, 0.3)  # the shell says that it is ready just before it draws its prompt
+                view = session.look()
                 return name, Look(view.text(), view.running, view.ready, session.attached)
             _pause(cancelled, 0.1)
 
