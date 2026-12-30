@@ -164,8 +164,10 @@ def go(shell, place, pictures):
         console.send("\x14")
         wait("Ctrl+T closes the pane", lambda: not pane.alive(side) and not link.folder.exists())
 
-        console.send("\x1b\x14")
-        side = int(wait("and opens it again", lambda: link.read("pid")))
+        console.send("\x1b")
+        time.sleep(1)  # sent together, the two would be one key: Alt+Ctrl+T
+        console.send("\x14")
+        side = int(wait("and opens it again", lambda: link.read("pid"), show=lambda: "\n".join(console.rows())))
     finally:
         console.close()
     wait("the pane closes with its shell", lambda: not pane.alive(side), 15)
