@@ -1,8 +1,10 @@
 import io
 import shutil
 import subprocess
+import sys
 import time
 from contextlib import closing
+from pathlib import Path
 
 import pytest
 from helpers import by_id
@@ -28,26 +30,33 @@ recipes:
 """
 
 
+POWERSHELLS = ("pwsh", "powershell")  # PowerShell 7, and the 5.1 of Windows
+
+
 def ran(shell, command):
-    program = {"pwsh": shutil.which("pwsh") or shutil.which("powershell")}.get(shell, shutil.which(shell))
+    program = shutil.which(shell)
     if not program:
         pytest.skip(f"{shell} is not here")
-    flags = ["-NoProfile", "-NonInteractive", "-Command"] if shell == "pwsh" else ["-c"]
+    flags = ["-NoProfile", "-NonInteractive", "-Command"] if shell in POWERSHELLS else ["-c"]
     done = subprocess.run([program, *flags, command], capture_output=True, text=True, timeout=60)
     return done.stdout.split()
 
 
-FAILS = {"pwsh": "Get-Item ./zz-not-here"}
+def joined(parts, shell):
+    return steps.join(parts, "pwsh" if shell in POWERSHELLS else shell)
 
 
-@pytest.mark.parametrize("shell", ["bash", "zsh", "fish", "pwsh"])
-def test_a_script_stops_at_the_first_step_that_fails(shell):
-    fail = FAILS.get(shell, "false")
+@pytest.mark.parametrize("fail", ["a program", "a cmdlet"])
+@pytest.mark.parametrize("shell", ["bash", "zsh", "fish", *POWERSHELLS])
+def test_a_script_stops_at_the_first_step_that_fails(shell, fail):
+    fail = "Get-Item ./zz-not-here" if fail == "a cmdlet" else f'"{Path(sys.executable).as_posix()}" -c "exit(3)"'
+    if shell in POWERSHELLS:
+        fail = f"& {fail}" if fail.startswith('"') else fail
     several = "echo two; echo three"
-    assert ran(shell, steps.join(["echo one", several, "echo four"], shell)) == ["one", "two", "three", "four"]
-    assert ran(shell, steps.join(["echo one", fail, several, "echo four"], shell)) == ["one"]
-    assert ran(shell, steps.join(["echo one", f"echo two; {fail}", "echo four"], shell)) == ["one", "two"]
-    assert ran(shell, steps.join(["echo one # a note", "echo two"], shell)) == ["one", "two"]
+    assert ran(shell, joined(["echo one", several, "echo four"], shell)) == ["one", "two", "three", "four"]
+    assert ran(shell, joined(["echo one", fail, several, "echo four"], shell)) == ["one"]
+    assert ran(shell, joined(["echo one", f"echo two; {fail}", "echo four"], shell)) == ["one", "two"]
+    assert ran(shell, joined(["echo one # a note", "echo two"], shell)) == ["one", "two"]
 
 
 @pytest.mark.parametrize("shell", ["bash", "zsh"])
@@ -56,8 +65,9 @@ def test_steps_of_several_lines_and_alternatives_stay_whole(shell):
     assert ran(shell, steps.join(["false", "true || echo no", "echo b || echo c"], shell)) == []
 
 
-def test_a_here_string_of_powershell_keeps_its_end_at_the_start_of_the_line():
-    assert ran("pwsh", steps.join(["echo a", "echo @'\nb\n'@", "echo c"], "pwsh")) == ["a", "b", "c"]
+@pytest.mark.parametrize("shell", POWERSHELLS)
+def test_a_here_string_of_powershell_keeps_its_end_at_the_start_of_the_line(shell):
+    assert ran(shell, steps.join(["echo a", "echo @'\nb\n'@", "echo c"], "pwsh")) == ["a", "b", "c"]
 
 
 def test_joined_for_cmd_and_nushell():
