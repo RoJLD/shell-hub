@@ -96,13 +96,14 @@ def _as_json() -> list[dict[str, object]]:
         return []  # tmux holds them there, not the hub
     found = []
     for name in names():
-        shell = folder = host = ""
+        shell = folder = host = agent = ""
         started = 0.0
         try:
             state = read_state(name)
             if not state:
                 continue  # closed meanwhile
             shell, started = state.shell or subprocess.list2cmdline(state.command), state.started
+            agent = state.agent
             if state.shell == ssh.SHELL:
                 host = ssh.host_of(state.command)
             else:
@@ -111,7 +112,7 @@ def _as_json() -> list[dict[str, object]]:
         except (StoreError, OSError) as exc:
             status, problem = ERROR, str(exc)
         found.append({"name": name, "state": status, "problem": problem, "shell": shell, "folder": folder,
-                      "host": host, "started": started})
+                      "host": host, "started": started, "agent": agent})
     return found
 
 
@@ -163,7 +164,7 @@ def _wanted(args: argparse.Namespace) -> State:
     """The session to start: the one a restart left, else a new one."""
     if args.ssh:
         return State(id=uuid.uuid4().hex, shell=ssh.SHELL, command=ssh.attach_command(args.ssh, args.name),
-                     folder=os.getcwd(), venv="", started=time.time(), address="", key="", holder=0)
+                     folder=os.getcwd(), venv="", started=time.time(), address="", key="", holder=0, agent=args.agent)
     before = read_state(args.name)
     if before and not args.shell and not args.program:
         before.id, before.started = uuid.uuid4().hex, time.time()
@@ -173,7 +174,8 @@ def _wanted(args: argparse.Namespace) -> State:
     if not shell and not shutil.which(command[0]):
         raise StoreError(t("{shell} was not found on this computer", shell=command[0]))
     return State(id=uuid.uuid4().hex, shell=shell, command=command, folder=os.getcwd(),
-                 venv=os.environ.get("VIRTUAL_ENV", ""), started=time.time(), address="", key="", holder=0)
+                 venv=os.environ.get("VIRTUAL_ENV", ""), started=time.time(), address="", key="", holder=0,
+                 agent=args.agent)
 
 
 def _same_server(name: str, host: str) -> bool:
@@ -197,10 +199,12 @@ def cmd_open(args: argparse.Namespace) -> int:
     from ..sessions.start import reach, start
     from ..sessions.window import Console, attach
 
+    if args.folder:
+        os.chdir(args.folder)
     args.name = checked(args.name or name_for(os.getcwd()))
     if in_git_bash_window():
         raise StoreError(t("a session cannot open in the window of Git Bash: use Git Bash in Windows Terminal"))
-    if mine := _my_session():
+    if not args.agent and (mine := _my_session()):
         raise StoreError(t("you are in the session {name}: leave it first, with F12", name=mine))
     console = Console()
     connection = reach(args.name)
@@ -265,7 +269,8 @@ def cmd_close(args: argparse.Namespace) -> int:
     _on_windows()
     if sys.platform != "win32":
         return 2
-    from ..sessions.channel import KILL, connect
+    from ..sessions.channel import connect
+    from ..sessions.start import end
 
     code = 0
     for name in args.name:
@@ -278,13 +283,7 @@ def cmd_close(args: argparse.Namespace) -> int:
         if not connection:
             forget(name)
             continue
-        with connection:
-            connection.send_bytes(KILL)
-            deadline = time.monotonic() + 20
-            while (now := read_state(name)) and now.id == state.id:
-                if time.monotonic() > deadline:
-                    raise StoreError(t("this session does not answer (process {pid})", pid=state.holder))
-                time.sleep(0.05)
+        end(name, state, connection)
         if state.shell == ssh.SHELL:
             host = ssh.host_of(state.command)
             print(t("closed here; in tmux or Zellij it goes on: hub sessions list --ssh {host}", host=host))
@@ -306,6 +305,9 @@ def register(sub) -> None:
     q.add_argument("name", nargs="?", help="default: the name of the current folder")
     q.add_argument("--shell", choices=shells.SHELLS, help="default: the shell you are in")
     q.add_argument("--ssh", metavar="HOST", help="on this server, in its tmux or Zellij; from any system")
+    # Given by `hub mcp`: which agent asked for the session, and where it must start.
+    q.add_argument("--agent", default="", help=argparse.SUPPRESS)
+    q.add_argument("--folder", help=argparse.SUPPRESS)
     q.add_argument("program", nargs="*", metavar="COMMAND", help="another program to run, after the name and --")
     q.set_defaults(run=cmd_open)
     q = actions.add_parser("detach", help="close the window of a session, which goes on")

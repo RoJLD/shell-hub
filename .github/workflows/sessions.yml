@@ -7,10 +7,13 @@ on:
       - "src/shell_hub/sessions/**"
       - "src/shell_hub/commands/sessions.py"
       - "src/shell_hub/commands/output.py"
+      - "src/shell_hub/mcp.py"
+      - "src/shell_hub/commands/mcp.py"
       - "src/shell_hub/shell/session.*"
       - "tests/session_*.py"
       - "tests/test_sessions*.py"
       - "tests/test_output*.py"
+      - "tests/test_mcp*.py"
       - "tests/test_ssh.py"
       - ".github/workflows/sessions.yml"
   workflow_dispatch:
@@ -39,7 +42,7 @@ jobs:
           python-version: ${{ matrix.python }}
       # In a virtual environment, whose python.exe runs the real one in a job: the harder case.
       - run: python -m venv venv
-      - run: venv/Scripts/python -m pip install . pytest pytest-timeout pyte
+      - run: venv/Scripts/python -m pip install . pytest pytest-timeout pyte mcp
       - name: Install a WSL distribution
         if: matrix.os == 'windows-2025' && matrix.shell == 'pwsh'
         run: |
@@ -62,4 +65,4 @@ jobs:
             StrictHostKeyChecking accept-new
           "@
           "HUB_TEST_SSH=hub-test" >> $env:GITHUB_ENV
-      - run: venv/Scripts/python -m pytest -v -rA --timeout 300 tests/test_sessions.py tests/test_ssh.py tests/test_sessions_windows.py tests/test_output_windows.py
+      - run: venv/Scripts/python -m pytest -v -rA --timeout 300 tests/test_sessions.py tests/test_ssh.py tests/test_sessions_windows.py tests/test_output_windows.py tests/test_mcp.py tests/test_mcp_windows.py

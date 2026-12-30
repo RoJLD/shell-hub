@@ -7,7 +7,7 @@ import os
 import re
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, fields
+from dataclasses import MISSING, asdict, dataclass, fields
 from pathlib import Path
 from typing import TypeVar
 
@@ -32,6 +32,7 @@ class State:
     address: str
     key: str
     holder: int
+    agent: str = ""  # the program that opened it through `hub mcp`: it may type there, and in no other
 
 
 def sessions_dir() -> Path:
@@ -84,7 +85,9 @@ def write_state(name: str, state: State) -> None:
 def read_state(name: str) -> State | None:
     try:
         held = json.loads(patiently(lambda: state_file(name).read_text(encoding="utf-8")))
-        return State(**{field.name: held[field.name] for field in fields(State)})
+        # A field with a default came later: a session opened by an older hub does not have it.
+        return State(**{field.name: held[field.name] for field in fields(State)
+                        if field.name in held or field.default is MISSING})
     except FileNotFoundError:
         return None
     except (ValueError, KeyError, TypeError) as exc:
