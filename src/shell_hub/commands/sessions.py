@@ -11,6 +11,7 @@ import sys
 import time
 import uuid
 
+from .. import linked
 from ..messages import t
 from ..sessions import shells, ssh
 from ..sessions.places import State, checked, forget, name_for, names, read_state, state_file, write_state
@@ -97,7 +98,7 @@ def _as_json() -> list[dict[str, object]]:
     found = []
     for name in names():
         shell = folder = host = ""
-        started = 0.0
+        started, lot = 0.0, None
         try:
             state = read_state(name)
             if not state:
@@ -107,18 +108,26 @@ def _as_json() -> list[dict[str, object]]:
                 host = ssh.host_of(state.command)
             else:
                 folder = state.folder
+            lot = linked.of(state.lot, folder)
             status, problem = _status(state)
         except (StoreError, OSError) as exc:
             status, problem = ERROR, str(exc)
         found.append({"name": name, "state": status, "problem": problem, "shell": shell, "folder": folder,
-                      "host": host, "started": started})
+                      "host": host, "started": started, "lot": lot.as_dict() if lot else None})
     return found
 
 
-def _print_rows(rows: list[tuple[str, str, str, str, str]]) -> None:
-    widths = [max(len(row[i]) for row in rows) for i in range(4)]
+def _print_rows(rows: list[tuple[str, ...]]) -> None:
+    widths = [max(map(len, column)) for column in zip(*rows, strict=True)]
     for row in rows:
-        print("  ".join([*(cell.ljust(width) for cell, width in zip(row, widths, strict=False)), row[4]]).rstrip())
+        print("  ".join(cell.ljust(width) for cell, width in zip(row, widths, strict=True)).rstrip())
+
+
+def _lot_said(lot: linked.Linked | None) -> str:
+    """The item of a session in the list, and how much waits for the person."""
+    if not lot:
+        return ""
+    return lot.id + (" " + t("({count} waiting for you)", count=len(lot.pending)) if lot.pending else "")
 
 
 def _list_on(host: str) -> int:
@@ -140,7 +149,7 @@ def cmd_list(args: argparse.Namespace) -> int:
         print(json.dumps(_as_json(), ensure_ascii=False, indent=2))
         return 0
     _on_windows()
-    rows = []
+    rows: list[tuple[str, ...]] = []
     mine = _my_session()
     for name in names():
         try:
@@ -149,9 +158,11 @@ def cmd_list(args: argparse.Namespace) -> int:
             print(f"hub: {exc}", file=sys.stderr)  # the others are still worth showing
             continue
         if state:
+            far = state.shell == ssh.SHELL
             rows.append((f"{name} *" if name == mine else name, _said(*_status(state)), _ago(time.time() - state.started),
                          state.shell or subprocess.list2cmdline(state.command),
-                         ssh.host_of(state.command) if state.shell == ssh.SHELL else state.folder))
+                         ssh.host_of(state.command) if far else state.folder,
+                         _lot_said(linked.of(state.lot, "" if far else state.folder))))
     if not rows:
         print(t("no session; to open one here: hub sessions open"))
         return 0
@@ -189,6 +200,8 @@ def cmd_open(args: argparse.Namespace) -> int:
         args.name = checked(args.name or ssh.session_name(args.ssh))
         if sys.platform != "win32":
             # tmux or Zellij on the server keeps the session: nothing has to be held here.
+            if args.lot:
+                raise StoreError(t("--lot needs a session that the hub holds: on Windows only"))
             command = ssh.attach_command(args.ssh, args.name)
             os.execv(command[0], command)
     _on_windows()
@@ -202,6 +215,7 @@ def cmd_open(args: argparse.Namespace) -> int:
         raise StoreError(t("a session cannot open in the window of Git Bash: use Git Bash in Windows Terminal"))
     if mine := _my_session():
         raise StoreError(t("you are in the session {name}: leave it first, with F12", name=mine))
+    lot = linked.find(args.lot, os.getcwd()).ref if args.lot else ""
     console = Console()
     connection = reach(args.name)
     if connection and (args.shell or args.program or args.ssh and not _same_server(args.name, args.ssh)):
@@ -209,7 +223,10 @@ def cmd_open(args: argparse.Namespace) -> int:
         raise StoreError(t("{name} already runs: open it without a shell, or choose another name", name=args.name))
     if not connection:
         wanted = _wanted(args)
+        wanted.lot = lot or wanted.lot
         connection = start(args.name, wanted, console.size())
+    elif lot and (state := read_state(args.name)):
+        _link(args.name, state, lot)
     code = attach(connection, args.name, console)
     if code in ssh.LOST and (state := read_state(args.name)) and state.shell == ssh.SHELL:
         print(t("The connection to {host} failed or was cut. To connect again: hub sessions open {name}",
@@ -234,6 +251,69 @@ def cmd_detach(args: argparse.Namespace) -> int:
     with connection:
         connection.send_bytes(DETACH)
         connection.recv_bytes()
+    return 0
+
+
+def _link(name: str, state: State, lot: str) -> None:
+    """Write which item a session is for, through the session when it runs: it alone writes its file then."""
+    if sys.platform != "win32":
+        return
+    from ..sessions.channel import LOT, connect
+
+    connection = connect(state)
+    if not connection:
+        state.lot = lot
+        write_state(name, state)
+        return
+    with connection:
+        connection.send_bytes(LOT + lot.encode())
+        if not connection.poll(10):  # an older hub opened it, and does not know this message
+            raise StoreError(t("{name} was opened by an older hub: close it and open it again to give it an item",
+                               name=name))
+        connection.recv_bytes()
+
+
+def _print_lot(lot: linked.Linked) -> None:
+    how = t("chosen for this session") if lot.chosen_by == linked.CHOSEN else t("named by the git branch")
+    print(f"{lot.title or t('not found in the Brain')}  [{lot.ref}]")
+    print("  " + ", ".join(filter(None, (lot.status, how))))
+    if not lot.pending:
+        if lot.title:
+            print("  " + t("nothing waits for you on it"))
+        return
+    kinds = {"decision": t("to decide"), "action": t("to do"), "permission": t("to allow")}
+    print(t("waiting for you:"))
+    for each in lot.pending:
+        print(f"  {kinds[each.kind]}: {each.title}")
+        if each.recommended:
+            print("    " + t("recommended: {option}", option=each.recommended))
+        if each.how:
+            print(f"    {each.how}")
+
+
+def cmd_lot(args: argparse.Namespace) -> int:
+    _on_windows()
+    name = args.name or _my_session()
+    if not name:
+        raise StoreError(t("you are in no session: give its name"))
+    state = read_state(name)
+    if not state:
+        raise _no_session(name)
+    folder = "" if state.shell == ssh.SHELL else state.folder
+    if args.clear:
+        _link(name, state, "")
+        return 0
+    if args.set:
+        lot = linked.find(args.set, folder or os.getcwd())
+        _link(name, state, lot.ref)
+    else:
+        found = linked.of(state.lot, folder)
+        if not found:
+            print(t("no item: neither chosen nor named by the git branch; to choose one: "
+                    "hub sessions lot {name} --set ITEM", name=name))
+            return 1
+        lot = found
+    _print_lot(lot)
     return 0
 
 
@@ -306,11 +386,18 @@ def register(sub) -> None:
     q.add_argument("name", nargs="?", help="default: the name of the current folder")
     q.add_argument("--shell", choices=shells.SHELLS, help="default: the shell you are in")
     q.add_argument("--ssh", metavar="HOST", help="on this server, in its tmux or Zellij; from any system")
+    q.add_argument("--lot", metavar="ITEM", help="the item of the Brain it is for; default: the one the git branch names")
     q.add_argument("program", nargs="*", metavar="COMMAND", help="another program to run, after the name and --")
     q.set_defaults(run=cmd_open)
     q = actions.add_parser("detach", help="close the window of a session, which goes on")
     q.add_argument("name", nargs="?", help="default: the session you are in")
     q.set_defaults(run=cmd_detach)
+    q = actions.add_parser("lot", help="the item of the Brain a session is for, and what waits for you on it")
+    q.add_argument("name", nargs="?", help="default: the session you are in")
+    change = q.add_mutually_exclusive_group()
+    change.add_argument("--set", metavar="ITEM", help="choose the item: its id, or brain:PROJECT:ID")
+    change.add_argument("--clear", action="store_true", help="forget the choice: the git branch says it again")
+    q.set_defaults(run=cmd_lot)
     q = actions.add_parser("rename", help="give a session another name")
     q.add_argument("name")
     q.add_argument("new")

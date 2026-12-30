@@ -7,7 +7,7 @@ import os
 import re
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, fields
+from dataclasses import MISSING, asdict, dataclass, fields
 from pathlib import Path
 from typing import TypeVar
 
@@ -32,6 +32,7 @@ class State:
     address: str
     key: str
     holder: int
+    lot: str = ""  # the item of the Brain it is for, `brain:<project>:<item>`, when the person chose one
 
 
 def sessions_dir() -> Path:
@@ -84,7 +85,8 @@ def write_state(name: str, state: State) -> None:
 def read_state(name: str) -> State | None:
     try:
         held = json.loads(patiently(lambda: state_file(name).read_text(encoding="utf-8")))
-        return State(**{field.name: held[field.name] for field in fields(State)})
+        # A field with a default may be missing: an older hub wrote the file, and its session goes on.
+        return State(**{f.name: held[f.name] for f in fields(State) if f.name in held or f.default is MISSING})
     except FileNotFoundError:
         return None
     except (ValueError, KeyError, TypeError) as exc:

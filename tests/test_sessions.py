@@ -165,6 +165,6 @@ def test_a_session_for_another_program_does_not_give_its_key(tmp_path, monkeypat
     (tmp_path / "torn.json").write_text("{", encoding="utf-8")
     far, torn, work = sessions._as_json()
     assert far == {"name": "far", "state": "waiting", "problem": "", "shell": "ssh", "folder": "", "host": "me@server",
-                   "started": 1.5}
+                   "started": 1.5, "lot": None}
     assert torn["state"] == "error" and "torn.json" in torn["problem"]
     assert work["folder"] == "/là" and work["host"] == ""

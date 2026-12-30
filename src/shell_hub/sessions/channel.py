@@ -23,6 +23,7 @@ from .system import INVALID_HANDLE, kernel32, private_pipe
 
 # From a window, or from a command
 ATTACH, INPUT, SIZE, INFO, KILL, DETACH, RENAME = b"a", b"i", b"s", b"?", b"k", b"d", b"n"
+LOT = b"b"  # then the item of the Brain the session is for, or nothing
 # From the session. The last three are the last word it says to a window.
 OUTPUT, NAMED, ENDED, TAKEN, LEFT = b"o", b"n", b"e", b"t", b"l"
 

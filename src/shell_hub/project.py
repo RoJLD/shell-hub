@@ -21,10 +21,10 @@ FILE = "recipes"  # where `hub add --project` writes when no file is named
 _WORKTREE = re.compile(r"^gitdir:\s*(.+)[\\/]\.git[\\/]worktrees[\\/][^\\/]+\s*$")
 
 
-def root() -> Path | None:
-    """The top folder of the git repo the person is in, or None."""
+def root(folder: str = "") -> Path | None:
+    """The top folder of the git repo the person is in, or that of this folder, or None."""
     try:
-        here = Path.cwd().resolve()
+        here = Path(folder or Path.cwd()).resolve()
     except OSError:  # the current folder was deleted
         return None
     return next((folder for folder in (here, *here.parents) if (folder / ".git").exists()), None)
