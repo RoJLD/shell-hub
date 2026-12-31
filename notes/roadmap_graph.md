@@ -6,16 +6,16 @@
 
 | Milestone | Status | Items done | Trigger, or reached on |
 |---|---|---|---|
-| ms-j1-command-memory — J1 Command memory (to 2027-01-31) | pending | 69/72 | G1: over 30 days, hub stats shows at least one pick a day on average and 20 recipes added; otherwise the project stops |
-| ms-j2-wave-and-brain — J2 Wave and Brain (February and March 2027) | pending | 7/10 | G2: a one-week ConPTY prototype keeps a PowerShell session alive, window closed then reopened |
+| ms-j1-command-memory — J1 Command memory (to 2027-01-31) | pending | 71/74 | G1: over 30 days, hub stats shows at least one pick a day on average and 20 recipes added; otherwise the project stops |
+| ms-j2-wave-and-brain — J2 Wave and Brain (February and March 2027) | pending | 8/11 | G2: a one-week ConPTY prototype keeps a PowerShell session alive, window closed then reopened |
 | ms-j3-session-kernel — J3 Session kernel (April to June 2027) | pending | 8/11 | G3: two weeks of daily use without a lost session |
-| ms-j4-cockpit-and-agents — J4 Cockpit and agents (July to December 2027) | pending | 8/10 | G4: the cockpit shows every session of the Windows machine and of one server, with its lot |
+| ms-j4-cockpit-and-agents — J4 Cockpit and agents (July to December 2027) | pending | 9/11 | G4: the cockpit shows every session of the Windows machine and of one server, with its lot |
 | ms-j5-opening — J5 Opening (2028) | pending | 0/5 | version 1.0 is installed by a user of the Brain other than the owner |
 
 ## ms-j1-command-memory — J1 Command memory (to 2027-01-31) [pending]
 
 Trigger: G1: over 30 days, hub stats shows at least one pick a day on average and 20 recipes added; otherwise the project stops
-Items: 72 (blocked 1, done 69, todo 2). Critical path: wi-compiled-hub.
+Items: 74 (blocked 1, done 71, todo 2). Critical path: wi-compiled-hub.
 
 Moved by its items (part_of):
 
@@ -36,6 +36,7 @@ Moved by its items (part_of):
 - [x] wi-clink-binding — Key binding for cmd with Clink (P1)
 - [x] wi-edit-rm-mv — hub edit, hub rm, hub mv (P1)
 - [x] wi-export-import — hub export and hub import of a set of recipes as one file (P1)
+- [x] wi-favourites — Favourites pinned at the top of the picker (P1)
 - [x] wi-fish-binding — Key binding for fish (P1)
 - [x] wi-format-version — Format version number and automatic migration (P1)
 - [x] wi-frequent-folders — Frequent folders: hand them to a jump tool (zoxide) instead of making recipes (P1)
@@ -55,6 +56,7 @@ Moved by its items (part_of):
 - [x] wi-recipes-from-history — hub history --add: turn a line of history into a recipe, parameters guessed, a person confirms (P1)
 - [x] wi-remember-param-values — Remember the last value of each parameter and offer it (P1)
 - [x] wi-required-tool — A "needs" field: hide a recipe whose tool is not installed (P1)
+- [x] wi-scripts — hub script: save commands already run as a script with parameters (P1)
 - [x] wi-scripts-kept-as-files — A new terminal reads the key binding script from a file, without starting the hub (P1)
 - [x] wi-search-synonyms-typos — Search: French and English synonyms, tolerance to typos (P1)
 - [x] wi-secret-check-before-push — Check the store for secrets before every push (P1)
@@ -95,7 +97,7 @@ Moved by its items (part_of):
 ## ms-j2-wave-and-brain — J2 Wave and Brain (February and March 2027) [pending]
 
 Trigger: G2: a one-week ConPTY prototype keeps a PowerShell session alive, window closed then reopened
-Items: 10 (doing 2, done 7, todo 1). Critical path: wi-conpty-prototype → wi-kernel-language.
+Items: 11 (doing 2, done 8, todo 1). Critical path: wi-conpty-prototype → wi-kernel-language.
 
 Moved by its items (part_of):
 
@@ -108,6 +110,7 @@ Moved by its items (part_of):
 - [x] wi-read-brain-lot — Read the Brain's current lot, read only, and show it in the picker
 - [x] wi-recipes-by-project — Rank recipes by project from the current git repo
 - [x] wi-terminal-keys — A key in Windows Terminal and in the VS Code terminal
+- [x] wi-tree-pane — A pane beside the terminal with the folder tree and what git sees as changed
 - [x] wi-zoxide-link — Link with zoxide for frequent folders
 
 ## ms-j3-session-kernel — J3 Session kernel (April to June 2027) [pending]
@@ -132,12 +135,13 @@ Moved by its items (part_of):
 ## ms-j4-cockpit-and-agents — J4 Cockpit and agents (July to December 2027) [pending]
 
 Trigger: G4: the cockpit shows every session of the Windows machine and of one server, with its lot
-Items: 10 (done 8, todo 2). Critical path: wi-choose-g4-server.
+Items: 11 (done 9, todo 2). Critical path: wi-choose-g4-server.
 
 Moved by its items (part_of):
 
 - [ ] wi-choose-g4-server — Choose the server of gate G4
 - [ ] wi-cockpit-shows-all-sessions — The cockpit shows every session of the Windows machine and of one server (gate G4)
+- [x] wi-waiting-commands — Ctrl+G shows the Brain's queue and the commands agents propose, with their reason
 - [x] wi-agent-session-log — A log of what an agent ran in a session
 - [x] wi-agent-states — Show the state of coding agents' sessions: working, blocked, done
 - [x] wi-agent-waiting-notice — Notify when an agent waits for an answer

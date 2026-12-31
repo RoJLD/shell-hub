@@ -1,3 +1,0 @@
-- Ctrl+G shows first the commands that wait for you: those your agents propose, with their reason, and those of the Brain's queue. One goes on your line, in its folder; you still press Enter. The selection starts on your recipes, below them.
-- `hub propose "<command>" --why "<reason>"`, and `propose_command` in `hub mcp`: an agent leaves you a command. Ctrl+X in the picker refuses it.
-- `hub waiting` lists what waits. The Brain's queue is read behind the picker, at most every ten minutes, so Ctrl+G opens at once.

@@ -2,7 +2,7 @@
 
 # Work board (generated from the graph)
 
-108 work items: doing 2, todo 12, blocked 1, done 92, dropped 1. Startable now: 11. Cannot proceed: 2.
+112 work items: doing 2, todo 12, blocked 1, done 96, dropped 1. Startable now: 11. Cannot proceed: 2.
 
 ## Startable now
 
@@ -21,7 +21,7 @@
 ## ms-j1-command-memory — J1 Command memory (to 2027-01-31) [pending]
 
 Trigger: G1: over 30 days, hub stats shows at least one pick a day on average and 20 recipes added; otherwise the project stops
-Items: 72 (blocked 1, done 69, todo 2). Critical path: wi-compiled-hub.
+Items: 74 (blocked 1, done 71, todo 2). Critical path: wi-compiled-hub.
 
 - [ ] wi-compiled-hub — Rewrite the hub in a compiled language (Go or Rust)  ← startable
 - [ ] wi-measure-one-month — Measure 30 days of use with hub stats and decide G1  ← startable
@@ -36,6 +36,7 @@ Items: 72 (blocked 1, done 69, todo 2). Critical path: wi-compiled-hub.
 - [x] wi-edit-rm-mv — hub edit, hub rm, hub mv
 - [x] wi-explain-a-command — hub explain: explain a command, option by option
 - [x] wi-export-import — hub export and hub import of a set of recipes as one file
+- [x] wi-favourites — Favourites pinned at the top of the picker
 - [x] wi-fish-binding — Key binding for fish
 - [x] wi-format-version — Format version number and automatic migration
 - [x] wi-frequent-folders — Frequent folders: hand them to a jump tool (zoxide) instead of making recipes
@@ -70,6 +71,7 @@ Items: 72 (blocked 1, done 69, todo 2). Critical path: wi-compiled-hub.
 - [x] wi-remember-refused-proposals — Keep refused proposals so they are not proposed again
 - [x] wi-required-tool — A "needs" field: hide a recipe whose tool is not installed
 - [x] wi-rules-for-lots — Write the rules for parallel lots in CONTRIBUTING.md
+- [x] wi-scripts — hub script: save commands already run as a script with parameters
 - [x] wi-scripts-kept-as-files — A new terminal reads the key binding script from a file, without starting the hub
 - [x] wi-search-synonyms-typos — Search: French and English synonyms, tolerance to typos
 - [x] wi-secret-check-before-push — Check the store for secrets before every push
@@ -99,7 +101,7 @@ Items: 72 (blocked 1, done 69, todo 2). Critical path: wi-compiled-hub.
 ## ms-j2-wave-and-brain — J2 Wave and Brain (February and March 2027) [pending]
 
 Trigger: G2: a one-week ConPTY prototype keeps a PowerShell session alive, window closed then reopened
-Items: 10 (doing 2, done 7, todo 1). Critical path: wi-conpty-prototype → wi-kernel-language.
+Items: 11 (doing 2, done 8, todo 1). Critical path: wi-conpty-prototype → wi-kernel-language.
 
 - [ ] wi-conpty-prototype — One-week prototype: a PowerShell session that outlives its window (ConPTY)  ← doing
 - [ ] wi-wave-palette — Open the picker from Wave Terminal through its wsh command  ← doing
@@ -110,6 +112,7 @@ Items: 10 (doing 2, done 7, todo 1). Critical path: wi-conpty-prototype → wi-k
 - [x] wi-read-brain-lot — Read the Brain's current lot, read only, and show it in the picker
 - [x] wi-recipes-by-project — Rank recipes by project from the current git repo
 - [x] wi-terminal-keys — A key in Windows Terminal and in the VS Code terminal
+- [x] wi-tree-pane — A pane beside the terminal with the folder tree and what git sees as changed
 - [x] wi-zoxide-link — Link with zoxide for frequent folders
 
 ## ms-j3-session-kernel — J3 Session kernel (April to June 2027) [pending]
@@ -132,7 +135,7 @@ Items: 11 (done 8, dropped 1, todo 2). Critical path: wi-attach-to-wave.
 ## ms-j4-cockpit-and-agents — J4 Cockpit and agents (July to December 2027) [pending]
 
 Trigger: G4: the cockpit shows every session of the Windows machine and of one server, with its lot
-Items: 10 (done 8, todo 2). Critical path: wi-choose-g4-server.
+Items: 11 (done 9, todo 2). Critical path: wi-choose-g4-server.
 
 - [ ] wi-choose-g4-server — Choose the server of gate G4  ← startable
 - [ ] wi-cockpit-shows-all-sessions — The cockpit shows every session of the Windows machine and of one server (gate G4)  ← startable
@@ -144,6 +147,7 @@ Items: 10 (done 8, todo 2). Critical path: wi-choose-g4-server.
 - [x] wi-mcp-server — An MCP server so that an agent opens and reads a session in the open
 - [x] wi-session-to-lot — Link a session to a lot of the Brain and show its pending decisions
 - [x] wi-ssh-and-tmux — SSH sessions, attached to tmux or Zellij when the server has them
+- [x] wi-waiting-commands — Ctrl+G shows the Brain's queue and the commands agents propose, with their reason
 
 ## ms-j5-opening — J5 Opening (2028) [pending]
 
