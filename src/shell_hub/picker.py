@@ -16,6 +16,7 @@ import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from .groups import Entry, Group
 from .messages import t
 from .search import rank
 from .store import PROJECT, Recipe
@@ -38,14 +39,65 @@ class Picker:
     details: bool = False
     context: str = ""  # one line under the search: the lot in progress
     copy: bool = False  # chosen with Ctrl+Y: the command goes to the clipboard, not on the line
+    groups: list[Group] = field(default_factory=list)  # shown above the recipes
     matches: list[Recipe] = field(default_factory=list)
+    headings: dict[int, str] = field(default_factory=dict)  # drawn above the match of this number
 
     def __post_init__(self) -> None:
-        self._search()
+        self._search(first=True)
 
-    def _search(self) -> None:
-        self.matches = rank(self.query, self.recipes, self.shell, self.usage)
+    def _search(self, first: bool = False) -> None:
+        """What matches now. `first` puts the selection back at the start of the list."""
+        recipes = rank(self.query, self.recipes, self.shell, self.usage)
+        self.matches, self.headings = [], {}
+        if self.query.strip():  # what is searched by its name is a recipe first
+            self._part(t("RECIPES") if any(isinstance(e, Entry) for g in self.groups for e in g.entries) else "", recipes)
+            for group in self.groups:  # those that are recipes are found above
+                entries: list[Recipe] = [e for e in group.entries if isinstance(e, Entry)]
+                order = {e.id: -number for number, e in enumerate(entries)}  # ties keep the order of the group
+                self._part(group.title, rank(self.query, entries, self.shell, order))
+        else:
+            for group in self.groups:
+                self._part(group.heading(), group.entries[:group.shown])
+            above = {r.id for r in self.matches}
+            self._part(t("RECIPES") if self.matches else "", [r for r in recipes if r.id not in above])
+        if first:
+            # On a recipe, not on a command somebody else wrote: Enter pressed by habit must not take that one.
+            led = {id(g.entries[0]) for g in self.groups if g.selected and g.entries}
+            self.selected = next((i for i, r in enumerate(self.matches) if id(r) in led and not self.query.strip()),
+                                 next((i for i, r in enumerate(self.matches) if not isinstance(r, Entry)), 0))
         self.selected = min(self.selected, max(0, len(self.matches) - 1))
+
+    def _part(self, heading: str, found: list[Recipe]) -> None:
+        if found and heading:
+            self.headings[len(self.matches)] = heading
+        self.matches += found
+
+    @property
+    def total(self) -> int:
+        return len({r.id for r in [*self.recipes, *(e for g in self.groups for e in g.entries)]})
+
+    @property
+    def rows(self) -> int:
+        """The lines of the list: as many recipes with groups above as without."""
+        above = sum(1 + min(g.shown, len(g.entries)) for g in self.groups)
+        return ROWS + (above + 1 if above else 0)
+
+    def regroup(self, groups: list[Group]) -> None:
+        """Other groups, while the picker is open. The selection stays on what it was on."""
+        current = self.current()
+        self.groups = [g for g in groups if g.entries]
+        self._search()
+        if current:
+            self.selected = next((i for i, r in enumerate(self.matches) if r.id == current.id), self.selected)
+
+    def _refuse(self) -> None:
+        current = self.current()
+        if isinstance(current, Entry) and current.on_refuse:
+            current.on_refuse()
+            for group in self.groups:
+                group.entries = [e for e in group.entries if e is not current]
+            self.regroup(self.groups)
 
     def current(self) -> Recipe | None:
         return self.matches[self.selected] if self.matches else None
@@ -64,14 +116,16 @@ class Picker:
         elif name == "tab":
             self.details = not self.details
         elif name == "backspace":
-            self.query, self.selected = self.query[:-1], 0
-            self._search()
+            self.query = self.query[:-1]
+            self._search(first=True)
         elif name == "ctrl-u":
-            self.query, self.selected = "", 0
-            self._search()
+            self.query = ""
+            self._search(first=True)
+        elif name == "ctrl-x":
+            self._refuse()
         elif len(name) == 1 and name.isprintable():
-            self.query, self.selected = self.query + name, 0
-            self._search()
+            self.query += name
+            self._search(first=True)
         return None
 
 
@@ -82,10 +136,14 @@ def marks(recipe: Recipe, shell: str) -> str:
 
 def origin(recipe: Recipe) -> str:
     """The project a recipe belongs to, shown because someone else may have written it."""
+    if isinstance(recipe, Entry):
+        return "".join(f"  · {said}" for said in (recipe.who, recipe.reason) if said)
     return f"  @{recipe.store.removeprefix(PROJECT)}" if recipe.of_project else ""
 
 
 def label(recipe: Recipe, shell: str) -> str:
+    if isinstance(recipe, Entry):
+        return f"{marks(recipe, shell)} {recipe.intent}{origin(recipe)}"
     tags = "  " + " ".join(f"#{tag}" for tag in recipe.tags) if recipe.tags else ""
     return f"{marks(recipe, shell)} {recipe.intent}  [{recipe.id}]{origin(recipe)}{tags}"
 
@@ -95,27 +153,38 @@ def _cut(text: str, width: int) -> str:
     return text if len(text) <= width else text[: max(0, width - 1)] + "…"
 
 
-def frame(picker: Picker, width: int = 100, rows: int = ROWS) -> list[str]:
+def frame(picker: Picker, width: int = 100, rows: int | None = None) -> list[str]:
     """The lines to draw, always the same number of them so that a redraw covers the last one."""
     width = max(20, width - 1)
+    rows = picker.rows if rows is None else rows
     total = len(picker.matches)
     lines = [_cut(f"hub> {picker.query}▏  "
-                  + t("{shown} of {total}", shown=total, total=len(picker.recipes)) + f" · {t(HELP)}", width)]
+                  + t("{shown} of {total}", shown=total, total=picker.total) + f" · {t(HELP)}", width)]
     if picker.context:
         lines.append(_cut(f"  {picker.context}", width))
-    first = max(0, picker.selected - rows + 1)  # past the last row, the list follows the selection
-    shown = picker.matches[first: first + rows]
-    for offset, recipe in enumerate(shown):
-        pointer = ">" if first + offset == picker.selected else " "
-        lines.append(_cut(f"{pointer} {label(recipe, picker.shell)}", width))
-    lines += [""] * (rows - len(shown))
+    drawn, at = [], 0  # the list with its headings, and the line of the selection
+    for number, recipe in enumerate(picker.matches):
+        if number in picker.headings:
+            drawn.append(_cut(f"  {picker.headings[number]}", width))
+        if number == picker.selected:
+            at = len(drawn)
+        pointer = ">" if number == picker.selected else " "
+        drawn.append(_cut(f"{pointer} {label(recipe, picker.shell)}", width))
+    first = max(0, at - rows + 1)  # past the last row, the list follows the selection
+    shown = drawn[first: first + rows]
+    lines += shown + [""] * (rows - len(shown))
     current = picker.current()
     if current is None:
         lines += [_cut(t("  nothing matches: erase a word, or Esc"), width), "", ""]
     else:
         found = current.variant_for(picker.shell)
         lines.append(_cut(f"  {found[1] if found else ''}", width))
-        if picker.details:
+        if isinstance(current, Entry):
+            lines.append(_cut("  " + " · ".join(filter(None, (
+                current.who, current.reason, t("deletes or overwrites") if current.danger else "",
+                t("Ctrl+X refuses it") if current.on_refuse else ""))), width))
+            lines.append(_cut(f"  {current.note}" if current.note else "", width))
+        elif picker.details:
             checked = ", ".join(current.verified) or t("nowhere yet")
             lines.append(_cut(t("  checked in: {shells}", shells=checked)
                               + ("  · " + t("deletes or overwrites") if current.danger else ""), width))
@@ -128,7 +197,7 @@ def frame(picker: Picker, width: int = 100, rows: int = ROWS) -> list[str]:
 # --- keys -------------------------------------------------------------------------------------------------------
 
 _CONTROL = {"\r": "enter", "\n": "enter", "\x1b": "escape", "\x03": "ctrl-c", "\x07": "ctrl-g", "\t": "tab",
-            "\x7f": "backspace", "\x08": "backspace", "\x15": "ctrl-u", "\x19": "ctrl-y", "\x10": "up", "\x0e": "down"}
+            "\x7f": "backspace", "\x08": "backspace", "\x15": "ctrl-u", "\x19": "ctrl-y", "\x18": "ctrl-x", "\x10": "up", "\x0e": "down"}
 _CSI = {"A": "up", "B": "down"}
 _WINDOWS = {"H": "up", "P": "down"}
 
@@ -235,18 +304,22 @@ def run(picker: Picker) -> Recipe | None:
     if os.environ.get("HUB_NO_TTY"):
         raise Unavailable(t("HUB_NO_TTY is set"))
     next_key, write, close, fd = _windows_session() if sys.platform == "win32" else _posix_session()
-    height = 0
+    height, most = 0, picker.rows  # the same height until the end, even when a group empties
     try:
         write("\n\x1b[?25l")  # leave the prompt line; hide the cursor while drawing
         while True:
             try:
-                width = os.get_terminal_size(fd).columns
+                size = os.get_terminal_size(fd)
             except OSError:
-                width = shutil.get_terminal_size().columns
-            lines = frame(picker, width)
+                size = shutil.get_terminal_size()
+            # With groups the list is longer: never longer than the window, or it would be drawn over itself.
+            room = max(ROWS, size.lines - 6) if size.lines else ROWS
+            lines = frame(picker, size.columns, min(most, room))
             if height:
                 write(f"\x1b[{height}A")
             write("".join(f"\r\x1b[2K{line}\n" for line in lines))
+            if len(lines) < height:  # the window became smaller
+                write("\x1b[J")
             height = len(lines)
             outcome = picker.key(next_key())
             if outcome:

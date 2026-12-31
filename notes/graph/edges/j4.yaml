@@ -9,3 +9,4 @@
 - {from: wi-session-to-lot, to: ms-j4-cockpit-and-agents, type: part_of}
 - {from: wi-agent-session-log, to: ms-j4-cockpit-and-agents, type: part_of}
 - {from: wi-cockpit-shows-all-sessions, to: ms-j4-cockpit-and-agents, type: part_of}
+- {from: wi-waiting-commands, to: ms-j4-cockpit-and-agents, type: part_of}
