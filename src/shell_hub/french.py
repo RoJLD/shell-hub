@@ -1008,6 +1008,105 @@ FRENCH = {
     "in progress": "en cours",
     "show the lot in progress in the Brain; reads its files, writes nothing":
         "montre le lot en cours dans le Brain ; lit ses fichiers, n'écrit rien",
+    # shift, focus
+    "time not known": "durée non connue",
+    "hub: stopped at {step}. Nothing more is given.": "hub : arrêté à {step}. Plus rien n'est donné.",
+    "     hub shift retry takes it again there, hub shift quit ends it":
+        "     hub shift retry le reprend là, hub shift quit y met fin",
+    "started: Ctrl+G gives the first command. The hub runs nothing: you press Enter":
+        "commencé : Ctrl+G donne la première commande. Le hub ne lance rien : c'est toi qui appuies sur Entrée",
+    "taken again at {step}: Ctrl+G gives its command": "repris à {step} : Ctrl+G donne sa commande",
+    "ended before its last step. What was done stays noted in {folder}":
+        "terminé avant sa dernière étape. Ce qui a été fait reste noté dans {folder}",
+    "heavy: no way back, or it cuts an access": "lourd : sans retour possible, ou il coupe un accès",
+    "needs": "il faut",
+    "before it": "avant lui",
+    "to confirm": "à confirmer",
+    "never at": "jamais à",
+    "     in the sheet, not a step: {title}": "     dans la fiche, hors des étapes : {title}",
+    "hub: no shift is open: hub shift start <sheet>": "hub : aucun quart en cours : hub shift start <fiche>",
+    "no shift is open: hub shift start <sheet>": "aucun quart en cours : hub shift start <fiche>",
+    "a shift is already open: hub shift shows it, hub shift quit ends it":
+        "un quart est déjà en cours : hub shift le montre, hub shift quit y met fin",
+    "the sheet forbids {hours}: not started": "la fiche interdit {hours} : pas commencé",
+    "Start this shift?": "Commencer ce quart ?",
+    "hub: the sheet asks to wait {count} min more before {step}":
+        "hub : la fiche demande d'attendre encore {count} min avant {step}",
+    "hub: the sheet forbids {hours}: nothing is given now":
+        "hub : la fiche interdit {hours} : rien n'est donné maintenant",
+    "     no command: do what the sheet says, {file}": "     pas de commande : fais ce que dit la fiche, {file}",
+    "hub: this command is written for {wanted}, and this is {shell}: open the right shell":
+        "hub : cette commande est écrite pour {wanted}, et ici c'est {shell} : ouvre le bon shell",
+    "hub: this command {effects}: read it before you press Enter":
+        "hub : cette commande {effects} : lis-la avant d'appuyer sur Entrée",
+    "stopped at {step}": "arrêté à {step}",
+    "the proof of {step} is awaited: Ctrl+G asks for it": "la preuve de {step} est attendue : Ctrl+G la demande",
+    "Ctrl+G gives the next command": "Ctrl+G donne la commande suivante",
+    "[y/n, empty to cancel]": "[o/n, vide pour annuler]",
+    "expected: {proof}": "attendu : {proof}",
+    "Is the proof there?": "La preuve est-elle là ?",
+    "Did it work?": "Est-ce que ça a marché ?",
+    "hub: the shift is over, every proof was there: {title}":
+        "hub : le quart est fini, chaque preuve était là : {title}",
+    "     you may stop here": "     tu peux t'arrêter ici",
+    "     the next step must start within {hours} h": "     l'étape suivante doit commencer dans les {hours} h",
+    "Is it there: {name}?": "Présent : {name} ?",
+    "Did it end, its delay over: {name}?": "Terminé, et son délai passé : {name} ?",
+    "Does it hold: {name}?": "Est-ce vrai : {name} ?",
+    "hub: not started": "hub : pas commencé",
+    "{count} code fences with no language are not read as commands":
+        "{count} blocs de code sans langage ne sont pas lus comme des commandes",
+    "no command: a gesture": "pas de commande : un geste",
+    "What did you see? (empty: nothing to note) ": "Qu'as-tu vu ? (vide : rien à noter) ",
+    "a file of the shift has no relative path: {name}": "un fichier du quart n'a pas un chemin relatif : {name}",
+    "{file} changed since the shift was frozen: its SHA-256 is another":
+        "{file} a changé depuis le gel du quart : son SHA-256 est un autre",
+    "{file}: a code fence is never closed": "{file} : un bloc de code n'est jamais fermé",
+    "{file} is not a shift this hub reads (v: 1 of the Brain's format)":
+        "{file} n'est pas un quart que ce hub sait lire (v: 1 du format du Brain)",
+    "{file}: a shift needs its steps, each with an id": "{file} : il faut au quart ses étapes, chacune avec un id",
+    "{file}: the block « {title} » of the sheet is no step of the shift":
+        "{file} : le bloc « {title} » de la fiche n'est pas une étape du quart",
+    "{file} was written by another version of the hub": "{file} a été écrit par une autre version du hub",
+    "the sheet of « {title} » changed since you started it: read it again, then hub shift quit and hub shift start":
+        "la fiche de « {title} » a changé depuis le début : relis-la, puis hub shift quit et hub shift start",
+    "{file}: no such file": "{file} : ce fichier n'existe pas",
+    "{file}: too large for a sheet": "{file} : trop gros pour une fiche",
+    "{file}: not UTF-8 text": "{file} : ce n'est pas du texte UTF-8",
+    "{file}: {step} holds a character that does not show: the hub does not put it on a line":
+        "{file} : {step} contient un caractère qui ne se voit pas : le hub ne le met pas sur une ligne",
+    "{file} is not a shift: a sheet starts with its data between two lines ---":
+        "{file} n'est pas un quart : une fiche commence par ses données entre deux lignes ---",
+    "{file}: step {step} must have one heading of its own in the sheet: `brain shift check` says more":
+        "{file} : l'étape {step} doit avoir un titre à elle, et un seul, dans la fiche : `brain shift check` en dit plus",
+    "forbidden hours that cannot be read: {hours}": "heures interdites illisibles : {hours}",
+    "nothing was given yet for {step}: Ctrl+G, or hub shift next, gives its command":
+        "rien n'a encore été donné pour {step} : Ctrl+G, ou hub shift next, donne sa commande",
+    "a condition of the shift names neither a probe nor what a person confirms":
+        "une condition du quart ne nomme ni une sonde ni ce qu'une personne confirme",
+    "the shift is stopped: hub shift retry takes it again at {step}":
+        "le quart est arrêté : hub shift retry le reprend à {step}",
+    "the shift is not stopped": "le quart n'est pas arrêté",
+    "play a planned series of commands from its sheet, one at a time, up to the first that fails (the format of `brain shift check`)":
+        "déroule un quart depuis sa fiche, une commande à la fois, jusqu'à la première qui échoue (le format de `brain shift check`)",
+    "read a sheet: its steps, commands and proofs; starts nothing":
+        "lit une fiche : ses étapes, ses commandes et ses preuves ; ne commence rien",
+    "confirm what must hold, then open the shift": "confirme ce qui doit être vrai, puis ouvre le quart",
+    "the sheet (.md), or the data file beside a frozen one (.yaml)":
+        "la fiche (.md), ou le fichier de données à côté d'une fiche gelée (.yaml)",
+    "ask for the proof, then print the next command (Ctrl+G does the same)":
+        "demande la preuve, puis imprime la commande suivante (Ctrl+G fait de même)",
+    "take a stopped shift again, at the command that failed": "reprend un quart arrêté, à la commande qui a échoué",
+    "end the shift before its last step": "termine le quart avant sa dernière étape",
+    "what a sheet holds, before you play it": "ce que contient une fiche, avant de la jouer",
+    "then Ctrl+G gives each command": "puis Ctrl+G donne chaque commande",
+    "where you are": "où tu en es",
+    "SHIFT": "QUART",
+    "The shift cannot go on": "Le quart ne peut pas continuer",
+    "Stopped at {step}": "Arrêté à {step}",
+    "hub shift retry takes it again": "hub shift retry le reprend",
+    "Is the proof of {step} there?": "La preuve de {step} est-elle là ?",
+    "paused, {count} min left": "en pause, reste {count} min",
     # The commands that wait: groups.py, proposals.py, brain_queue.py, waiting.py, hub waiting, hub propose
     "shows this command, then asks before running it: {command}":
         "montre cette commande, puis demande avant de la lancer : {command}",

@@ -72,6 +72,7 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub add <id> "<intent>" --any "…" --project` | Keeps the recipe in the current git repo: see [Recipes of a project](#recipes-of-a-project) |
 | `hub project` | Shows what the current repo keeps and what you pick in it; `trust` accepts its recipes, `ignore` leaves them out |
 | `hub lot` | Shows the lot in progress in the Brain, the one the picker displays; reads its files, writes nothing: see [The lot in progress](#the-lot-in-progress) |
+| `hub shift` | Plays a planned series of commands from its sheet: one at a time in Ctrl+G, with the proof expected, stopped at the first failure ([in French](docs/focus-et-quarts.md)) |
 | `hub edit <id>` | Opens a recipe in your editor; a seed recipe becomes yours |
 | `hub mv <id> <new id>` | Renames a recipe; `--file` moves it to another file |
 | `hub rm <id>` | Removes a recipe of yours, hides a seed recipe (`--undo` shows it again) |
@@ -113,6 +114,7 @@ These are environment variables, all optional.
 | `HUB_HOME` | The hub's folder, instead of `~/.hub` |
 | `HUB_SHELL` | The shell to write for when `--shell` is not given |
 | `HUB_BRAIN` | `off`: the picker does not show the Brain's lot in progress |
+| `HUB_FOCUS` | `off`: the picker does not show the task in progress in App Focus |
 | `HUB_PICKER` | `fzf`, `builtin` (the built-in picker) or `list` (the numbered list) forces the way to choose |
 | `HUB_OUTPUT_DAYS` | How many days to keep the output of sessions: 30 without it, `0` keeps nothing |
 | `HUB_TEAM_STORES` | Folders of team recipes, read besides yours |

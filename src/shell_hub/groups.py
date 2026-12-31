@@ -17,6 +17,8 @@ from .messages import t
 from .store import Recipe
 
 PROVIDERS = (  # in the order they are shown
+    "shift_group",
+    "focus_group",
     "waiting",
 )
 
