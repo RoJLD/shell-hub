@@ -19,3 +19,5 @@
    props: {lot: "I", ref: "I9", priority_proposed: P3, done: "2026-12-30"}}
 - {id: wi-cockpit-shows-all-sessions, type: WorkItem, status: todo, title: "The cockpit shows every session of the Windows machine and of one server (gate G4)",
    props: {lot: "I", ref: "I10", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-waiting-commands, type: WorkItem, status: done, title: "Ctrl+G shows the Brain's queue and the commands agents propose, with their reason",
+   props: {lot: "I", ref: "I11", priority_proposed: P1, done: "2026-12-30"}}

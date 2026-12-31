@@ -77,6 +77,8 @@ quand l'agent s'arrête.
 | `read_session` | Lire ce que montre une session, sans la retirer de sa fenêtre |
 | `send_keys` | Répondre à une question, choisir dans un menu, arrêter avec Ctrl+C |
 | `close_session` | Fermer une session |
+| `propose_command` | Te laisser une commande dans Ctrl+G, avec sa raison, [sans la lancer](#les-commandes-qui-tattendent) |
+| `list_proposals` | Lire ce que tu as fait de ses propositions |
 
 - **Il ne tape que dans les sessions ouvertes par un agent**, jamais dans les tiennes, et ne ferme pas les tiennes. Il peut
   les lire.
@@ -89,6 +91,44 @@ quand l'agent s'arrête.
 Une session d'agent s'appelle par défaut comme le dossier, suivi de `-agent`. Le hub suit les commandes dans PowerShell,
 Git Bash et bash sous WSL. Une session ouverte par une version du hub antérieure à `hub mcp` ne peut pas être lue :
 ferme-la et rouvre-la.
+
+## Les commandes qui t'attendent
+
+Ctrl+G montre, au-dessus de tes recettes, les commandes que d'autres ont préparées pour toi :
+
+```
+  T'ATTENDENT (4 sur 9 ; tape « attend » pour tout voir)
+     git push origin fix-lampe  · claude-code  · « tests verts »
+     Quelle lampe acheter  · maison  · une décision, 2 min
+  RECETTES
+> ✓  Voir ce qui écoute sur un port  [port-listen]
+```
+
+Entrée pose la commande sur ta ligne, dans le bon dossier (`cd … &&` devant quand tu es ailleurs). C'est toujours toi qui la
+lances. La sélection commence sur tes recettes : monte avec la flèche pour prendre une commande qui t'attend, et lis-la avant
+de la lancer. `!` signale qu'elle semble supprimer ou écraser ; son absence ne prouve rien.
+
+**Les propositions des agents.** Un agent en laisse une avec l'outil `propose_command` de
+[`hub mcp`](#donner-une-session-à-un-agent), ou avec :
+
+```
+hub propose "git push origin fix-lampe" --why "tests verts"
+```
+
+Ctrl+X la refuse, et l'agent peut lire ta réponse. Une commande sur plusieurs lignes, avec des caractères cachés ou qui
+semble contenir un secret n'est pas acceptée. Une proposition s'efface après sept jours.
+
+**La file du [Brain](https://github.com/RoJLD/brain).** Ses décisions, ses actions et ses messages y sont quand une commande
+y répond. Pour une décision, le hub te demande l'option. Pour une action dont le Brain ne connaît pas la commande, celle qui
+est posée dit seulement que c'est fait : fais-la d'abord. Le hub lit la file derrière le sélecteur, au plus toutes les dix
+minutes et après une commande choisie, donc ce que tu vois peut dater un peu. `HUB_BRAIN=off` l'arrête.
+
+```powershell
+hub waiting                # ce qui t'attend
+hub waiting --all          # aussi ce que tu as pris ou refusé
+hub waiting refresh        # relit la file du Brain maintenant
+hub waiting back 3fa2c1    # remet une proposition que tu as prise ou refusée
+```
 
 ## Pour un autre programme
 

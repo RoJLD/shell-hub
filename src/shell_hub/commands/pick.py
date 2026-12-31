@@ -8,11 +8,11 @@ import shutil
 import subprocess
 import sys
 
-from .. import brain, clipboard, lastvalues, picker, project, scripts, usage
+from .. import brain, clipboard, groups, lastvalues, picker, project, scripts, usage, waiting
 from ..choices import choices_for
 from ..messages import t
 from ..search import rank
-from ..store import Recipe, usable
+from ..store import Recipe, StoreError, usable
 from ._common import SHELLS, Tty, detect_shell, find, in_git_bash_window, load_checked, one_line
 
 
@@ -121,6 +121,11 @@ def _ways() -> list[str]:
     return (["fzf"] if has_fzf else ["builtin"]) + ["list"]
 
 
+def _placed(entry: groups.Entry | None) -> None:
+    if entry and entry.on_pick:
+        entry.on_pick()
+
+
 def cmd_pick(args: argparse.Namespace) -> int:
     shell = args.shell or detect_shell()
     # The PowerShell binding passes the line through the environment: Windows PowerShell 5.1 breaks an argument
@@ -130,10 +135,14 @@ def cmd_pick(args: argparse.Namespace) -> int:
     recipes, lacking = usable(load_checked(), shell)
     counts = usage.order(recipes)
     ranked = rank(query, recipes, shell, counts)
+    above, unread_groups = groups.read(shell, recipes)
+    foreign = [e for group in above for e in group.entries if isinstance(e, groups.Entry)]
+    entries = rank(query, foreign, shell) if query.strip() else foreign
+    waiting.keep_fresh()
     tty = Tty()
     unread = project.notice()
     try:
-        if not ranked and _ways()[0] != "builtin":
+        if not ranked and not entries and _ways()[0] != "builtin":
             _nothing(tty, query, shell, lacking)
             return 1
         context = brain.line(brain.current())
@@ -143,11 +152,13 @@ def cmd_pick(args: argparse.Namespace) -> int:
             if way == "fzf":
                 # fzf does its own matching: give it every recipe, the best first.
                 rest = [r for r in rank("", recipes, shell, counts) if r not in ranked]
-                chosen, typed = _choose_fzf(ranked + rest, shell, query, context)
+                # The entries come last: fzf selects its first line, and Enter by habit must not take one of them.
+                others = [e for e in foreign if e not in entries]
+                chosen, typed = _choose_fzf(ranked + rest + entries + others, shell, query, context)
                 if chosen is None:
                     _note_empty(typed, shell, recipes, lacking)
             elif way == "builtin":
-                state = picker.Picker(recipes, shell, counts, query, context=context)
+                state = picker.Picker(recipes, shell, counts, query, context=context, groups=above)
                 try:
                     chosen = picker.run(state)
                 except picker.Unavailable:
@@ -155,17 +166,20 @@ def cmd_pick(args: argparse.Namespace) -> int:
                 if chosen is None:  # the search as it stood when the picker closed, not each key on the way
                     _note_empty(state.query, shell, recipes, lacking)
                 copy = copy or state.copy
-            elif not ranked:
+            elif not ranked and not entries:
                 _nothing(tty, query, shell, lacking)
                 return 1
             else:
-                chosen = _choose_list(ranked, shell, tty, context=context)
+                first = [] if query.strip() else [e for group in above for e in group.entries[:group.shown]]
+                listed = first + [r for r in ranked if r not in first] + (entries if query.strip() else [])
+                chosen = _choose_list(listed, shell, tty, context=context)
             break
         if chosen is None:
             return 1
         values = {}
-        before = lastvalues.last(chosen.id)
-        for name in chosen.params_in(shell):
+        entry = chosen if isinstance(chosen, groups.Entry) else None
+        before = {} if entry else lastvalues.last(chosen.id)
+        for name in [] if entry and entry.ask else chosen.params_in(shell):
             value = _ask_param(tty, chosen, name, last=before.get(name))
             if value is None:
                 return 1
@@ -173,17 +187,29 @@ def cmd_pick(args: argparse.Namespace) -> int:
                 values[name] = value
         if chosen.danger:
             tty.say(t("hub: this command deletes or overwrites: read it before you press Enter"))
-        if not chosen.is_verified(shell):
+        if entry and entry.note:
+            tty.say(f"hub: {entry.note}")
+        if not entry and not chosen.is_verified(shell):
             tty.say(t("hub: note: nobody has checked this one in {shell} yet. If it works: hub verify {id} --shell "
                       "{shell}", shell=shell, id=chosen.id))
             if chosen.notes:
                 tty.say(f"hub: {chosen.notes}")
-        command = chosen.render(shell, values)
-        lastvalues.remember(chosen.id, values)
-        usage.record(chosen.id, shell)
+        try:
+            command = entry.ask(tty, shell) if entry and entry.ask else chosen.render(shell, values)
+        except StoreError as exc:
+            if not entry:
+                raise
+            tty.say(f"hub: {exc}")
+            return 1
+        if not command:
+            return 1
+        if not entry:
+            lastvalues.remember(chosen.id, values)
+            usage.record(chosen.id, shell)
         if copy:
             if clipboard.copy(command):
                 tty.say(t("hub: copied to the clipboard: {command}", command=one_line(command)))
+                _placed(entry)
                 return 0
             tty.say(t("hub: no program to reach the clipboard here; the command goes on the line instead"))
         # Line ends are written as they are: on Windows a text stream would turn each into CR LF, and the CR
@@ -195,11 +221,12 @@ def cmd_pick(args: argparse.Namespace) -> int:
         else:
             raw.write((command + "\n").encode("utf-8"))
         sys.stdout.flush()
+        _placed(entry)
         return 0
     finally:
         scripts.refresh()
-        if unread:
-            tty.say(unread)
+        for said in [*unread_groups, *([unread] if unread else [])]:
+            tty.say(said)
         tty.close()
 
 
