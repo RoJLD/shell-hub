@@ -14,7 +14,8 @@ from pathlib import Path
 from .home import hub_home
 
 # The scripts a profile can read as a file. Nushell and Clink already keep theirs in a file of their own.
-NAMES = ("hub.ps1", "hub.bash", "hub.zsh", "hub.fish", "go.ps1", "go.bash", "go.zsh")
+NAMES = ("hub.ps1", "hub.bash", "hub.zsh", "hub.fish", "go.ps1", "go.bash", "go.zsh",
+         "tree.ps1", "tree.bash", "tree.zsh")
 
 
 def folder() -> Path:

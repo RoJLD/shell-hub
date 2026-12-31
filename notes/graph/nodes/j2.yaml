@@ -19,3 +19,5 @@
    props: {lot: "G", ref: "G9", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
 - {id: wi-kernel-language, type: WorkItem, status: todo, title: "Decide the kernel's language from the prototype",
    props: {lot: "G", ref: "G10", priority_proposed: P3, priority_reason: "waits for the gate of the milestone before"}}
+- {id: wi-tree-pane, type: WorkItem, status: done, title: "A pane beside the terminal with the folder tree and what git sees as changed",
+   props: {lot: "G", ref: "G11", priority_proposed: P3, done: "2026-12-30"}}
