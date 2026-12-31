@@ -119,6 +119,11 @@ EXAMPLES = {
         ("hub sessions close build", "end it for good"),
     ),
     "shell-init": (("eval \"$(hub shell-init bash)\"", "for ~/.bashrc"),),
+    "shift": (
+        ("hub shift show move-db.md", "what a sheet holds, before you play it"),
+        ("hub shift start move-db.md", "then Ctrl+G gives each command"),
+        ("hub shift", "where you are"),
+    ),
     "show": (
         ("hub show port-listen", "every spelling"),
         ("hub show port-listen --shell pwsh -p port=3000", "the command alone, filled in"),
