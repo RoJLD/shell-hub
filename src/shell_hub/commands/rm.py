@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 
+from .. import favourites
 from ..messages import t
 from ..store import (
     StoreError,
@@ -27,6 +28,8 @@ def cmd_rm(args: argparse.Namespace) -> int:
     if recipe.writable:
         path = take_out(recipe)
         print(t("removed {id} from {path}", id=recipe.id, path=path))
+        if recipe.favourite and not recipe.hides:
+            favourites.unpin(recipe)
         if recipe.hides:
             print(t("the one from {store} is back in its place: run `hub rm {id}` again to hide it",
                     store=recipe.hides[0], id=recipe.id))

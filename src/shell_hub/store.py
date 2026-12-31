@@ -10,7 +10,7 @@ Four kinds of store, the first that knows an id wins:
 The hub writes to the first two only.
 
 What a person says about a recipe of a team or of the seeds (seen working here, not wanted) goes to
-`~/.hub/marks.yaml`; changing such a recipe makes a personal copy of it.
+`~/.hub/marks.yaml`, with their favourites, wherever these come from; changing such a recipe makes a personal copy of it.
 
 A file holds a format number and a list of recipes. A recipe is an intent with one spelling per shell:
 
@@ -30,6 +30,9 @@ A file holds a format number and a list of recipes. A recipe is an intent with o
         pwsh: Get-NetTCPConnection -LocalPort {{port}}
         cmd: netstat -ano | findstr :{{port}}
       verified: [bash]
+
+A spelling written as a list is a script, one command per step (see steps.py). A file that holds one is written in
+format 3, the others stay in format 2, that an older hub reads.
 
 A bare list is format 1, still read; a file is written in the current format the next time the hub changes it.
 `bash@macos` is the spelling of bash on one system (linux, macos, windows); left empty, the recipe has none there.
@@ -57,13 +60,14 @@ from pathlib import Path
 
 import yaml
 
-from . import project
+from . import project, steps
 from .errors import StoreError as StoreError
 from .home import hub_home as hub_home
 from .messages import t
 from .secrets import looks_secret
 
-FORMAT = 2  # the format this version writes, and the newest it reads
+FORMAT = 3  # the newest format this version reads, written when a file holds a script
+PLAIN_FORMAT = 2  # written when it holds none
 
 _Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # the C one is ten times faster, when PyYAML has it
 
@@ -215,6 +219,8 @@ class Recipe:
     needs: dict[str, list[str]] = field(default_factory=dict)  # spelling key -> programs; "" for every spelling
     store: str = ""  # project:<name>, personal, team:<name> or seeds
     hides: list[str] = field(default_factory=list)  # the stores whose recipe of the same id this one replaces
+    steps: dict[str, list[str]] = field(default_factory=dict)  # spelling key -> steps, for a spelling that is a script
+    favourite: bool = False  # pinned at the top of the picker
 
     @property
     def of_project(self) -> bool:
@@ -295,6 +301,25 @@ class Recipe:
         found = (self.params.get(name) or {}).get("choices")
         return [str(c) for c in found] if isinstance(found, list) else []
 
+    def _is_script(self, key: str) -> bool:
+        """False too for a spelling that was replaced after it was read."""
+        return bool(self.steps.get(key)) and steps.join(self.steps[key], key) == self.variants.get(key)
+
+    @property
+    def is_script(self) -> bool:
+        return any(self._is_script(key) for key in self.variants)
+
+    def steps_for(self, shell: str) -> list[str]:
+        """The steps this shell runs, with their parameters to fill in; empty when its spelling is not a script."""
+        found = self.variant_for(shell)
+        return list(self.steps[found[0]]) if found and self._is_script(found[0]) else []
+
+    def preview(self, shell: str) -> str:
+        """This shell's command on one line, for a list."""
+        found = self.variant_for(shell)
+        parts = self.steps_for(shell) or [found[1] if found else ""]
+        return " → ".join(" ⏎ ".join(part.splitlines()) for part in parts)
+
     def params_in(self, shell: str) -> list[str]:
         """Parameter names used by this shell's spelling, in order, once each."""
         found = self.variant_for(shell)
@@ -316,7 +341,8 @@ class Recipe:
                 k: list(v) for k, v in self.needs.items()}
         if self.params:
             out["params"] = self.params
-        out["variants"] = dict(self.variants)
+        out["variants"] = {key: list(self.steps[key]) if self._is_script(key) else command
+                           for key, command in self.variants.items()}
         if self.verified:
             out["verified"] = list(self.verified)
         if self.danger:
@@ -381,6 +407,15 @@ def _names(raw: object) -> list[str]:
     return [str(n) for n in raw] if isinstance(raw, list) else [str(raw)] if raw else []
 
 
+def _steps(raw: list, who: str) -> list[str]:
+    """The steps of a script. One that YAML read as something else than text would not run as it was written."""
+    for step in raw:
+        if not isinstance(step, str) or not step.strip():
+            raise StoreError(t("{who}: a step must be a command, between quotes when it holds `: `: {step}", who=who,
+                               step=step))
+    return [step.strip("\n") for step in raw]
+
+
 def _recipe(raw: object, source: Path | None) -> Recipe:
     if not isinstance(raw, dict):
         raise StoreError(t("{source}: a recipe must be a mapping", source=source))
@@ -395,11 +430,14 @@ def _recipe(raw: object, source: Path | None) -> Recipe:
     variants = raw.get("variants") or {}
     if not isinstance(variants, dict):
         raise StoreError(t("{who}: variants must be a mapping", who=who))
+    lists = {str(k): _steps(v, who) for k, v in variants.items() if isinstance(v, list)}
     needs = raw.get("needs") or {}
     return Recipe(
         id=str(raw.get("id") or ""),
         intent=str(raw.get("intent") or ""),
-        variants={str(k): "" if v is None else str(v) for k, v in variants.items()},
+        variants={str(k): steps.join(lists[str(k)], str(k)) if str(k) in lists else "" if v is None else str(v)
+                  for k, v in variants.items()},
+        steps=lists,
         aliases=_names(raw.get("aliases")),
         tags=_names(raw.get("tags")),
         see_also=_names(raw.get("see_also")),
@@ -412,9 +450,9 @@ def _recipe(raw: object, source: Path | None) -> Recipe:
     )
 
 
-# What turns the recipes of one format into the next one's. Format 2 only added the number and optional keys, so
-# there is nothing to rewrite; the next format puts its own function here and old files follow by themselves.
-_MIGRATIONS: dict[int, Callable[[list], list]] = {1: lambda recipes: recipes}
+# What turns the recipes of one format into the next one's. Format 2 only added the number and optional keys, format 3
+# the scripts, so there is nothing to rewrite; the next format puts its own function here and old files follow by themselves.
+_MIGRATIONS: dict[int, Callable[[list], list]] = {1: lambda recipes: recipes, 2: lambda recipes: recipes}
 
 
 def parse(text: str, source: Path | None = None) -> list[Recipe]:
@@ -468,24 +506,36 @@ def _marks_path() -> Path:
     return hub_home() / "marks.yaml"
 
 
+def _read_marks_file() -> tuple[dict[str, dict], list[str], list[str]]:
+    path = _marks_path()
+    if not path.is_file():
+        return {}, [], []
+    try:
+        data = yaml.load(read_text(path), Loader=_Loader) or {}
+        verified = {str(k): dict(v) for k, v in (data.get("verified") or {}).items()}
+        return verified, [str(i) for i in data.get("hidden") or []], [str(i) for i in data.get("favourites") or []]
+    except (yaml.YAMLError, AttributeError, TypeError, ValueError) as exc:
+        raise StoreError(f"{path}: {exc}") from exc
+
+
 def read_marks() -> tuple[dict[str, dict], list[str]]:
     """(id -> {shell: the command seen working, or False}, ids not wanted), for recipes of the other stores.
 
     The command is kept so that a mark falls by itself the day an upgrade changes the spelling.
     """
-    path = _marks_path()
-    if not path.is_file():
-        return {}, []
-    try:
-        data = yaml.load(read_text(path), Loader=_Loader) or {}
-        verified = {str(k): dict(v) for k, v in (data.get("verified") or {}).items()}
-        return verified, [str(i) for i in data.get("hidden") or []]
-    except (yaml.YAMLError, AttributeError, TypeError, ValueError) as exc:
-        raise StoreError(f"{path}: {exc}") from exc
+    return _read_marks_file()[:2]
 
 
-def write_marks(verified: dict[str, dict], hidden: list[str]) -> None:
-    data = {"verified": {k: v for k, v in sorted(verified.items()) if v}, "hidden": sorted(set(hidden))}
+def read_favourites() -> list[str]:
+    """The `mark_key` of each favourite, the first pinned first."""
+    return _read_marks_file()[2]
+
+
+def write_marks(verified: dict[str, dict], hidden: list[str], favourites: list[str] | None = None) -> None:
+    """Without `favourites`, those of the file stay."""
+    kept = read_favourites() if favourites is None else favourites
+    data = {"verified": {k: v for k, v in sorted(verified.items()) if v}, "hidden": sorted(set(hidden)),
+            "favourites": list(dict.fromkeys(kept))}
     _write(_marks_path(), _dump({k: v for k, v in data.items() if v}))
 
 
@@ -507,7 +557,7 @@ def load(directory: Path | None = None, hidden: bool = False, broken: list[str] 
     """
     if directory is not None:
         return [r for path in files(directory) for r in load_file(path)] if directory.is_dir() else []
-    verified, unwanted = read_marks()
+    verified, unwanted, favourites = _read_marks_file()
     winners: dict[str, Recipe] = {}
     recipes: list[Recipe] = []
     for name, folder in stores():
@@ -525,6 +575,7 @@ def load(directory: Path | None = None, hidden: bool = False, broken: list[str] 
         kept = []
         for r in batch:
             r.store = name
+            r.favourite = r.mark_key in favourites
             if r.id in winners:
                 if name not in winners[r.id].hides:
                     winners[r.id].hides.append(name)
@@ -620,6 +671,9 @@ def problems(recipes: list[Recipe]) -> list[str]:
             if looks_secret(command):
                 out.append(t("{where}: the {shell} variant looks like it holds a secret", where=where, shell=shell))
             used.update(PARAM.findall(command))
+            if base == "any" and r.steps.get(shell):
+                out.append(t("{where}: a script needs a shell: any cannot say how to stop at a step that fails",
+                             where=where))
         for name in sorted(used - set(r.params)):
             out.append(t("{where}: parameter {name} is used but not declared", where=where, name=name))
         for name in sorted(set(r.params) - used):
@@ -639,7 +693,8 @@ def _dump(data: object) -> str:
 
 def dump(recipes: list[Recipe]) -> str:
     """The text of a recipe file."""
-    return _dump({"format": FORMAT, "recipes": [r.to_dict() for r in recipes]})
+    written = FORMAT if any(r.is_script for r in recipes) else PLAIN_FORMAT
+    return _dump({"format": written, "recipes": [r.to_dict() for r in recipes]})
 
 
 def _write(path: Path, text: str) -> None:

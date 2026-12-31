@@ -1,0 +1,6 @@
+# Lot M: favourites and scripts. Only the thread that holds this lot edits this file.
+# Owns: favourites.py, steps.py, commands/fav.py, commands/script.py, tests/test_fav.py, tests/test_script.py
+- {id: wi-favourites, type: WorkItem, status: done, title: "Favourites pinned at the top of the picker",
+   props: {lot: "M", ref: "M1", priority: P1, done: "2026-12-31"}}
+- {id: wi-scripts, type: WorkItem, status: done, title: "hub script: save commands already run as a script with parameters",
+   props: {lot: "M", ref: "M2", priority: P1, done: "2026-12-31"}}

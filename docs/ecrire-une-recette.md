@@ -109,6 +109,30 @@ avant l'écriture simple du même shell. Laissée vide, elle dit que la recette 
     pwsh: (Get-Item {{file}}).Length
 ```
 
+## Les scripts
+
+Une écriture donnée en liste est un script : une commande par étape, dans l'ordre. Une étape qui échoue arrête la suite.
+
+```yaml
+- id: site-deploy
+  intent: Mettre le site en ligne
+  tags: [script]
+  params:
+    branch: {default: main, help: Branche}
+  variants:
+    pwsh:
+    - git pull origin {{branch}}
+    - npm run build
+    bash:
+    - git pull origin {{branch}}
+    - npm run build
+```
+
+`hub script` en écrit un à partir de commandes déjà lancées. Un script veut un shell précis, pas `any` : chacun a sa
+façon de s'arrêter à un échec, que `hub show` montre. Mets entre guillemets une étape qui contient `: `. Un fichier qui
+contient un script est au format 3, qu'un hub plus ancien refuse de lire en demandant une mise à jour : si tu partages
+ton magasin entre plusieurs machines, mets-y d'abord le hub à jour partout.
+
 ## Les programmes nécessaires
 
 `needs` nomme les programmes que la commande appelle. `hub find` met de côté une recette dont le programme n'est pas

@@ -146,6 +146,11 @@ FRENCH = {
     "print the script this button runs in the new terminal":
         "imprime le script que ce bouton lance dans le nouveau terminal",
     # Comments of the examples
+    "Ctrl+F does the same on the selected line of the picker": "Ctrl+F fait de même sur la ligne choisie du sélecteur",
+    "back among the others": "de retour parmi les autres",
+    "choose among the last commands you ran": "choisir parmi les dernières commandes lancées",
+    "among the last 50 that hold git": "parmi les 50 dernières qui contiennent git",
+    "what ran without error in this session": "ce qui a tourné sans erreur dans cette session",
     "browse from this folder": "parcourir depuis le dossier courant",
     "start in the folder zoxide knows by these words": "partir du dossier que zoxide connaît par ces mots",
     "Ctrl+O, for ~/.bashrc": "Ctrl+O, pour ~/.bashrc",
@@ -200,7 +205,8 @@ FRENCH = {
     "translator": "traducteur",
     "picks recorded": "choix enregistrés",
     # Constants: the help line of the picker, the head of the file hub edit opens
-    "↑↓ move · Enter choose · Ctrl+Y copy · Tab details · Esc cancel": "↑↓ déplacer · Entrée choisir · Ctrl+Y copier · Tab détails · Échap annuler",
+    "↑↓ move · Enter choose · Ctrl+F favourite · Ctrl+Y copy · Tab details · Esc cancel":
+        "↑↓ déplacer · Entrée choisir · Ctrl+F favori · Ctrl+Y copier · Tab détails · Échap annuler",
     "hub: copied to the clipboard: {command}": "hub : copié dans le presse-papiers : {command}",
     "hub: no program to reach the clipboard here; the command goes on the line instead":
         "hub : aucun programme pour atteindre le presse-papiers ici ; la commande va sur la ligne",
@@ -735,7 +741,37 @@ FRENCH = {
     "syntax read by {shells}, not run": "syntaxe lue par {shells}, sans lancer la commande",
     "syntax not checked: no reader for {shell} here": "syntaxe non contrôlée : rien ici ne sait lire {shell}",
     "careful: this command {effects}": "attention : cette commande {effects}",
+    # fav, script
+    "FAVOURITES": "FAVORIS",
+    "({count} steps)": "({count} étapes)",
+    "pin recipes and scripts at the top of the picker; alone, list your favourites":
+        "épingle des recettes et des scripts en tête du choix ; seule, liste tes favoris",
+    "no longer a favourite": "retire des favoris",
+    "no favourite yet: hub fav <id> pins a recipe at the top of the picker":
+        "pas encore de favori : hub fav <id> épingle une recette en tête du choix",
+    "{id}: no longer a favourite": "{id} : retirée des favoris",
+    "★ {id}: at the top of the picker": "★ {id} : en tête du choix",
+    "save commands you ran as one script, with parameters, found again in the picker":
+        "enregistre des commandes déjà lancées comme un script, avec des paramètres, retrouvé dans le choix",
+    "only the commands that hold these words": "seulement les commandes qui contiennent ces mots",
+    "take what ran without error in this session of hub sessions":
+        "prend ce qui a tourné sans erreur dans cette session de hub sessions",
+    "the shell the commands were typed in": "le shell où les commandes ont été tapées",
+    "the history file to read": "le fichier d'historique à lire",
+    "list the scripts and their steps": "liste les scripts et leurs étapes",
+    "no history file found for {shell}: pass --history-file, or --session":
+        "aucun fichier d'historique trouvé pour {shell} : passe --history-file, ou --session",
+    "hub> the steps, in order, such as 3 5-7 (empty to cancel): ":
+        "hub> les étapes, dans l'ordre, par exemple 3 5-7 (vide pour annuler) : ",
+    "  numbers from 1 to {last}, with - for a range": "  des numéros de 1 à {last}, avec - pour une suite",
+    "no script yet: hub script makes one of commands you ran":
+        "pas encore de script : hub script en fait un avec des commandes déjà lancées",
+    "no command to make a script of": "aucune commande dont faire un script",
     # store
+    "{who}: a step must be a command, between quotes when it holds `: `: {step}":
+        "{who} : une étape doit être une commande, entre guillemets si elle contient `: ` : {step}",
+    "{where}: a script needs a shell: any cannot say how to stop at a step that fails":
+        "{where} : un script a besoin d'un shell : any ne peut pas dire comment s'arrêter à une étape qui échoue",
     "parameter {name}: unknown key {key}": "paramètre {name} : clé inconnue {key}",
     "{source}: a recipe must be a mapping": "{source} : une recette doit être un ensemble de clés et de valeurs",
     "{who}: unknown keys {keys}": "{who} : clés inconnues {keys}",

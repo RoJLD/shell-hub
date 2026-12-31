@@ -41,6 +41,15 @@ EXAMPLES = {
     "ask": (("hub ask \"Count the lines of every Python file\"", "one command per shell, recorded after a yes"),),
     "check": (("hub check", "exits with 1 when a recipe has a problem"),),
     "doctor": (("hub doctor --shell cmd", "from cmd, which the hub cannot detect"),),
+    "fav": (
+        ("hub fav port-listen", "Ctrl+F does the same on the selected line of the picker"),
+        ("hub fav --remove port-listen", "back among the others"),
+    ),
+    "script": (
+        ("hub script", "choose among the last commands you ran"),
+        ("hub script git --top 50", "among the last 50 that hold git"),
+        ("hub script --session build", "what ran without error in this session"),
+    ),
     "find": (
         ("hub find port", "every word must match; accents and case do not count"),
         ("hub find --all docker", "every recipe, even with no spelling for this shell"),

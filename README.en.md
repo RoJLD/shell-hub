@@ -57,7 +57,8 @@ Ctrl+G opens the picker. What is already typed on the line is the search. `hub` 
 replaces the line with the command: you are the one who presses Enter.
 
 The list is `fzf` when it is installed, and a built-in picker otherwise: it narrows while you type, the arrows move,
-Enter chooses, Esc cancels and Tab shows the details. `✓` marks a recipe checked in this shell, `!` a command that
+Enter chooses, Esc cancels and Tab shows the details. Ctrl+F pins the selected recipe, or takes it off: favourites,
+marked `★`, stay at the top in the order you pinned them; with `fzf`, use `hub fav <id>`. `✓` marks a recipe checked in this shell, `!` a command that
 deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its place.
 
 ## Commands
@@ -89,6 +90,8 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub explain "<command>"` | Asks a model what a command does, or a recipe by its `id`, piece by piece |
 | `hub history --shell pwsh` | Sorts the history and writes nothing: commands typed often and still in use, folders you go to, lines written by tools. `--sort count` or `recent`, `--recent 2000` for the end of the file, `--since 30` for the last days when the shell writes dates (not PowerShell) |
 | `hub history --add docker` | Makes a recipe of a line of the history that holds this word, after you confirm |
+| `hub fav <id>` | Pins a recipe or a script at the top of the picker, as Ctrl+F does inside it; `--remove` takes it off, `hub fav` alone lists your favourites |
+| `hub script` | Makes a script of commands you already ran: see [Scripts](#scripts) |
 | `hub history --zoxide` | Prints the `zoxide add` lines that teach your frequent folders to zoxide, for you to paste |
 | `hub mcp` | On Windows, lets an agent work in a session you watch: `claude mcp add --scope user hub -- hub mcp` ([in French](docs/agents.md#donner-une-session-à-un-agent)) |
 | `hub output refused` | Finds a command of your sessions by what it wrote, with its exit code; see [the page in French](docs/sorties.md) |
@@ -104,6 +107,16 @@ deletes or overwrites. In Git Bash without `fzf`, a numbered list takes its plac
 | `hub stats` | Counts the picks per day and per shell, to know whether the tool is of use. `--never` lists the recipes nobody picked, `--prune 90` forgets what is older than 90 days |
 
 `hub <command> --help` gives the options of each command, with examples.
+
+## Scripts
+
+`hub script` shows your last 20 commands. Give their numbers in the order you want (`3 5-7`), keep or refuse the
+parameters it proposes, say what the script does, and it is recorded with your recipes. `hub script git` shows only the
+commands that hold this word; `--session build` takes those that ran without error in a session.
+
+The script is found again with Ctrl+G, by the word "script" or those of its intent. The hub asks for the parameters and
+places every step on the line: you read them, then press Enter. A step that fails stops the rest. `hub script --list`
+lists the scripts, `hub edit <id>` changes the steps of one, `hub rm <id>` removes it.
 
 ## Settings
 

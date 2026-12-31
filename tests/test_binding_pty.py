@@ -30,6 +30,8 @@ RECIPES = {
     "one-line": f"- id: say-mark\n  intent: zzmarker unique words\n  variants:\n    any: echo {MARK}\n",
     "two-lines": f"- id: say-mark\n  intent: zzmarker unique words\n  variants:\n"
                  f"    any: |-\n      echo {MARK}\n      echo {SECOND}\n",
+    "script": "format: 3\nrecipes:\n- id: say-mark\n  intent: zzmarker unique words\n  variants:\n"
+              + "".join(f"    {shell}:\n    - echo {MARK}\n    - echo {SECOND}\n" for shell in SHELLS),
 }
 
 
@@ -140,11 +142,11 @@ def test_ctrl_g_places_the_command_and_enter_runs_it(shell, lines, hub_home, tmp
         assert not term.ran() and not term.ran(SECOND), "the command ran before Enter was pressed"
         if term.screen:  # the picker is erased and the command is on the line
             rows = [row for row in term.rows() if row]
-            assert any(f"echo {MARK}" in row for row in rows[-3:]), "\n".join(rows)
+            assert any(f"echo {MARK}" in row for row in rows[-5:]), "\n".join(rows)
             assert not any("[say-mark]" in row for row in rows), "\n".join(rows)
         term.send("\r")
-        wanted = [MARK, SECOND] if lines == "two-lines" else [MARK]
-        if shell == "nu" and lines == "two-lines":
+        wanted = [MARK] if lines == "one-line" else [MARK, SECOND]
+        if shell == "nu" and lines != "one-line":
             wanted = [SECOND]  # Nushell shows the value of the last statement only
         end = time.time() + 15
         while time.time() < end and not all(term.ran(mark) for mark in wanted):

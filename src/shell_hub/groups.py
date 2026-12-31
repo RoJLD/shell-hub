@@ -20,6 +20,7 @@ PROVIDERS = (  # in the order they are shown
     "shift_group",
     "focus_group",
     "waiting",
+    "favourites",
 )
 
 
@@ -82,6 +83,7 @@ class Group:
     entries: list[Recipe] = field(default_factory=list)
     shown: int = 4  # how many before anything is typed
     word: str = ""  # what to type to see them all
+    source: str = ""  # the provider it comes from, set by `read`
     selected: bool = False  # the selection starts here: only for commands the person chose to be led through
 
     def heading(self) -> str:
@@ -106,6 +108,15 @@ def read(shell: str, recipes: list[Recipe]) -> tuple[list[Group], list[str]]:
         for group in found:
             group.entries = [e for e in group.entries if e.id not in seen and e.variant_for(shell)]
             seen.update(e.id for e in group.entries)
+            group.source = name
             if group.entries:
                 out.append(group)
     return out, failed
+
+
+def replaced(shown: list[Group], source: str, found: list[Group]) -> list[Group]:
+    """These groups with those of one provider changed, each still at the place of its provider."""
+    for group in found:
+        group.source = source
+    place = {name: i for i, name in enumerate(PROVIDERS)}
+    return sorted([*(g for g in shown if g.source != source), *found], key=lambda g: place.get(g.source, -1))

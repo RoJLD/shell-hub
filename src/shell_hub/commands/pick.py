@@ -18,7 +18,7 @@ from ._common import SHELLS, Tty, detect_shell, find, in_git_bash_window, load_c
 
 def _choose_fzf(ranked: list[Recipe], shell: str, query: str, context: str = "") -> tuple[Recipe | None, str]:
     """(the recipe chosen in fzf or None, what was typed in fzf when it closed)."""
-    lines = [f"{r.id}\t{r.intent}{picker.origin(r)}\t{one_line(r.variant_for(shell)[1])}" for r in ranked]
+    lines = [f"{r.id}\t{'★ ' if r.favourite else ''}{r.intent}{picker.origin(r)}\t{r.preview(shell)}" for r in ranked]
     try:
         done = subprocess.run(
             ["fzf", "--delimiter", "\t", "--with-nth", "2,3", "--query", query, "--height", "40%",
@@ -41,7 +41,7 @@ def _choose_list(ranked: list[Recipe], shell: str, tty: Tty, limit: int = 15, co
         tty.say(f"  {context}")
     for i, r in enumerate(shown, 1):
         tty.say(f"{i:>3} {picker.label(r, shell)}")
-        tty.say(f"     {one_line(r.variant_for(shell)[1])}")
+        tty.say(f"     {r.preview(shell)}")
     if len(ranked) > limit:
         tty.say(t("     … {count} more: type more words to narrow", count=len(ranked) - limit))
     answer = tty.ask(t("hub> number (1-{last}), empty to cancel: ", last=len(shown)))

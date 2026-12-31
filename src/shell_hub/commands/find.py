@@ -9,7 +9,7 @@ from .. import project, usage
 from ..messages import t
 from ..search import rank
 from ..store import usable
-from ._common import SHELLS, detect_shell, load_checked, one_line
+from ._common import SHELLS, detect_shell, load_checked
 
 
 def cmd_find(args: argparse.Namespace) -> int:
@@ -23,7 +23,7 @@ def cmd_find(args: argparse.Namespace) -> int:
         found = r.variant_for(shell)
         mark = "✓" if r.is_verified(shell) else " "
         print(f"{r.id:<24} {mark} {r.intent}")
-        print(f"{'':<27}" + (one_line(found[1]) if found else t("(no spelling for {shell})", shell=shell)))
+        print(f"{'':<27}" + (r.preview(shell) if found else t("(no spelling for {shell})", shell=shell)))
     left_out = rank(words, lacking, shell)
     if left_out:
         tools = sorted({tool for r in left_out for tool in r.missing_tools(shell)})
