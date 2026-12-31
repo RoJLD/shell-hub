@@ -4,6 +4,27 @@ The version lives in `src/shell_hub/__init__.py` and goes up with every change m
 can see, so that `hub --version` tells which one is installed. Entries are gathered from `changes/` by
 `python tools/release.py <version>`.
 
+## 0.12.0 (2026-12-31)
+
+- Ctrl+G shows first the commands that wait for you: those your agents propose, with their reason, and those of the Brain's queue. One goes on your line, in its folder; you still press Enter. The selection starts on your recipes, below them.
+- `hub propose "<command>" --why "<reason>"`, and `propose_command` in `hub mcp`: an agent leaves you a command. Ctrl+X in the picker refuses it.
+- `hub waiting` lists what waits. The Brain's queue is read behind the picker, at most every ten minutes, so Ctrl+G opens at once.
+- Ctrl+G shows the commands of the task in progress in App Focus above the recipes. `HUB_FOCUS=off` takes them out.
+- `hub shift start <sheet>` plays a planned series of commands (a « quart »), written in the format of
+  `brain shift check`: Ctrl+G gives one command at a time with the proof expected, asks for it before the next one, and
+  stops at the first that is not there. The hub runs nothing.
+- Ctrl+T opens a pane beside the terminal with the folders as a tree and what git sees as changed, once the line for
+  `tree.ps1`, `tree.bash` or `tree.zsh` is in the profile. It follows the shell; Enter there places the `cd` or the path
+  on the line, never run. See `docs/dossiers-et-wave.md`.
+- `hub tree --here` draws the same tree in the terminal it is run in.
+- `hub fav <id>` pins a recipe at the top of the picker, and Ctrl+F does it on the selected line; `hub fav` lists your
+  favourites. `hub sync` takes them to your other machines.
+- `hub script` makes a script of commands you already ran, taken from the history of the shell or, with `--session`, from
+  a session: choose them by number, keep the parameters it proposes, and find the script again with Ctrl+G. A step that
+  fails stops the rest. `hub script --list` lists them.
+- A file that holds a script is in format 3. An older hub refuses it and asks to be updated: with `hub sync`, update every
+  machine first.
+
 ## 0.11.0 (2026-12-30)
 
 - `hub mcp` lets an agent work in a session you watch, on Windows: it opens a window, runs commands there and reads what
